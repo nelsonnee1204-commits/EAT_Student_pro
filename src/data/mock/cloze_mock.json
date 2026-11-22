@@ -1,0 +1,58 @@
+[
+  {
+    "sentenceId": "s002",
+    "word": "crucial",
+    "blankIndex": 1,
+    "hint": "adj. 至关重要的 (/ˈkruːʃl/)",
+    "options": ["crucial", "casual", "clumsy", "complex"]
+  },
+  {
+    "sentenceId": "s005",
+    "word": "retention",
+    "blankIndex": 2,
+    "hint": "n. 记忆保持与留存 (/rɪˈtenʃn/)",
+    "options": ["retention", "attention", "intention", "extension"]
+  },
+  {
+    "sentenceId": "s006",
+    "word": "methodology",
+    "blankIndex": 3,
+    "hint": "n. 方法体系与方法论 (/ˌmeθəˈdɑːlədʒi/)",
+    "options": ["methodology", "mythology", "technology", "psychology"]
+  },
+  {
+    "sentenceId": "s008",
+    "word": "outperform",
+    "blankIndex": 4,
+    "hint": "v. 胜过、超越竞争对手 (/ˌaʊtpərˈfɔːrm/)",
+    "options": ["outperform", "overwork", "overtake", "outstand"]
+  },
+  {
+    "sentenceId": "s013",
+    "word": "burnout",
+    "blankIndex": 5,
+    "hint": "n. 身心俱疲、职业倦怠 (/ˈbɜːrnaʊt/)",
+    "options": ["burnout", "breakout", "fallout", "workout"]
+  },
+  {
+    "sentenceId": "s016",
+    "word": "brainstorming",
+    "blankIndex": 6,
+    "hint": "n. 头脑风暴与创意激荡 (/ˈbreɪnstɔːrmɪŋ/)",
+    "options": ["brainstorming", "streamlining", "storytelling", "scaffolding"]
+  },
+  {
+    "sentenceId": "s017",
+    "word": "sustainability",
+    "blankIndex": 7,
+    "hint": "n. 可持续性发展 (/səˌsteɪnəˈbɪləti/)",
+    "options": ["sustainability", "substantially", "suitability", "stability"]
+  },
+  {
+    "sentenceId": "s022",
+    "word": "productivity",
+    "blankIndex": 8,
+    "hint": "n. 生产力与产出效能 (/ˌprɑːdʌkˈtɪvəti/)",
+    "options": ["productivity", "activity", "creativity", "connectivity"]
+  }
+]

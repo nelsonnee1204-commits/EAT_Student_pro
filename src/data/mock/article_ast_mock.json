@@ -1,0 +1,1197 @@
+{
+  "schemaVersion": "1.0",
+  "type": "article",
+  "articleId": "methods-over-effort",
+  "articleVersionId": "draft-audio-revision-v1.1",
+  "title": "Methods over Effort",
+  "transcriptReviewStatus": "PENDING_INDEPENDENT_ASR",
+  "content": [
+    {
+      "type": "paragraph",
+      "id": "p001",
+      "structureRole": "提出论点",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s001",
+          "audioSegmentKey": "seg001",
+          "content": [
+            {
+              "type": "text",
+              "text": "In the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "pursuit",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s001_pursuit",
+                  "ref": "voc_pursuit"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of success, people often emphasize the importance of hard work.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s002",
+          "audioSegmentKey": "seg002",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "While effort is ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s002_pattern",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "undeniably",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s002_undeniably",
+                  "ref": "voc_undeniably"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "crucial",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s002_crucial",
+                  "ref": "voc_crucial"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", the methods employed can be even more significant.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s002_pattern_end",
+                  "ref": "pattern_01"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s003",
+          "audioSegmentKey": "seg003",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Adopting the right ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "strategies",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s003_strategy",
+                  "ref": "voc_strategy"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " can ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "enhance",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s003_enhance",
+                  "ref": "voc_enhance"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " productivity and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "effectiveness",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s003_effectiveness",
+                  "ref": "voc_effectiveness"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", often leading to better results than ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "sheer effort",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s003_sheer_effort",
+                  "ref": "voc_sheer_effort"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " alone.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p002",
+      "structureRole": "例证1：学生备考",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s004",
+          "audioSegmentKey": "seg004",
+          "content": [
+            {
+              "type": "text",
+              "text": "Consider a student preparing for an exam.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s005",
+          "audioSegmentKey": "seg005",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Studying for long hours is one approach, but using the right methods can drastically improve ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "retention",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s005_retention",
+                  "ref": "voc_retention"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and understanding, even if less time is spent studying.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p003",
+      "structureRole": "例证2：企业管理",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s006",
+          "audioSegmentKey": "seg006",
+          "content": [
+            {
+              "type": "text",
+              "text": "In the professional world, the importance of ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "methodology",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s006_methodology",
+                  "ref": "voc_methodology"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " is equally evident.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s007",
+          "audioSegmentKey": "seg007",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "A business may employ a team working ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "tirelessly",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_tirelessly",
+                  "ref": "voc_tirelessly"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", yet without efficient processes and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "strategies",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_strategy",
+                  "ref": "voc_strategy"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "output",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_output",
+                  "ref": "voc_output"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " may be ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "subpar",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_subpar",
+                  "ref": "voc_subpar"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s008",
+          "audioSegmentKey": "seg008",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Companies that ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "prioritize",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_prioritize",
+                  "ref": "voc_prioritize"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "optimizing",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_optimize",
+                  "ref": "voc_optimize"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " their methods through ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "lean",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_lean",
+                  "ref": "voc_lean"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " management, agile ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "methodologies",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_methodology",
+                  "ref": "voc_methodology"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", or ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "continuous",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_continuous",
+                  "ref": "voc_continuous"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " improvement practices often ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "outperform",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_outperform",
+                  "ref": "voc_outperform"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " those that rely solely on employee effort.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s009",
+          "audioSegmentKey": "seg009",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "By ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "refining",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_refine",
+                  "ref": "voc_refine"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " their approach, these businesses achieve higher ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "efficiency",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_efficiency",
+                  "ref": "voc_efficiency"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", better quality, and greater ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "innovation",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_innovation",
+                  "ref": "voc_innovation"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p004",
+      "structureRole": "例证3：运动员训练",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s010",
+          "audioSegmentKey": "seg010",
+          "content": [
+            {
+              "type": "text",
+              "text": "Athletics also provides clear examples of the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "supremacy",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s010_supremacy",
+                  "ref": "voc_supremacy"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of methods over effort.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s011",
+          "audioSegmentKey": "seg011",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Athletes who train using scientifically backed techniques and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "personalized",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_personalized",
+                  "ref": "voc_personalized"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " training ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "regimens",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_regimen",
+                  "ref": "voc_regimen"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " tend to excel more than those who simply put in more hours.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s012",
+          "audioSegmentKey": "seg012",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Proper form, ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "recovery",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_recovery",
+                  "ref": "voc_recovery"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "strategies",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_strategy",
+                  "ref": "voc_strategy"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", and nutrition plans are all method-based elements that significantly ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "enhance",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_enhance",
+                  "ref": "voc_enhance"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " an athlete's performance.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s013",
+          "audioSegmentKey": "seg013",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Without these, ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s013_pattern",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "excessive",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_excessive",
+                  "ref": "voc_excessive"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " effort can lead to ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "burnout",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_burnout",
+                  "ref": "voc_burnout"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " or injury, ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "negating",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_negate",
+                  "ref": "voc_negate"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " the benefits of hard work.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s013_pattern_end",
+                  "ref": "pattern_03"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p005",
+      "structureRole": "例证4：创意领域",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s014",
+          "audioSegmentKey": "seg014",
+          "content": [
+            {
+              "type": "text",
+              "text": "Creative fields similarly ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "demonstrate",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s014_demonstrate",
+                  "ref": "voc_demonstrate"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " the power of method over effort.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s015",
+          "audioSegmentKey": "seg015",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Writers, artists, and musicians often find that their best work comes not from the longest hours, but from effective creative processes.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s016",
+          "audioSegmentKey": "seg016",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Techniques like ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "brainstorming",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_brainstorming",
+                  "ref": "voc_brainstorming"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", outlining, and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "iterative",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_iterative",
+                  "ref": "voc_feedback_loop"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " feedback loops can lead to higher quality ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "output",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_output",
+                  "ref": "voc_output"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " with less frustration and wasted effort.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p006",
+      "structureRole": "深入一层：方法的可持续性",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s017",
+          "audioSegmentKey": "seg017",
+          "content": [
+            {
+              "type": "text",
+              "text": "Moreover, the right methods ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "foster",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_foster",
+                  "ref": "voc_foster"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " sustainability and prevent ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "burnout",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_burnout",
+                  "ref": "voc_burnout"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s018",
+          "audioSegmentKey": "seg018",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "People who employ effective techniques are often more motivated because they see ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "tangible",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s018_tangible",
+                  "ref": "voc_tangible"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " progress and results.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s019",
+          "audioSegmentKey": "seg019",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "This positive ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "reinforcement",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s019_reinforcement",
+                  "ref": "voc_reinforcement"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " encourages continued effort and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "innovation",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s019_innovation",
+                  "ref": "voc_innovation"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s020",
+          "audioSegmentKey": "seg020",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Conversely",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s020_conversely",
+                  "ref": "voc_conversely"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", those who rely solely on effort may become discouraged if their hard work does not ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "yield",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s020_yield",
+                  "ref": "voc_yield"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "proportional",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s020_proportional",
+                  "ref": "voc_proportional"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " rewards.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p007",
+      "structureRole": "总结",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s021",
+          "audioSegmentKey": "seg021",
+          "content": [
+            {
+              "type": "text",
+              "text": "In conclusion, while effort is an essential component of success, the methods used can often play a more critical role.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s022",
+          "audioSegmentKey": "seg022",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Employing effective ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s022_pattern",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "strategies",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_strategy",
+                  "ref": "voc_strategy"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s022_pattern_strategy",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " not only ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s022_pattern_mid",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "enhances",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_enhance",
+                  "ref": "voc_enhance"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s022_pattern_enhance",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " productivity and quality, but also ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "tag_s022_pattern_end",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "sustains",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_sustain",
+                  "ref": "voc_sustain"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " motivation and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "well-being",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_wellbeing",
+                  "ref": "voc_wellbeing"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

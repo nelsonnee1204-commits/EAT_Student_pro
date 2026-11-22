@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rq_01",
+    "questionNumber": 1,
+    "question": "According to the passage, what can help a student get better grades with even less study time?",
+    "options": [
+      { "label": "A", "text": "Studying for long hours every day." },
+      { "label": "B", "text": "Using methods like active recall and spaced repetition." },
+      { "label": "C", "text": "Taking as many exams as possible." },
+      { "label": "D", "text": "Working harder than other students." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p002",
+    "relatedSentenceId": "s005",
+    "explanation": "第 2 段指出，单纯长时间学习是一种方式，但运用科学的学习方法（如主动回忆 active recall 与间隔重复 spaced repetition）即使投入更少时间也能大幅提升记忆保持与理解力。"
+  },
+  {
+    "id": "rq_02",
+    "questionNumber": 2,
+    "question": "The underlined word \"mediocre\" in Paragraph 3 most probably means \"______\".",
+    "options": [
+      { "label": "A", "text": "excellent" },
+      { "label": "B", "text": "common but not very good" },
+      { "label": "C", "text": "unusual" },
+      { "label": "D", "text": "harmful" }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p003",
+    "relatedSentenceId": "s007",
+    "explanation": "结合第 3 段语境：团队即使不知疲倦地工作，若缺乏高效流程和策略，产出也可能“低于标准 / 平庸欠佳”（subpar / mediocre），即平庸而不太好（common but not very good）。"
+  },
+  {
+    "id": "rq_03",
+    "questionNumber": 3,
+    "question": "Why does the writer mention athletes in Paragraph 4?",
+    "options": [
+      { "label": "A", "text": "To show that training for longer hours is the key to success." },
+      { "label": "B", "text": "To prove that proper methods matter more than sheer effort." },
+      { "label": "C", "text": "To encourage readers to take up more sports." },
+      { "label": "D", "text": "To compare athletes with hardworking students." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p004",
+    "relatedSentenceId": "s010",
+    "explanation": "第 4 段首句即点明主旨：\"Athletics also provides clear examples of the supremacy of methods over effort.\"（体育运动同样清晰证明了方法优于单纯蛮干）。"
+  },
+  {
+    "id": "rq_04",
+    "questionNumber": 4,
+    "question": "Which of the following is the best title for the passage?",
+    "options": [
+      { "label": "A", "text": "The Importance of Working Hard" },
+      { "label": "B", "text": "How Athletes Avoid Burnout" },
+      { "label": "C", "text": "The Supremacy of Methods over Effort" },
+      { "label": "D", "text": "Study Skills for Middle School Students" }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p001",
+    "relatedSentenceId": "s002",
+    "explanation": "文章采用“总—分—深—总”结构，从学生备考、企业管理、体育训练、创意工作四个领域层层论证科学方法比单纯努力更重要，因此“方法优于努力”（The Supremacy of Methods over Effort）最适合作全文标题。"
+  }
+]

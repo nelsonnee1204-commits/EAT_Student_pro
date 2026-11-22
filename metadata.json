@@ -1,0 +1,6 @@
+{
+  "name": "English Alive Tutor - UI/UX 多方案学习原型系统",
+  "description": "English Alive Tutor 是面向 8–16 岁中小学生的 AI 英语学习产品。基于真实 Article AST、教案工作底稿与音频对齐规范，提供 Minimal Learning、Playful Learning、Adventure Learning 与 Modern Creative 四套高保真视觉与交互方案，支持 iPad 横屏双栏及手机竖屏单栏，涵盖精读、留白、结构思维导图、句型仿写与点句同步播放。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

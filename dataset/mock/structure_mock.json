@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0",
+  "resourceId": "structure_methods_001",
+  "articleVersionId": "draft-audio-revision-v1.1",
+  "type": "argument_structure",
+  "label": "总—分—深—总",
+  "root": {
+    "id": "struct_root",
+    "role": "thesis",
+    "label": "方法比单纯努力更重要",
+    "children": [
+      {
+        "id": "struct_p1",
+        "role": "thesis",
+        "label": "提出论点",
+        "paragraphRefs": [
+          "p001"
+        ]
+      },
+      {
+        "id": "struct_examples",
+        "role": "evidence_group",
+        "label": "四个领域例证",
+        "children": [
+          {
+            "id": "struct_p2",
+            "role": "example",
+            "label": "学生备考",
+            "paragraphRefs": [
+              "p002"
+            ]
+          },
+          {
+            "id": "struct_p3",
+            "role": "example",
+            "label": "企业管理",
+            "paragraphRefs": [
+              "p003"
+            ]
+          },
+          {
+            "id": "struct_p4",
+            "role": "example",
+            "label": "运动训练",
+            "paragraphRefs": [
+              "p004"
+            ]
+          },
+          {
+            "id": "struct_p5",
+            "role": "example",
+            "label": "创意工作",
+            "paragraphRefs": [
+              "p005"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "struct_p6",
+        "role": "extension",
+        "label": "可持续性与积极反馈",
+        "paragraphRefs": [
+          "p006"
+        ]
+      },
+      {
+        "id": "struct_p7",
+        "role": "conclusion",
+        "label": "总结：效率、动力与幸福感",
+        "paragraphRefs": [
+          "p007"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "methods-over-effort",
+  "articleVersionId": "draft-audio-revision-v1.1",
+  "patterns": [
+    {
+      "id": "pattern_01",
+      "sourceSentenceId": "s002",
+      "sourceText": "While effort is undeniably crucial, the methods employed can be even more significant.",
+      "template": "While X is undeniably important, Y can be even more significant.",
+      "example": "While talent is undeniably important, consistent practice can be even more significant.",
+      "reviewStatus": "AI_DRAFT"
+    },
+    {
+      "id": "pattern_02",
+      "sourceSentenceId": "s022",
+      "sourceText": "Employing effective strategies not only enhances productivity and quality, but also sustains motivation and well-being.",
+      "template": "Doing X not only improves A and B, but also sustains C and D.",
+      "example": "Building a daily reading habit not only improves vocabulary and comprehension, but also sustains curiosity and confidence.",
+      "reviewStatus": "AI_DRAFT"
+    },
+    {
+      "id": "pattern_03",
+      "sourceSentenceId": "s013",
+      "sourceText": "Without these, excessive effort can lead to burnout or injury, negating the benefits of hard work.",
+      "template": "Without X, Y can lead to Z, negating the benefits of W.",
+      "example": "Without regular breaks, intensive practice can lead to fatigue, negating the benefits of extra training.",
+      "reviewStatus": "AI_DRAFT"
+    }
+  ]
+}
