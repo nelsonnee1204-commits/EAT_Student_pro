@@ -280,7 +280,11 @@ export default function App() {
   return (
     <div className={`min-h-screen flex flex-col ${reducedMotion ? 'motion-reduce' : ''}`}>
       {/* Main Device Simulator or Responsive Shell */}
-      <DeviceFrame device={device} theme={theme}>
+      <DeviceFrame
+        device={device}
+        theme={theme}
+        fitViewport={shellMode === 'article' && activeView === 'reading' && readingSubView === 'article'}
+      >
         {/* Layer 1: Auth Login Gate */}
         {shellMode === 'login' || !session ? (
           <LoginGateView theme={theme} onLoginSuccess={handleLoginSuccess} />
@@ -343,7 +347,7 @@ export default function App() {
               isWorkbenchMode={shellMode === 'workbench'}
             />
 
-            <main key={bundleVersion} className="flex-1 flex overflow-hidden relative">
+            <main key={bundleVersion} className="min-h-0 flex-1 flex overflow-hidden relative">
               {shellMode === 'workbench' ? (
                 activeView === 'review' ? (
                   <TeacherReviewView

@@ -226,6 +226,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   onSubViewChange,
 }) => {
   const currentTheme = themeMap[theme];
+  const sideBySide = device === 'pad' || (device === 'responsive' && subView === 'article');
+  const readingPaneRef = useRef<HTMLDivElement>(null);
+  const previousParagraphRef = useRef<Element | null>(null);
   const [selectedVocabRef, setSelectedVocabRef] = useState<string | null>('voc_retention');
   const [popupDictionary, setPopupDictionary] = useState<{
     word: string;
@@ -276,6 +279,44 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       }
     }
   }, [activeSentenceId]);
+
+  useEffect(() => {
+    if (subView !== 'article' || !activeSentenceId) {
+      previousParagraphRef.current = null;
+      return;
+    }
+    if (!isAudioPlaying) return;
+
+    const pane = readingPaneRef.current;
+    const sentence = pane?.querySelector('[data-current-sentence="true"]');
+    if (!pane || !sentence || pane.clientHeight === 0) return;
+
+    const paragraph = sentence.closest('[data-reading-paragraph]');
+    const previousParagraph = previousParagraphRef.current;
+    const paragraphChanged = paragraph && previousParagraph && paragraph !== previousParagraph;
+    previousParagraphRef.current = paragraph;
+
+    const height = pane.clientHeight;
+    const paneTop = pane.getBoundingClientRect().top + pane.clientTop;
+    const sentenceRect = sentence.getBoundingClientRect();
+    const sentenceTop = sentenceRect.top - paneTop;
+    const sentenceBottom = sentenceRect.bottom - paneTop;
+    const upperQuarter = height / 4;
+    const lowerQuarter = height - upperQuarter;
+    if (!paragraphChanged && sentenceTop >= 0 && sentenceBottom < lowerQuarter) return;
+
+    let offset = sentenceTop - upperQuarter;
+    if (paragraphChanged) {
+      const paragraphOffset = paragraph.getBoundingClientRect().top - paneTop - upperQuarter;
+      if (sentenceBottom - paragraphOffset <= height) offset = paragraphOffset;
+    }
+    // For long sentences, expose the last line when the whole sentence fits.
+    offset = Math.max(offset, Math.min(sentenceTop, sentenceBottom - height));
+    const target = Math.max(0, Math.min(pane.scrollTop + offset, pane.scrollHeight - height));
+    if (Math.abs(target - pane.scrollTop) < 1) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    pane.scrollTo({ top: target, behavior: reducedMotion || prefersReducedMotion ? 'instant' : 'smooth' });
+  }, [activeSentenceId, device, isAudioPlaying, reducedMotion, subView, textSize, theme]);
 
   const handleSentenceSelect = (sentenceId: string) => {
     if (longPressFiredRef.current) return;
@@ -457,16 +498,17 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   const aClassSentenceIds = new Set(['s002', 's013', 's022']);
 
   return (
-    <div className={`w-full flex-1 flex flex-col ${device === 'pad' ? 'lg:flex-row' : ''} overflow-hidden`}>
+    <div className={`min-h-0 min-w-0 w-full flex-1 flex flex-col ${sideBySide ? 'lg:flex-row' : ''} overflow-hidden`}>
       {/* Left/Main Column: Article AST Reading Panel (suppresses iOS/iPadOS selection callout bar) */}
       <div
+        ref={readingPaneRef}
         onPointerDown={handleReadingPointerDown}
         onPointerMove={handleReadingPointerMove}
         onPointerUp={handleReadingPointerUp}
         onPointerCancel={handleReadingPointerUp}
         onDoubleClick={handleWordDoubleClick}
         onContextMenu={(e) => e.preventDefault()}
-        className={`eat-reading-no-callout flex-1 overflow-y-auto p-4 md:p-6 space-y-4 md:space-y-5 max-w-4xl ${device === 'pad' ? 'border-r border-slate-200/60 dark:border-slate-800/80' : ''}`}
+        className={`eat-reading-no-callout min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 md:space-y-5 max-w-4xl ${device === 'pad' ? 'border-r border-slate-200/60 dark:border-slate-800/80' : ''}`}
       >
         {/* Article Headline & Mode Header */}
         <div className="pb-3 border-b border-slate-200/60 dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -558,6 +600,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
               <div
                 key={paragraph.id}
                 id={`paragraph-${paragraph.id}`}
+                data-reading-paragraph
                 onClick={() => {
                   if (subView === 'structure' && stageMeta) {
                     setActiveStageId(stageMeta.stageId);
@@ -639,6 +682,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
                       <span
                         key={sentence.id}
                         data-sentence-id={sentence.id}
+                        data-current-sentence={isActive ? 'true' : undefined}
                         data-sentence-text={fullSentenceText}
                         onClick={() => handleSentenceSelect(sentence.id)}
                         className={`inline transition-all duration-150 my-0.5 cursor-pointer ${sentenceStyleClass}`}
@@ -685,7 +729,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       </div>
 
       {/* Right Column: Context Deck OR Hierarchical Outline depending on subView */}
-      <div className={`w-full ${device === 'pad' ? 'lg:w-[380px] xl:w-[420px]' : ''} p-4 md:p-6 overflow-y-auto space-y-4 bg-slate-100/60 dark:bg-slate-950/60 shrink-0`}>
+      <div className={`w-full ${subView === 'article' ? 'max-h-[36%]' : ''} ${sideBySide ? 'lg:max-h-full lg:w-[380px] xl:w-[420px]' : ''} p-4 md:p-6 overflow-y-auto space-y-4 bg-slate-100/60 dark:bg-slate-950/60 shrink-0`}>
         {subView === 'structure' ? (
           /* ======================================================== */
           /* 结构导读视图：单列“层级纲要”，融合“导图拓扑”各Stage色块，无第二列   */
