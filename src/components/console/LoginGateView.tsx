@@ -36,7 +36,7 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
   const initialCfg = getStoredApiConfig();
 
   const [baseUrl, setBaseUrl] = useState(initialCfg.baseUrl);
-  const [authUid, setAuthUid] = useState(initialCfg.authUid || 'student.local');
+  const [authUid, setAuthUid] = useState(initialCfg.authUid || 'teacher.local');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAdvancedApi, setShowAdvancedApi] = useState(false);
