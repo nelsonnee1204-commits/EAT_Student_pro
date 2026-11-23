@@ -14,6 +14,8 @@ import {
   VocabItem,
 } from './article';
 
+import type { TeacherArticleTranslationDetail, TeacherArticleTranslationFields } from '../contracts/backend/apiContracts';
+
 export type ArticleLifecycleStatus = 'draft' | 'reviewed' | 'published';
 export type DifficultyCode = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type ArticleDetailTab = 'overview' | 'resources' | 'audio' | 'courses';
@@ -83,7 +85,7 @@ export interface ArticleListResponse {
  * Normalized full Article detail from GET /api/teacher/catalog/articles/:id
  * Mapped explicitly from backend snake_case fields (`article_id`, `article_status`, `difficulty_code`, etc.)
  */
-export interface ArticleDetail {
+export interface ArticleDetail extends TeacherArticleTranslationDetail {
   articleId: string;
   title: string;
   status: ArticleLifecycleStatus;
@@ -119,7 +121,7 @@ export interface ArticleMetadataInput {
   tags: string[];
 }
 
-export interface ImportEightResourcesInput {
+export interface ImportEightResourcesInput extends TeacherArticleTranslationFields {
   articleAst: Record<string, unknown>;
   audioTimeline: Record<string, unknown>;
   structure: Record<string, unknown>;
@@ -130,7 +132,7 @@ export interface ImportEightResourcesInput {
   readingQuiz: unknown;
 }
 
-export interface CorrectAndPublishInput {
+export interface CorrectAndPublishInput extends TeacherArticleTranslationFields {
   expectedRevision: number;
   articleAst?: Record<string, unknown>;
   structureMindmap?: Record<string, unknown>;

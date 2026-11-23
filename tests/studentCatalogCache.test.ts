@@ -19,9 +19,14 @@ function createFixture() {
     articleId, title: 'Test article', articleVersionId: 'source-1',
     content: [{ id: 'p1', content: [{ id: 's1', content: [{ text: 'Test sentence.' }] }] }],
   };
-  const audio = () => Buffer.from(`audio version ${mock.packageVersion}`);
+  const audio = () => Buffer.from('same reviewed audio');
+  const translations = {
+    schemaVersion: '1.0', articleId, articleVersionId: ast.articleVersionId,
+    language: 'zh-CN', items: [{ sentenceId: 's1', translation: '测试句子。' }],
+  };
   const packageBytes = () => Buffer.from(JSON.stringify({
     articleId, publishVersion: mock.packageVersion, articleAst: ast,
+    ...(mock.packageVersion === 2 ? { sentenceTranslations: translations } : {}),
     audioTimeline: {
       articleId, durationMs: 1000, audioSha256: sha(audio()),
       cues: [{ sentenceId: 's1', startMs: 10, endMs: 900 }],
@@ -52,7 +57,7 @@ function createFixture() {
     const corrupt = isPackage ? mock.badPackage : mock.badAudio;
     return new Response(Uint8Array.from(corrupt ? Buffer.from('corrupt') : bytes));
   };
-  return { buckets, cache, calls, client, fetchResource, mock };
+  return { buckets, cache, calls, client, fetchResource, mock, translations };
 }
 
 type Fixture = ReturnType<typeof createFixture>;
@@ -165,6 +170,27 @@ test('unavailable persistent storage falls back to downloading and using verifie
     URL.revokeObjectURL((await service.loadArticleForLearning(openOptions)).audioUrl);
     f.calls.length = 0;
     URL.revokeObjectURL((await service.loadArticleForLearning(openOptions)).audioUrl);
+    assert.deepEqual(f.calls, []);
+  });
+});
+
+test('a translation-only release uses its own cache entry with the same audio and AST', async () => {
+  const f = createFixture();
+  await usingBrowser(f, async () => {
+    const old = await createStudentCatalogService(f.client).loadArticleForLearning(openOptions);
+    URL.revokeObjectURL(old.audioUrl);
+    assert.equal(old.sentenceTranslations, undefined);
+    f.mock.astVersion = f.mock.packageVersion = 2;
+    const latest = { ...openOptions, publishVersion: 2 };
+    const fresh = await createStudentCatalogService(f.client).loadArticleForLearning(latest);
+    URL.revokeObjectURL(fresh.audioUrl);
+    assert.deepEqual(fresh.sentenceTranslations, f.translations);
+    assert.deepEqual(fresh.articleAST, old.articleAST);
+    assert.deepEqual(fresh.audioTimeline, old.audioTimeline);
+    f.calls.length = 0;
+    const cached = await createStudentCatalogService(f.client).loadArticleForLearning(latest);
+    URL.revokeObjectURL(cached.audioUrl);
+    assert.deepEqual(cached.sentenceTranslations, f.translations);
     assert.deepEqual(f.calls, []);
   });
 });

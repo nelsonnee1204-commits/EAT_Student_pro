@@ -14,6 +14,8 @@ import {
   VocabItem,
 } from './article';
 
+import type { SentenceTranslations } from '../contracts/backend/contentSchema';
+
 export type AppShellMode = 'login' | 'console' | 'article' | 'workbench';
 export type ConsoleChannel = 'courses' | 'vocabulary' | 'testing';
 
@@ -60,6 +62,7 @@ export interface ActiveArticleBundle {
   source: 'mock' | 'backend';
   audioUrl: string;
   articleAST: ArticleAST;
+  sentenceTranslations?: SentenceTranslations;
   structureData: StructureData;
   patterns: PatternItem[];
   difficultSentences: DifficultSentence[];

@@ -21,6 +21,8 @@ import {
 import { defaultApiClient, EatApiClient } from './apiClient';
 import { computeSha256Hex } from '../utils/workbenchExport';
 import { articleCacheKey, readArticleCache, writeArticleCache } from './articleCache';
+import type { ArticlePackageDocument } from '../contracts/backend/apiContracts';
+import { validateSentenceTranslations } from '../contracts/backend/contentSchema';
 import type { ArticleCacheEntry, ArticleCacheScope } from './articleCache';
 
 function normalizeCourse(raw: Record<string, unknown>): StudentCourseItem {
@@ -138,7 +140,7 @@ function toArticleBundle(
   audioSha256: string,
   course: { courseId: string | null; courseTitle: string | null }
 ): Omit<ActiveArticleBundle, 'audioUrl'> {
-  const document = JSON.parse(new TextDecoder().decode(packageBytes)) as Record<string, unknown> | null;
+  const document = JSON.parse(new TextDecoder().decode(packageBytes)) as (Partial<ArticlePackageDocument> & Record<string, unknown>) | null;
   if (!document || document.articleId !== scope.articleId || Number(document.publishVersion) !== scope.publishVersion) {
     throw new Error('OSS 教案包与当前文章发布版本不一致。');
   }
@@ -152,6 +154,13 @@ function toArticleBundle(
       typeof cue.endMs === 'number' && Number.isInteger(cue.endMs) &&
       cue.endMs > cue.startMs && cue.endMs <= audioTimeline.durationMs)) {
     throw new Error('音轨版本或审核时间轴与教案不一致。');
+  }
+
+  const translations = document.sentenceTranslations === undefined
+    ? undefined
+    : validateSentenceTranslations(document.sentenceTranslations, articleAST);
+  if (translations && !translations.success) {
+    throw new Error('逐句译文与当前教案正文不一致。');
   }
 
   const structureData = (document.structureMindmap ?? document.structure_mindmap ?? document.structure ?? {
@@ -170,6 +179,7 @@ function toArticleBundle(
     publishVersion: scope.publishVersion,
     source: 'backend',
     articleAST,
+    ...(translations?.success ? { sentenceTranslations: translations.data } : {}),
     structureData,
     patterns: normalizeArray<PatternItem>(document.patterns, 'patterns'),
     difficultSentences: normalizeArray<DifficultSentence>(document.difficultSentences ?? document.difficult_sentences, 'items'),

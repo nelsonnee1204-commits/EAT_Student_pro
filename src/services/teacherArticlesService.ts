@@ -17,6 +17,9 @@ import {
 } from '../types/workbench';
 import { defaultApiClient, EatApiClient } from './apiClient';
 
+import type { TeacherArticleTranslationFields } from '../contracts/backend/apiContracts';
+import { validateArticleAST, validateSentenceTranslations } from '../contracts/backend/contentSchema';
+
 function toNullableNumber(val: unknown): number | null {
   if (val === null || val === undefined || val === '') return null;
   const n = Number(val);
@@ -71,6 +74,8 @@ export function normalizeArticleDetail(raw: Record<string, unknown>): ArticleDet
   const astRaw = isNonEmptyObject(raw.article_ast ?? raw.articleAst)
     ? ((raw.article_ast ?? raw.articleAst) as Record<string, unknown>)
     : null;
+  const ast = validateArticleAST(astRaw);
+  const translations = ast.success ? validateSentenceTranslations(raw.sentenceTranslations, ast.data) : undefined;
   const timelineRaw = isNonEmptyObject(raw.audio_timeline ?? raw.audioTimeline)
     ? ((raw.audio_timeline ?? raw.audioTimeline) as Record<string, unknown>)
     : null;
@@ -128,6 +133,7 @@ export function normalizeArticleDetail(raw: Record<string, unknown>): ArticleDet
     publishedAt: raw.published_at ? String(raw.published_at) : raw.publishedAt ? String(raw.publishedAt) : null,
     courses,
     articleAst: astRaw as unknown as ArticleDetail['articleAst'],
+    sentenceTranslations: translations?.success ? translations.data : null,
     structureMindmap: structureRaw as unknown as ArticleDetail['structureMindmap'],
     vocabDictionary: normalizeArrayPayload(raw.vocab_dictionary ?? raw.vocabDictionary, 'items'),
     difficultSentences: normalizeArrayPayload(raw.difficult_sentences ?? raw.difficultSentences, 'items'),
@@ -256,7 +262,7 @@ export function createTeacherArticlesService(api: EatApiClient = defaultApiClien
 
   const saveDraft = async (
     articleId: string,
-    payload: { expectedRevision: number; articleAst: Record<string, unknown> }
+    payload: TeacherArticleTranslationFields & { expectedRevision: number; articleAst?: Record<string, unknown> }
   ): Promise<{ revision: number }> => {
     const res = await api.request<{ revision: number | string }>(
       `/api/teacher/articles/${encodeURIComponent(articleId)}/draft`,
