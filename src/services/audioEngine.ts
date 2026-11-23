@@ -141,21 +141,8 @@ class AudioEngine {
     const targetUrl = this.currentAudioUrl;
     this.isDecodingBuffer = true;
     try {
-      let resp: Response;
-      try {
-        resp = await fetch(targetUrl);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      } catch (directErr) {
-        if (/^https?:\/\//i.test(targetUrl)) {
-          resp = await fetch(`/api/oss-proxy?url=${encodeURIComponent(targetUrl)}`);
-          const ct = resp.headers.get('content-type') || '';
-          if (!resp.ok || ct.includes('text/html')) {
-            throw directErr;
-          }
-        } else {
-          throw directErr;
-        }
-      }
+      const resp = await fetch(targetUrl, { redirect: 'error' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const arrBuf = await resp.arrayBuffer();
       if (this.currentAudioUrl !== targetUrl) return;
       const decoded = await ctx.decodeAudioData(arrBuf);

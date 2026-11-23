@@ -5,6 +5,7 @@
 
 import { BackendHealthStatus } from '../types/workbench';
 
+const DEFAULT_API_BASE_URL = 'https://ihotelcloud.cn/eat';
 const STORAGE_BASE_URL_KEY = 'eat_workbench_api_base_url';
 const STORAGE_AUTH_UID_KEY = 'eat_workbench_auth_uid';
 
@@ -17,32 +18,56 @@ function readEnv(key: string): string {
   }
 }
 
+export function normalizeApiBaseUrl(input: string): string {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    throw new Error('请输入有效的 Backend HTTPS 域名地址，例如 https://ihotelcloud.cn/eat。');
+  }
+  if (url.protocol !== 'https:' || !url.hostname.includes('.') || /^[0-9.]+$/.test(url.hostname)
+    || url.username || url.password || url.search || url.hash) {
+    throw new Error('Backend 地址须使用 HTTPS 和域名，且不应包含账号、查询参数或片段。');
+  }
+  return url.origin + url.pathname.replace(/\/+$/, '');
+}
+
 export function getDefaultApiBaseUrl(): string {
-  return readEnv('VITE_EAT_API_BASE_URL') || 'http://localhost:3000';
+  const configuredUrl = readEnv('VITE_EAT_API_BASE_URL');
+  try {
+    return configuredUrl ? normalizeApiBaseUrl(configuredUrl) : DEFAULT_API_BASE_URL;
+  } catch {
+    return DEFAULT_API_BASE_URL;
+  }
 }
 
 export function getDefaultAuthUid(): string {
-  return readEnv('VITE_EAT_AUTH_UID') || 'teacher.local';
+  return readEnv('VITE_EAT_AUTH_UID') || 'student.local';
 }
 
 export function getStoredApiConfig(): { baseUrl: string; authUid: string } {
   try {
     const savedUrl = localStorage.getItem(STORAGE_BASE_URL_KEY);
     const savedUid = localStorage.getItem(STORAGE_AUTH_UID_KEY);
-    return {
-      baseUrl: (savedUrl !== null ? savedUrl : getDefaultApiBaseUrl()).trim().replace(/\/+$/, ''),
-      authUid: (savedUid !== null ? savedUid : getDefaultAuthUid()).trim(),
-    };
+    let baseUrl = getDefaultApiBaseUrl();
+    if (savedUrl) {
+      try {
+        baseUrl = normalizeApiBaseUrl(savedUrl);
+      } catch {
+        // Older previews may still have a saved HTTP address.
+      }
+    }
+    return { baseUrl, authUid: savedUid?.trim() ?? getDefaultAuthUid() };
   } catch {
     return {
-      baseUrl: getDefaultApiBaseUrl().trim().replace(/\/+$/, ''),
+      baseUrl: getDefaultApiBaseUrl(),
       authUid: getDefaultAuthUid().trim(),
     };
   }
 }
 
 export function saveStoredApiConfig(baseUrl: string, authUid: string): { baseUrl: string; authUid: string } {
-  const normalizedUrl = baseUrl.trim().replace(/\/+$/, '');
+  const normalizedUrl = normalizeApiBaseUrl(baseUrl);
   const normalizedUid = authUid.trim();
   try {
     localStorage.setItem(STORAGE_BASE_URL_KEY, normalizedUrl);
@@ -159,7 +184,7 @@ export function createEatApiClient(
     query?: Record<string, string | number | boolean | undefined | null>
   ): string => {
     const { baseUrl } = getConfig();
-    const cleanBase = baseUrl.trim().replace(/\/+$/, '');
+    const cleanBase = normalizeApiBaseUrl(baseUrl);
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     const full = `${cleanBase}${cleanPath}`;
     if (!query) return full;
@@ -203,6 +228,7 @@ export function createEatApiClient(
         headers,
         body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         signal: options.signal,
+        redirect: 'error',
       });
     } catch (networkErr) {
       const msg = networkErr instanceof Error ? networkErr.message : String(networkErr);
@@ -211,7 +237,7 @@ export function createEatApiClient(
         kind: 'network',
         url,
         rawBody: msg,
-        message: `无法连接 Backend (${url})：${msg}。请检查 Backend 进程是否启动、HTTPS 隧道或浏览器 CORS / 本地网络权限。`,
+        message: `无法连接 Backend (${url})：${msg}。请检查 HTTPS Backend 地址、服务状态及浏览器 CORS。`,
       });
     }
 
@@ -229,7 +255,7 @@ export function createEatApiClient(
         kind: 'html_trap',
         url,
         rawBody: rawText.slice(0, 200),
-        message: `目标地址 ${url} 返回了 HTML 页面而非 NestJS JSON（在 AI Studio 云端预览中 http://localhost:3000 指向云端 Vite 容器本身）。请在顶部连接条填写通过 HTTPS 隧道暴露的 Mac Backend 公网地址，或将本前端下载到本地运行。`,
+        message: `目标地址 ${url} 返回了 HTML 页面而非 NestJS JSON。请确认 Backend 地址包含反向代理路径，例如 https://ihotelcloud.cn/eat。`,
       });
     }
 
@@ -277,7 +303,7 @@ export function createEatApiClient(
             baseUrl,
             authUid,
             checkedAt,
-            message: `/health 连通，但教师身份校验异常：${formatEatApiError(authErr)}`,
+            message: `/health 连通，但身份校验异常：${formatEatApiError(authErr)}`,
           };
         }
       }

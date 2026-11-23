@@ -85,70 +85,23 @@ function normalizeArray<T>(raw: unknown, nestedKey?: string): T[] {
   return [];
 }
 
-function resolveResourceUrl(rawUrl: string, apiBaseUrl: string): string {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  const cleanBase = apiBaseUrl.trim().replace(/\/+$/, '');
-  if (!cleanBase) return trimmed;
-  return trimmed.startsWith('/') ? `${cleanBase}${trimmed}` : `${cleanBase}/${trimmed}`;
+function resolveResourceUrl(rawUrl: string, apiBaseUrl: string): URL {
+  const url = new URL(rawUrl, apiBaseUrl + '/');
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw new Error('Backend 返回的教案或音轨地址必须使用 HTTPS。');
+  }
+  return url;
 }
 
-function sanitizeUrlForDiagnostic(rawUrl: string): string {
+async function fetchOssBytes(url: URL): Promise<ArrayBuffer> {
   try {
-    const parsed = new URL(rawUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost');
-    return `${parsed.origin}${parsed.pathname}`;
-  } catch {
-    return rawUrl.split('?')[0];
+    const response = await fetch(url, { redirect: 'error' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.arrayBuffer();
+  } catch (error) {
+    const details = error instanceof Error ? error.message : String(error);
+    throw new Error(`无法下载 OSS 资源 (${url.origin}${url.pathname})：${details}。请检查签名和当前预览来源的 OSS CORS。`);
   }
-}
-
-async function fetchOssBytesWithProxyFallback(resolvedUrl: string): Promise<ArrayBuffer> {
-  const safeDisplayUrl = sanitizeUrlForDiagnostic(resolvedUrl);
-
-  // 1. Try direct browser fetch first (works when OSS CORS is configured or same-origin)
-  let directErrMessage = '';
-  try {
-    const directResp = await fetch(resolvedUrl);
-    if (!directResp.ok) {
-      throw new Error(`HTTP ${directResp.status}`);
-    }
-    return await directResp.arrayBuffer();
-  } catch (err) {
-    directErrMessage = err instanceof Error ? err.message : String(err);
-  }
-
-  // 2. Retry through same-origin /api/oss-proxy to bypass OSS Bucket CORS or http:// Mixed Content
-  const shouldTryProxy = typeof window !== 'undefined' && /^https?:\/\//i.test(resolvedUrl);
-  if (shouldTryProxy) {
-    try {
-      const proxyResp = await fetch(`/api/oss-proxy?url=${encodeURIComponent(resolvedUrl)}`);
-      const proxyContentType = proxyResp.headers.get('content-type') || '';
-      if (!proxyContentType.includes('text/html')) {
-        if (proxyResp.ok) {
-          return await proxyResp.arrayBuffer();
-        }
-        const errText = await proxyResp.text().catch(() => '');
-        let detail = `HTTP ${proxyResp.status}`;
-        try {
-          const parsed = JSON.parse(errText) as { message?: string };
-          if (parsed?.message) detail = parsed.message;
-        } catch {
-          // keep HTTP status
-        }
-        throw new Error(detail);
-      }
-    } catch (proxyErr) {
-      const proxyMsg = proxyErr instanceof Error ? proxyErr.message : String(proxyErr);
-      throw new Error(
-        `拉取 OSS 教学包失败 (${safeDisplayUrl})：浏览器直连异常 (${directErrMessage})；同源代理亦失败 (${proxyMsg})。`
-      );
-    }
-  }
-
-  throw new Error(
-    `浏览器拉取 OSS 教学包被拦截或失败 (${safeDisplayUrl})：${directErrMessage}。常见原因为阿里云 OSS Bucket 未开启浏览器 CORS（Allow-Origin / GET）或签名链接为 http:// 被 HTTPS 页面拦截。`
-  );
 }
 
 async function fetchAndUnpackOssPackage(
@@ -157,7 +110,7 @@ async function fetchAndUnpackOssPackage(
   expectedSha256?: string | null
 ): Promise<Record<string, unknown>> {
   const resolvedUrl = resolveResourceUrl(rawUrl, apiBaseUrl);
-  const arrayBuf = await fetchOssBytesWithProxyFallback(resolvedUrl);
+  const arrayBuf = await fetchOssBytes(resolvedUrl);
   const bytes = new Uint8Array(arrayBuf);
   const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
 
@@ -186,7 +139,7 @@ async function fetchAndUnpackOssPackage(
   return JSON.parse(jsonText) as Record<string, unknown>;
 }
 
-const packageMemoryCache = new Map<string, ActiveArticleBundle>();
+const packageMemoryCache = new Map<string, { bundle: ActiveArticleBundle; expiresAt: number }>();
 
 export function createStudentCatalogService(api: EatApiClient = defaultApiClient) {
   const listCourses = async (): Promise<StudentCourseItem[]> => {
@@ -220,11 +173,13 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
     publishVersion?: number | null;
     onAstReady?: (ast: ArticleAST) => void;
   }): Promise<ActiveArticleBundle> => {
-    const cacheKey = `${params.articleId}@v${params.publishVersion ?? 'latest'}`;
+    const apiBaseUrl = api.getBaseUrl();
+    const cachePrefix = `${apiBaseUrl}|${api.getAuthUid()}|${params.articleId}@v`;
+    const cacheKey = `${cachePrefix}${params.publishVersion ?? 'latest'}`;
     const cached = packageMemoryCache.get(cacheKey);
-    if (cached) {
+    if (cached && cached.expiresAt > Date.now()) {
       return {
-        ...cached,
+        ...cached.bundle,
         courseId: params.courseId,
         courseTitle: params.courseTitle,
       };
@@ -235,29 +190,37 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
       `/api/articles/${encodeURIComponent(params.articleId)}/ast`,
       { method: 'GET' }
     );
-    const astCandidate = (astResp?.articleAst ?? astResp?.article_ast ?? astResp) as ArticleAST;
+    const astCandidate = (astResp?.ast ?? astResp?.articleAst ?? astResp?.article_ast ?? astResp) as ArticleAST;
     if (astCandidate && Array.isArray(astCandidate.content)) {
       params.onAstReady?.(astCandidate);
     }
 
     // Phase B: Signed package + audio URL
     const pkgResp = await api.request<{
+      articleId?: string;
+      publishVersion?: number;
       manifest?: Record<string, unknown>;
       audioTimeline?: AudioTimeline;
       packageUrl?: string;
       package?: { url?: string; sha256?: string | null };
-      audio?: { url?: string; sha256?: string | null; durationMs?: number | null };
+      audio?: { url?: string; sha256?: string | null; durationMs?: number | null; expiresAt?: string };
     }>(`/api/articles/${encodeURIComponent(params.articleId)}/package`, { method: 'GET' });
 
-    const signedPackageUrl = pkgResp?.package?.url || pkgResp?.packageUrl || '';
-    let unpacked: Record<string, unknown> = {};
-    if (signedPackageUrl) {
-      unpacked = await fetchAndUnpackOssPackage(
-        signedPackageUrl,
-        api.getBaseUrl(),
-        pkgResp?.package?.sha256
-      );
+    const version = Number(pkgResp.publishVersion ?? pkgResp.manifest?.publishVersion);
+    if (!Number.isSafeInteger(version) || version < 1 || Number(astResp.publishVersion) !== version
+      || (params.publishVersion != null && params.publishVersion !== version)
+      || pkgResp.articleId !== params.articleId) {
+      throw new Error('教案发布版本已变化，请刷新课程后重新打开文章。');
     }
+    const signedPackageUrl = pkgResp.package?.url || pkgResp.packageUrl;
+    if (!signedPackageUrl || !pkgResp.package?.sha256 || !pkgResp.audio?.url || !pkgResp.audio.sha256) {
+      throw new Error('Backend 返回的教案包或音轨签名信息不完整。');
+    }
+    const unpacked = await fetchAndUnpackOssPackage(signedPackageUrl, apiBaseUrl, pkgResp.package.sha256);
+    if (Number(unpacked.publishVersion) !== version || unpacked.articleId !== params.articleId) {
+      throw new Error('OSS 教案包与当前文章发布版本不一致。');
+    }
+    const audioUrl = resolveResourceUrl(pkgResp.audio.url, apiBaseUrl).href;
 
     const articleAST = (unpacked.articleAst ??
       unpacked.article_ast ??
@@ -297,19 +260,18 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
         cues: [],
       }) as AudioTimeline;
 
-    const resolvedPubVerRaw =
-      (pkgResp?.manifest?.publishVersion as number | string | undefined) ?? params.publishVersion ?? null;
-    const resolvedPubVer =
-      resolvedPubVerRaw !== null && resolvedPubVerRaw !== undefined ? Number(resolvedPubVerRaw) : null;
+    if (audioTimeline.audioSha256 !== pkgResp.audio.sha256) {
+      throw new Error('音轨版本与审核后的时间轴不一致。');
+    }
 
     const bundle: ActiveArticleBundle = {
       articleId: params.articleId,
       title: articleAST.title || params.fallbackTitle || params.articleId,
       courseId: params.courseId,
       courseTitle: params.courseTitle,
-      publishVersion: Number.isFinite(resolvedPubVer) ? resolvedPubVer : null,
+      publishVersion: version,
       source: 'backend',
-      audioUrl: pkgResp?.audio?.url || '',
+      audioUrl,
       articleAST,
       structureData,
       patterns: normalizeArray<PatternItem>(unpacked.patterns, 'patterns'),
@@ -323,9 +285,8 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
       readingQuiz: normalizeArray<ReadingQuizItem>(unpacked.readingQuiz ?? unpacked.reading_quiz, 'items'),
     };
 
-    if (bundle.publishVersion !== null) {
-      packageMemoryCache.set(`${params.articleId}@v${bundle.publishVersion}`, bundle);
-    }
+    const expiresAt = Date.parse(pkgResp.audio.expiresAt ?? '');
+    if (expiresAt > Date.now()) packageMemoryCache.set(`${cachePrefix}${version}`, { bundle, expiresAt });
     return bundle;
   };
 

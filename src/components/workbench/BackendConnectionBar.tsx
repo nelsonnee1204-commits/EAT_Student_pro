@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { ThemeStyle } from '../../types/article';
+import { formatEatApiError } from '../../services/apiClient';
 import { themeMap } from '../../utils/themeConfig';
 import { BackendHealthStatus, MISSING_API_GAPS } from '../../types/workbench';
 import {
@@ -41,12 +42,18 @@ export const BackendConnectionBar: React.FC<BackendConnectionBarProps> = ({
   const [urlInput, setUrlInput] = useState(baseUrl);
   const [uidInput, setUidInput] = useState(authUid);
   const [showGapsModal, setShowGapsModal] = useState(false);
+  const [configError, setConfigError] = useState<string | null>(null);
 
   const isDirty = urlInput.trim().replace(/\/+$/, '') !== baseUrl || uidInput.trim() !== authUid;
 
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSaveConfig(urlInput, uidInput);
+    setConfigError(null);
+    try {
+      await onSaveConfig(urlInput, uidInput);
+    } catch (error) {
+      setConfigError(formatEatApiError(error));
+    }
   };
 
   const statusBadge = () => {
@@ -105,6 +112,7 @@ export const BackendConnectionBar: React.FC<BackendConnectionBarProps> = ({
         >
           <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
             {statusBadge()}
+            {configError && <span role="alert" className="text-xs text-rose-600">{configError}</span>}
 
             <label className="flex items-center gap-1.5 text-xs bg-black/[0.03] dark:bg-white/[0.04] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 flex-1 min-w-[220px] max-w-md">
               <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -113,7 +121,7 @@ export const BackendConnectionBar: React.FC<BackendConnectionBarProps> = ({
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="http://localhost:3000 或 https://..."
+                placeholder="https://ihotelcloud.cn/eat"
                 className={`w-full bg-transparent outline-none font-mono text-xs ${currentTheme.textHeading}`}
               />
             </label>

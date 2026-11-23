@@ -8,8 +8,8 @@ import { ThemeStyle } from '../../types/article';
 import { AuthActorSession } from '../../types/console';
 import { themeMap } from '../../utils/themeConfig';
 import {
-  defaultApiClient,
-  EatApiError,
+  createEatApiClient,
+  normalizeApiBaseUrl,
   formatEatApiError,
   getStoredApiConfig,
   saveStoredApiConfig,
@@ -51,26 +51,25 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
 
     setSubmitting(true);
     setError(null);
-    saveStoredApiConfig(baseUrl, cleanUid);
-
     try {
-      const resp = await defaultApiClient.authLogin(cleanUid);
-      const actor = (resp?.actor as Record<string, unknown>) || resp || {};
+      const config = { baseUrl: normalizeApiBaseUrl(baseUrl), authUid: cleanUid };
+      const client = createEatApiClient(() => config);
+      const resp = await client.authLogin();
+      const actor = resp?.actor as Record<string, unknown> | undefined;
+      if (!actor || !['student', 'teacher', 'admin'].includes(String(actor.role))) {
+        throw new Error('Backend 返回了无效的登录身份。');
+      }
+      const uid = String(actor.authUid ?? actor.auth_uid ?? cleanUid);
+      saveStoredApiConfig(config.baseUrl, uid);
       onLoginSuccess({
-        authUid: String(actor.authUid ?? actor.auth_uid ?? cleanUid),
-        displayName: String(actor.displayName ?? actor.display_name ?? cleanUid),
-        role: String(actor.role ?? (cleanUid.includes('teacher') ? 'teacher' : 'student')),
+        authUid: uid,
+        displayName: String(actor.displayName ?? actor.display_name ?? uid),
+        role: String(actor.role),
         mode: 'backend',
         loggedInAt: Date.now(),
       });
     } catch (err) {
-      if (err instanceof EatApiError && err.kind === 'html_trap') {
-        setError(
-          `当前地址 (${baseUrl}) 返回的是前端页面 HTML，未连接到真实的 NestJS Backend。若在本地终端联调或已配置 HTTPS 隧道，请展开下方「Backend 地址配置」修改后重试；若仅需先体验学习界面，可使用下方离线示例入口。`
-        );
-      } else {
-        setError(formatEatApiError(err));
-      }
+      setError(formatEatApiError(err));
     } finally {
       setSubmitting(false);
     }
@@ -78,7 +77,6 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
 
   const handleOfflineDemoEnter = (presetRole: 'student' | 'teacher') => {
     const uid = presetRole === 'teacher' ? 'teacher.local' : 'student.local';
-    saveStoredApiConfig(baseUrl, uid);
     onLoginSuccess({
       authUid: uid,
       displayName: presetRole === 'teacher' ? '示范教师 (离线示例)' : '示范同学 (离线示例)',
@@ -177,11 +175,11 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
                   type="url"
                   value={baseUrl}
                   onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder="http://localhost:3000 或 https://..."
+                  placeholder="https://ihotelcloud.cn/eat"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-black/[0.02] dark:bg-white/[0.03] font-mono text-xs outline-none"
                 />
                 <p className="text-[11px] text-slate-500">
-                  调用 <span className="font-mono">POST /api/auth/login</span> 鉴权；在 AI Studio 云端预览时，本机服务需填 HTTPS 隧道域名。
+                  调用 <span className="font-mono">POST /api/auth/login</span> 鉴权；请输入 HTTPS Backend 基址，保留 /eat 路径。
                 </p>
               </div>
             )}
