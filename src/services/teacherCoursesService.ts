@@ -10,7 +10,7 @@ import {
   CourseItem,
   CourseSaveInput,
 } from '../types/workbench';
-import { defaultApiClient, EatApiClient } from './apiClient';
+import { defaultApiClient, EatApiClient, EatApiError } from './apiClient';
 
 function normalizeCourse(raw: Record<string, unknown>): CourseItem {
   return {
@@ -126,10 +126,15 @@ export function createTeacherCoursesService(api: EatApiClient = defaultApiClient
   };
 
   const remove = async (courseId: string, articleId: string): Promise<{ ok: boolean }> => {
-    const res = await api.request<{ ok?: boolean }>(
-      `/api/teacher/courses/${encodeURIComponent(courseId)}/articles/${encodeURIComponent(articleId)}`,
-      { method: 'DELETE' }
-    );
+    const link = `/courses/${encodeURIComponent(courseId)}/articles/${encodeURIComponent(articleId)}`;
+    let res: { ok?: boolean };
+    try {
+      res = await api.request('/api/teacher/catalog' + link, { method: 'DELETE' });
+    } catch (error) {
+      if (!(error instanceof EatApiError) || error.status !== 404 || !error.rawBody.includes('Cannot DELETE')) throw error;
+      // Some deployed Backend revisions expose this endpoint without /catalog.
+      res = await api.request('/api/teacher' + link, { method: 'DELETE' });
+    }
     return { ok: Boolean(res?.ok ?? true) };
   };
 

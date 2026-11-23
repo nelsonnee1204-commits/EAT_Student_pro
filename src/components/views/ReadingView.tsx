@@ -14,7 +14,6 @@ import { ContextPopupDictionary } from '../dictionary/ContextPopupDictionary';
 import { PopupPosition } from '../../types/dictionary';
 import { dictionaryService } from '../../services/dictionaryService';
 import {
-  Volume2,
   BookOpen,
   Sparkles,
   CheckCircle2,
@@ -238,10 +237,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
 
   // Track audio status for paragraph play/pause button state
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(() => audioEngine.getState().status === 'playing');
-  const [longPressWordId, setLongPressWordId] = useState<string | null>(null);
+  const [paragraphSentenceId, setParagraphSentenceId] = useState(() => audioEngine.getState().paragraphStartSentenceId);
+  const [audioError, setAudioError] = useState<string | null>(null);
 
   const longPressTimerRef = useRef<number | null>(null);
-  const pressOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const pressOriginRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const longPressFiredRef = useRef<boolean>(false);
 
   // Structure navigation state
@@ -256,6 +256,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   useEffect(() => {
     const unsub = audioEngine.subscribe((state) => {
       setIsAudioPlaying(state.status === 'playing');
+      setParagraphSentenceId(state.paragraphStartSentenceId);
+      setAudioError(state.status === 'error' ? state.statusMessage : null);
     });
     return () => {
       unsub();
@@ -319,31 +321,24 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   }, [activeSentenceId, device, isAudioPlaying, reducedMotion, subView, textSize, theme]);
 
   const handleSentenceSelect = (sentenceId: string) => {
-    if (longPressFiredRef.current) return;
     speechEngine.stop();
     audioEngine.clearPlaybackCache();
     onSentenceClick(sentenceId);
     audioEngine.playSentence(sentenceId);
   };
 
-  const handleParagraphPlayToggle = (e: React.MouseEvent, sentenceIds: string[]) => {
+  const handleParagraphPlayToggle = (e: React.MouseEvent, firstId: string, lastId: string) => {
     e.stopPropagation();
-    if (sentenceIds.length === 0) return;
     speechEngine.stop();
-    const isThisParaPlaying = isAudioPlaying && Boolean(activeSentenceId && sentenceIds.includes(activeSentenceId));
-    if (isThisParaPlaying) {
+    if (paragraphSentenceId === firstId) {
       audioEngine.pause();
       return;
     }
-    const firstId = sentenceIds[0];
-    const lastId = sentenceIds[sentenceIds.length - 1];
-    onSentenceClick(firstId);
-    audioEngine.playParagraphRange(firstId, lastId);
+    void audioEngine.playParagraphRange(firstId, lastId);
   };
 
   const handleMarkClick = (e: React.MouseEvent, markRef: string, markType: string) => {
     e.stopPropagation();
-    if (longPressFiredRef.current) return;
     if (markType === 'vocab' || markType === 'phrase') {
       setSelectedVocabRef(markRef);
     } else if (markType === 'pattern') {
@@ -374,7 +369,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   const openDictionaryForWordElement = (wordEl: HTMLElement) => {
     const rawWord = wordEl.getAttribute('data-dict-word') || wordEl.textContent || '';
     const clean = dictionaryService.cleanWord(rawWord);
-    if (!clean || clean.length < 2 || clean.length > 45 || !/[a-zA-Z]/.test(clean)) {
+    if (!clean || clean.length > 45 || !/[a-zA-Z]/.test(clean)) {
       return;
     }
 
@@ -407,82 +402,48 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   };
 
   const clearLongPressTimer = () => {
-    if (longPressTimerRef.current) {
+    if (longPressTimerRef.current !== null) {
       window.clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
     pressOriginRef.current = null;
-    setLongPressWordId(null);
   };
 
   const handleReadingPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement)?.closest('button')) return;
-
-    const wordEl = (e.target as HTMLElement)?.closest('[data-dict-word]') as HTMLElement | null;
     clearLongPressTimer();
+    if (!e.isPrimary || e.button !== 0) return;
     longPressFiredRef.current = false;
-
+    const wordEl = (e.target as HTMLElement).closest<HTMLElement>('[data-dict-word]');
     if (!wordEl) return;
 
-    const tokenId = wordEl.getAttribute('data-word-token-id');
-    if (tokenId) setLongPressWordId(tokenId);
-    pressOriginRef.current = { x: e.clientX, y: e.clientY };
-
+    pressOriginRef.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
     longPressTimerRef.current = window.setTimeout(() => {
-      longPressTimerRef.current = null;
+      clearLongPressTimer();
+      if (!wordEl.isConnected) return;
       longPressFiredRef.current = true;
-      setLongPressWordId(null);
       openDictionaryForWordElement(wordEl);
-    }, 380);
+    }, 500);
   };
 
   const handleReadingPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!longPressTimerRef.current || !pressOriginRef.current) return;
-    const dx = e.clientX - pressOriginRef.current.x;
-    const dy = e.clientY - pressOriginRef.current.y;
-    if (Math.hypot(dx, dy) > 10) {
+    const press = pressOriginRef.current;
+    if (press?.pointerId === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) {
       clearLongPressTimer();
     }
   };
 
-  const handleReadingPointerUp = () => {
-    clearLongPressTimer();
-    if (longPressFiredRef.current) {
-      window.setTimeout(() => {
-        longPressFiredRef.current = false;
-      }, 60);
-    }
-  };
-
   const handleWordDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const wordEl = (e.target as HTMLElement)?.closest('[data-dict-word]') as HTMLElement | null;
-    if (wordEl) {
-      e.stopPropagation();
-      openDictionaryForWordElement(wordEl);
-    }
+    const wordEl = (e.target as HTMLElement).closest<HTMLElement>('[data-dict-word]');
+    if (wordEl) openDictionaryForWordElement(wordEl);
   };
 
   const renderWordTokens = (text: string, prefixKey: string) => {
-    const parts = text.split(/([a-zA-Z]+(?:['’-][a-zA-Z]+)*)/g);
-    return parts.map((part, idx) => {
-      if (!part) return null;
-      if (/^[a-zA-Z]/.test(part) && part.length >= 2) {
-        const tokenId = `${prefixKey}-w${idx}`;
-        const isPressing = longPressWordId === tokenId;
-        return (
-          <span
-            key={tokenId}
-            data-dict-word={part}
-            data-word-token-id={tokenId}
-            className={isPressing ? 'bg-indigo-200/70 dark:bg-indigo-700/50 rounded px-0.5 transition-colors' : undefined}
-          >
-            {part}
-          </span>
-        );
-      }
-      return <React.Fragment key={`${prefixKey}-t${idx}`}>{part}</React.Fragment>;
-    });
+    const parts = text.split(/([a-zA-Z]+(?:['’–-][a-zA-Z]+)*)/g);
+    return parts.map((part, idx) => (
+      /^[a-zA-Z]/.test(part)
+        ? <span key={`${prefixKey}-w${idx}`} data-dict-word={part}>{part}</span>
+        : <React.Fragment key={`${prefixKey}-t${idx}`}>{part}</React.Fragment>
+    ));
   };
 
   const handleOpenWordInDeck = (word: string) => {
@@ -504,8 +465,15 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
         ref={readingPaneRef}
         onPointerDown={handleReadingPointerDown}
         onPointerMove={handleReadingPointerMove}
-        onPointerUp={handleReadingPointerUp}
-        onPointerCancel={handleReadingPointerUp}
+        onPointerUp={clearLongPressTimer}
+        onPointerCancel={clearLongPressTimer}
+        onPointerLeave={clearLongPressTimer}
+        onClickCapture={(event) => {
+          if (event.detail > 0 && longPressFiredRef.current) {
+            longPressFiredRef.current = false;
+            event.stopPropagation();
+          }
+        }}
         onDoubleClick={handleWordDoubleClick}
         onContextMenu={(e) => e.preventDefault()}
         className={`eat-reading-no-callout min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 space-y-4 md:space-y-5 max-w-4xl ${device === 'pad' ? 'border-r border-slate-200/60 dark:border-slate-800/80' : ''}`}
@@ -548,14 +516,20 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
           ) : (
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50/80 dark:bg-indigo-950/40 text-[11px] font-medium text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/40 shrink-0 self-start sm:self-auto">
               <Sparkles className="w-3 h-3 text-indigo-500 animate-pulse" />
-              <span>点段首 ▶ 播整段 · 点句播单句 · 长按任意词查语境词典</span>
+              <span>点段首 ▶ 播整段 · 长按单词查语境词典</span>
             </div>
           )}
         </div>
 
+        {audioError && <p role="alert" className="text-sm text-rose-600 dark:text-rose-300">{audioError}</p>}
+
         {/* Paragraphs Loop */}
         <div className="space-y-4 md:space-y-4.5">
           {articleASTData.content.map((paragraph) => {
+            const firstId = paragraph.content[0]?.id;
+            const lastId = paragraph.content.at(-1)?.id;
+            const paragraphRange = firstId && lastId ? audioEngine.getParagraphRange(firstId, lastId) : null;
+            const isParagraphPlaying = paragraphSentenceId === firstId;
             const stageMeta = PARAGRAPH_STAGE_MAP[paragraph.id];
             const isParagraphActive = subView === 'structure' && activeParagraphId === paragraph.id;
             const isStageActive = subView === 'structure' && stageMeta && activeStageId === stageMeta.stageId;
@@ -638,31 +612,24 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
 
                 {/* Sentences Flow inside Paragraph */}
                 <div className={`${fontClass} ${currentTheme.textBody} transition-all`}>
-                  {(() => {
-                    const paraSentenceIds = paragraph.content.map((s) => s.id);
-                    const isParaPlaying =
-                      isAudioPlaying && Boolean(activeSentenceId && paraSentenceIds.includes(activeSentenceId));
-                    return (
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => handleParagraphPlayToggle(e, paraSentenceIds)}
-                        aria-label={isParaPlaying ? '暂停播放本段' : '播放本段原声'}
-                        title={isParaPlaying ? '暂停播放本段' : '点击播放整段原声'}
-                        className={`inline-flex items-center justify-center align-middle mr-2 w-6 h-6 rounded-full border transition-all cursor-pointer ${
-                          isParaPlaying
-                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
-                            : 'bg-slate-100/90 dark:bg-slate-800/80 text-indigo-600 dark:text-indigo-400 border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:border-indigo-300'
-                        }`}
-                      >
-                        {isParaPlaying ? (
-                          <Pause className="w-3 h-3 fill-current" />
-                        ) : (
-                          <Play className="w-3 h-3 fill-current ml-0.5" />
-                        )}
-                      </button>
-                    );
-                  })()}
+                  {firstId && lastId && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleParagraphPlayToggle(e, firstId, lastId)}
+                      disabled={!paragraphRange}
+                      aria-label={isParagraphPlaying ? '暂停播放本段' : '播放本段原声'}
+                      title={!paragraphRange ? '本段暂无完整音频边界' : isParagraphPlaying ? '暂停播放本段' : '播放本段原声'}
+                      className={`inline-flex h-8 w-8 items-center justify-center align-middle mr-2 rounded-full border transition-colors enabled:cursor-pointer disabled:opacity-40 ${
+                        isParagraphPlaying
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                          : 'bg-slate-100/90 dark:bg-slate-800/80 text-indigo-600 dark:text-indigo-400 border-slate-200 dark:border-slate-700 enabled:hover:bg-indigo-50 dark:enabled:hover:bg-indigo-950/60'
+                      }`}
+                    >
+                      {isParagraphPlaying
+                        ? <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        : <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />}
+                    </button>
+                  )}
 
                   {paragraph.content.map((sentence) => {
                     const isActive = activeSentenceId === sentence.id;
@@ -675,7 +642,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
                         ? 'bg-emerald-200/90 dark:bg-emerald-900/60 ring-2 ring-emerald-500/80 text-emerald-950 dark:text-emerald-100 rounded px-1.5 py-0.5 shadow-sm'
                         : 'bg-emerald-100/70 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100 rounded px-1.5 py-0.5 hover:bg-emerald-200/60 dark:hover:bg-emerald-900/40'
                       : isActive
-                      ? currentTheme.sentenceActive
+                      ? `rounded px-1 py-0.5 ${currentTheme.sentenceActive}`
                       : 'rounded px-1 py-0.5 hover:bg-slate-100 dark:hover:bg-slate-800/80';
 
                     return (
@@ -684,17 +651,10 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
                         data-sentence-id={sentence.id}
                         data-current-sentence={isActive ? 'true' : undefined}
                         data-sentence-text={fullSentenceText}
-                        onClick={() => handleSentenceSelect(sentence.id)}
-                        className={`inline transition-all duration-150 my-0.5 cursor-pointer ${sentenceStyleClass}`}
-                        title={isAClass ? 'A类典型句型（点击播句 · 长按查词）' : '点击播放本句 · 长按任意词查语境词典'}
+                        onClick={subView === 'structure' ? () => handleSentenceSelect(sentence.id) : undefined}
+                        className={`inline transition-colors duration-150 my-0.5 ${subView === 'structure' ? 'cursor-pointer' : ''} ${sentenceStyleClass}`}
+                        title={subView === 'structure' ? '点击播放本句 · 长按查词' : undefined}
                       >
-                        {/* Active audio playing speaker indicator */}
-                        {isActive && (
-                          <span className="inline-flex items-center align-middle mr-1 text-indigo-600 dark:text-indigo-400">
-                            <Volume2 className="w-3.5 h-3.5 inline animate-pulse" />
-                          </span>
-                        )}
-
                         {/* Sentence text chunks with marks */}
                         {sentence.content.map((chunk, cIndex) => {
                           const vocabMark = chunk.marks?.find((m) => m.type === 'vocab' || m.type === 'phrase');

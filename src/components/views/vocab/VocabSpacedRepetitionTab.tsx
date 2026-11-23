@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useLearningRecords } from '../../LearningRecordsContext';
+import { formatEatApiError } from '../../../services/apiClient';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { VocabItem, ThemeStyle, VocabReviewProgress, ReviewRating } from '../../../types/article';
 import { themeMap } from '../../../utils/themeConfig';
@@ -41,9 +43,13 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
   onProgressUpdated,
 }) => {
   const currentTheme = themeMap[theme];
-  const [progress, setProgress] = useState<Record<string, VocabReviewProgress>>(
+  const { records, article, progress: cloudProgress, changed } = useLearningRecords();
+  const isCloud = !!(records && article);
+  const [localProgress, setProgress] = useState<Record<string, VocabReviewProgress>>(
     getStoredReviewProgress()
   );
+  const progress = isCloud ? cloudProgress : localProgress;
+  const [ratingError, setRatingError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [filterMode, setFilterMode] = useState<'all' | 'unlearned' | 'learning' | 'mastered'>('all');
@@ -129,10 +135,24 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
 
       speechEngine.stop();
       audioEngine.clearPlaybackCache();
-      const updated = updateWordRating(currentItem.id, rating);
-      const newProgress = { ...progress, [currentItem.id]: updated };
-      setProgress(newProgress);
-      if (onProgressUpdated) onProgressUpdated(newProgress);
+      try {
+        if (records && article) {
+          records.addReview({
+            kind: 'review', id: crypto.randomUUID(), lexicalId: currentItem.id,
+            contentId: article.articleId, rating, createdAt: Date.now(),
+          });
+          changed();
+        } else {
+          const updated = updateWordRating(currentItem.id, rating);
+          const newProgress = { ...progress, [currentItem.id]: updated };
+          setProgress(newProgress);
+          onProgressUpdated?.(newProgress);
+        }
+        setRatingError(null);
+      } catch (error) {
+        setRatingError(`无法保存复习评分：${formatEatApiError(error)}`);
+        return;
+      }
 
       // Advance to next card smoothly
       setIsFlipped(false);
@@ -142,7 +162,7 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
         setCurrentIndex(0);
       }
     },
-    [currentItem, progress, currentIndex, filteredWords.length, onProgressUpdated]
+    [currentItem, progress, currentIndex, filteredWords.length, onProgressUpdated, records, article, changed]
   );
 
   const handleReset = useCallback(() => {
@@ -159,6 +179,9 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
 
   // Visual helper for recognition status badge
   const renderRecognitionBadge = (p: VocabReviewProgress | null | undefined) => {
+    if (isCloud && p) {
+      return <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200">云端第 {p.box} 盒</span>;
+    }
     const status = p?.recognitionStatus || 'unlearned';
     switch (status) {
       case 'forgot':
@@ -441,7 +464,7 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
             <AlertCircle className="w-4 h-4 text-rose-500" />
             <span>忘记</span>
           </div>
-          <span className="text-[10px] text-rose-500 font-mono">归入第1盒 · 10分钟后</span>
+          <span className="text-[10px] text-rose-500 font-mono">{isCloud ? '回到第1盒' : '归入第1盒 · 10分钟后'}</span>
         </button>
 
         {/* 2. 模糊 (Hard) */}
@@ -453,7 +476,7 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
             <HelpCircle className="w-4 h-4 text-amber-500" />
             <span>模糊</span>
           </div>
-          <span className="text-[10px] text-amber-500 font-mono">归入第2盒 · 1天后</span>
+          <span className="text-[10px] text-amber-500 font-mono">{isCloud ? '保留当前盒' : '归入第2盒 · 1天后'}</span>
         </button>
 
         {/* 3. 认识 (Good) */}
@@ -465,7 +488,7 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
             <Sparkles className="w-4 h-4 text-blue-500" />
             <span>认识</span>
           </div>
-          <span className="text-[10px] text-blue-500 font-mono">归入第3盒 · 3天后</span>
+          <span className="text-[10px] text-blue-500 font-mono">{isCloud ? '升一盒' : '归入第3盒 · 3天后'}</span>
         </button>
 
         {/* 4. 熟知 (Easy) */}
@@ -477,19 +500,19 @@ export const VocabSpacedRepetitionTab: React.FC<VocabSpacedRepetitionTabProps> =
             <CheckCircle className="w-4 h-4 text-emerald-500" />
             <span>熟知</span>
           </div>
-          <span className="text-[10px] text-emerald-500 font-mono">归入第4盒 · 7天后</span>
+          <span className="text-[10px] text-emerald-500 font-mono">{isCloud ? '升一盒' : '归入第4盒 · 7天后'}</span>
         </button>
       </div>
 
-      {/* Reset Cache Link */}
-      <div className="mt-3 text-[11px] text-slate-400">
+      {ratingError && <p role="alert" className="mt-2 text-xs text-rose-600">{ratingError}</p>}
+      {!isCloud && <div className="mt-3 text-[11px] text-slate-400">
         <button
           onClick={handleReset}
           className="hover:text-rose-500 underline transition-colors cursor-pointer"
         >
           清空本地复习记录重来
         </button>
-      </div>
+      </div>}
     </div>
   );
 };

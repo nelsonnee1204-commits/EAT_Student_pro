@@ -16,6 +16,16 @@
   touch-action: manipulation;
 }
 
+/* Keep workbench forms clear of the iPad safe area. */
+.workbench-gutter {
+  padding-inline-start: max(1rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+.workbench-scroll {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Reduced motion preference support */
 .motion-reduce * {
   animation-duration: 0.001ms !important;

@@ -45,12 +45,16 @@ class ActiveArticleStore {
   }
 
   public activateBundle(next: ActiveArticleBundle): number {
+    const previousAudioUrl = this.bundle.audioUrl;
     this.bundle = next;
     this.version += 1;
     dictionaryService.clearCache();
     setActiveArticleData(next);
     setActiveVocabDictionary(next.vocabDictionary);
     audioEngine.loadExternalSource(next.audioUrl, next.audioTimeline);
+    if (previousAudioUrl !== next.audioUrl && previousAudioUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previousAudioUrl);
+    }
     this.listeners.forEach((fn) => fn());
     return this.version;
   }

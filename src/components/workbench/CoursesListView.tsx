@@ -88,7 +88,7 @@ export const CoursesListView: React.FC<CoursesListViewProps> = ({ theme, onOpenC
   };
 
   return (
-    <div className="max-w-7xl mx-auto w-full p-4 md:p-6 space-y-4">
+    <div className="workbench-gutter w-full space-y-4 py-4 md:py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className={`text-lg font-bold tracking-tight ${currentTheme.textHeading}`}>

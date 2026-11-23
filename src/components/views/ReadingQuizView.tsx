@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { ThemeStyle, DeviceType, ReadingSubView } from '../../types/article';
 import { readingQuizList, articleASTData } from '../../data/articleData';
 import { themeMap } from '../../utils/themeConfig';
+import { usePracticeAttempt } from '../LearningRecordsContext';
 import { audioEngine } from '../../services/audioEngine';
 import confetti from 'canvas-confetti';
 import {
@@ -39,8 +40,8 @@ export const ReadingQuizView: React.FC<ReadingQuizViewProps> = ({
   onSubViewChange,
 }) => {
   const currentTheme = themeMap[theme];
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const practice = usePracticeAttempt('reading_quiz');
+  const { answers: selectedAnswers, submitted: isSubmitted } = practice;
   const [showPassageRef, setShowPassageRef] = useState(false);
   const [activePassageParaId, setActivePassageParaId] = useState<string | null>(null);
 
@@ -52,14 +53,14 @@ export const ReadingQuizView: React.FC<ReadingQuizViewProps> = ({
 
   const handleSelectOption = (questionId: string, optionLabel: string) => {
     if (isSubmitted) return;
-    setSelectedAnswers((prev) => ({
+    practice.edit((prev) => ({
       ...prev,
       [questionId]: optionLabel,
     }));
   };
 
   const handleSubmit = () => {
-    setIsSubmitted(true);
+    if (!practice.submit()) return;
     const score = readingQuizList.filter(
       (q) => selectedAnswers[q.id] === q.correctAnswer
     ).length;
@@ -75,8 +76,7 @@ export const ReadingQuizView: React.FC<ReadingQuizViewProps> = ({
   };
 
   const handleReset = () => {
-    setSelectedAnswers({});
-    setIsSubmitted(false);
+    practice.reset();
     setActivePassageParaId(null);
   };
 
@@ -106,6 +106,7 @@ export const ReadingQuizView: React.FC<ReadingQuizViewProps> = ({
 
   return (
     <div className={`w-full flex-1 flex flex-col ${device === 'pad' ? 'lg:flex-row' : ''} overflow-hidden`}>
+      {practice.error && <p role="alert" className="px-4 py-2 text-xs text-rose-600">{practice.error}</p>}
       {/* Left/Main Column: Reading Comprehension Quiz Questions */}
       <div
         className={`flex-1 overflow-y-auto p-4 md:p-6 space-y-5 max-w-4xl ${

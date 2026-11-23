@@ -79,24 +79,18 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
       }
     };
 
-    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+    const handlePointerDown = (e: PointerEvent) => {
       if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
         onClose();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    // Delay slightly to prevent immediate dismissal on initial selection click
-    const timer = setTimeout(() => {
-      document.addEventListener('mousedown', handlePointerDown);
-      document.addEventListener('touchstart', handlePointerDown);
-    }, 120);
+    document.addEventListener('pointerdown', handlePointerDown);
 
     return () => {
-      clearTimeout(timer);
       document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
     };
   }, [onClose]);
 

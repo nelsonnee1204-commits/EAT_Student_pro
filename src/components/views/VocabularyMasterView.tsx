@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { ThemeStyle, DeviceType, ActiveView, VocabSubView, VocabReviewProgress } from '../../types/article';
 import { themeMap } from '../../utils/themeConfig';
+import { useLearningRecords } from '../LearningRecordsContext';
 import { getAllVocabItems, getStoredReviewProgress, speechEngine } from '../../services/vocabService';
 import { audioEngine } from '../../services/audioEngine';
 import { VocabLearnTab } from './vocab/VocabLearnTab';
@@ -35,6 +36,7 @@ export const VocabularyMasterView: React.FC<VocabularyMasterViewProps> = ({
 }) => {
   const currentTheme = themeMap[theme];
   const vocabList = getAllVocabItems();
+  const { records, article, progress } = useLearningRecords();
   const [reviewProgress, setReviewProgress] = useState<Record<string, VocabReviewProgress>>(
     getStoredReviewProgress()
   );
@@ -59,7 +61,7 @@ export const VocabularyMasterView: React.FC<VocabularyMasterViewProps> = ({
         {subView === 'learn' && (
           <VocabLearnTab
             vocabList={vocabList}
-            reviewProgress={reviewProgress}
+            reviewProgress={records && article ? progress : reviewProgress}
             theme={theme}
             reducedMotion={reducedMotion}
           />

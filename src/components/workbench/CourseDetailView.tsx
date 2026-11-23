@@ -213,7 +213,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({
   const linkedIdSet = new Set(articles.map((a) => a.articleId));
 
   return (
-    <div className="max-w-7xl mx-auto w-full p-4 md:p-6 space-y-4">
+    <div className="workbench-gutter w-full space-y-4 py-4 md:py-6">
       {/* Header Context Card */}
       <div className={`p-4 md:p-5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-2">

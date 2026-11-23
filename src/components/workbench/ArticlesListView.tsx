@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { parseEightResourceFiles } from '../../utils/workbenchExport';
+import type { ImportEightResourcesInput } from '../../types/workbench';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ThemeStyle } from '../../types/article';
 import {
@@ -74,6 +76,27 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
 
   // Create modal
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const importResources = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = '';
+    if (!files.length) return;
+    setImporting(true);
+    setToast(null);
+    try {
+      const result = await parseEightResourceFiles(files);
+      if (result.missingLabels.length || result.warnings.length) {
+        const missing = result.missingLabels.length ? `缺少 ${result.missingLabels.join('、')}` : '';
+        throw new Error([missing, ...result.warnings].filter(Boolean).join('。'));
+      }
+      const draft = await teacherArticlesService.importDraft(result.payload as ImportEightResourcesInput);
+      onOpenArticle(draft.articleId);
+    } catch (error) {
+      setToast({ type: 'err', text: formatEatApiError(error) });
+    } finally {
+      setImporting(false);
+    }
+  };
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Row single export dropdown
@@ -182,7 +205,7 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="max-w-7xl mx-auto w-full p-4 md:p-6 space-y-4">
+    <div className="workbench-gutter w-full space-y-4 py-4 md:py-6">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -215,9 +238,15 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
         </div>
       </div>
 
+      <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-indigo-700 dark:border-slate-800 dark:text-indigo-300">
+        {importing ? '正在导入八类资源…' : '导入八类资源为新草稿'}
+        <input aria-label="导入八类教案资源" type="file" multiple accept=".json,application/json"
+          className="sr-only" disabled={importing} onChange={importResources} />
+      </label>
+
       {/* 5-Filter Bar */}
-      <div className={`p-3.5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5`}>
-        <label className="lg:col-span-2 flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-black/[0.02] dark:bg-white/[0.03] text-xs">
+      <div className={`p-3.5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-2.5 [&>*]:min-w-0`}>
+        <label className="xl:col-span-2 flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-black/[0.02] dark:bg-white/[0.03] text-xs">
           <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           <input
             type="text"

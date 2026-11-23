@@ -562,7 +562,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
-              disabled={detail.status === 'published' || hashingAudio}
+              disabled={detail.status !== 'draft' || hashingAudio}
               onClick={() => audioInputRef.current?.click()}
               className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
             >
@@ -616,7 +616,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
               <div className="pt-1 flex justify-end">
                 <button
                   type="button"
-                  disabled={uploadingAudio || over16MbLimit || detail.status === 'published'}
+                  disabled={uploadingAudio || over16MbLimit || detail.status !== 'draft'}
                   onClick={handleUploadAudio}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 ${currentTheme.accentBtn}`}
                 >

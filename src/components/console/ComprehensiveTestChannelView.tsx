@@ -4,6 +4,8 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { LearningSyncStatus, useLearningRecords } from '../LearningRecordsContext';
+import { ACTIVITY_LABELS } from '../../services/learningRecords';
 import { ActiveView, ThemeStyle } from '../../types/article';
 import { themeMap } from '../../utils/themeConfig';
 import { clozeExerciseList, readingQuizList, patternList, articleASTData } from '../../data/articleData';
@@ -15,7 +17,6 @@ import {
   Headphones,
   Info,
   PenTool,
-  RotateCcw,
 } from 'lucide-react';
 
 interface ComprehensiveTestChannelViewProps {
@@ -30,7 +31,9 @@ export const ComprehensiveTestChannelView: React.FC<ComprehensiveTestChannelView
   onStartDemoPractice,
 }) => {
   const currentTheme = themeMap[theme];
-  const [selectedScope, setSelectedScope] = useState<'all' | 'current_course'>('all');
+  const [selectedScope, setSelectedScope] = useState<'all' | 'article'>('all');
+  const { records, article, history, refresh, synced, error } = useLearningRecords();
+  const visibleAttempts = history.filter(row => selectedScope === 'all' || row.contentId === article?.articleId);
 
   const quizCount = useMemo(() => {
     void bundleVersion;
@@ -44,28 +47,6 @@ export const ComprehensiveTestChannelView: React.FC<ComprehensiveTestChannelView
     void bundleVersion;
     return patternList.length;
   }, [bundleVersion]);
-
-  // Placeholder preview attempts aligned with V3.3 schema fields (practice_attempts / content_publish_version)
-  const previewAttempts = [
-    {
-      id: 'att-preview-1',
-      articleTitle: articleASTData.title || 'Why Method Matters More Than Blind Effort',
-      activityType: '阅读理解测验 (reading_quiz)',
-      attemptNo: 1,
-      publishVersion: 1,
-      status: '待接入 /api/me/attempts',
-      scoreLabel: `${quizCount} 题待测`,
-    },
-    {
-      id: 'att-preview-2',
-      articleTitle: articleASTData.title || 'Why Method Matters More Than Blind Effort',
-      activityType: '听力完形与拼写 (listening_cloze)',
-      attemptNo: 1,
-      publishVersion: 1,
-      status: '待接入 /api/me/attempts',
-      scoreLabel: `${clozeCount} 空待练`,
-    },
-  ];
 
   const suites = [
     {
@@ -107,23 +88,10 @@ export const ComprehensiveTestChannelView: React.FC<ComprehensiveTestChannelView
               <span>综合测试 · 跨题型巩固与作答记录追踪</span>
             </h2>
             <p className={`text-xs ${currentTheme.textMuted} mt-0.5`}>
-              汇总所选课程或已学文章的阅读测验、听力填空与句型仿写题库，支持多轮独立作答追溯。
+              从当前教案进入练习，在历史中查看每次作答对应的发布版本。
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <select
-              value={selectedScope}
-              onChange={(e) => setSelectedScope(e.target.value as 'all' | 'current_course')}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs outline-none"
-            >
-              <option value="all">出题范围：全部已加载教案</option>
-              <option value="current_course">出题范围：当前选中课程</option>
-            </select>
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
-              界面已就绪 · 服务端作答落库待接入 (/api/attempts)
-            </span>
-          </div>
         </div>
 
         {/* 3 Comprehensive Test Suites */}
@@ -164,65 +132,58 @@ export const ComprehensiveTestChannelView: React.FC<ComprehensiveTestChannelView
         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
           <Info className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
           <span>
-            依据 V3.3 规范，综合测试不新建额外试卷表，直接复用 <span className="font-mono">practice_attempts</span> / <span className="font-mono">pattern_submissions</span> / <span className="font-mono">writing_submissions</span> 并记录每次作答对应的 <span className="font-mono">content_publish_version</span>，防止后续教案微调引发旧成绩重算错位。
+            阅读测验、听力填空与拼写支持保存草稿和提交。恢复联网后，待同步记录会自动上传。
           </span>
         </div>
       </div>
 
-      {/* Historical Attempts Traceability Table */}
       <div className={`p-4 md:p-5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} space-y-3`}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold">
-            <Award className="w-4 h-4 text-emerald-500" />
-            <span className={currentTheme.textHeading}>作答历史与版本追溯（V3.3 模型预览）</span>
-          </div>
-          <span className="text-[11px] font-mono text-slate-500">GET /api/me/attempts</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className={`flex items-center gap-2 text-sm font-bold ${currentTheme.textHeading}`}>
+            <Award className="h-4 w-4 text-emerald-500" /> 作答历史
+          </h3>
+          {records && (
+            <div className="flex gap-3 text-xs">
+              <select aria-label="作答历史范围" value={selectedScope} onChange={e => setSelectedScope(e.target.value as 'all' | 'article')}>
+                <option value="all">全部文章</option>
+                <option value="article" disabled={!article}>当前文章</option>
+              </select>
+              <button type="button" className="text-indigo-600 underline" onClick={refresh}>刷新历史</button>
+            </div>
+          )}
         </div>
-
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                <th className="py-2.5 px-4 font-semibold">关联教案</th>
-                <th className="py-2.5 px-3 font-semibold">测评题型</th>
-                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">Attempt / 包版本</th>
-                <th className="py-2.5 px-3 font-semibold whitespace-nowrap">同步状态</th>
-                <th className="py-2.5 px-4 font-semibold text-right whitespace-nowrap">操作</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {previewAttempts.map((att) => (
-                <tr key={att.id} className="hover:bg-black/[0.015] dark:hover:bg-white/[0.02]">
-                  <td className={`py-2.5 px-4 font-semibold ${currentTheme.textHeading}`}>{att.articleTitle}</td>
-                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">{att.activityType}</td>
-                  <td className="py-2.5 px-3 font-mono text-[11px] tabular-nums">
-                    attempt #{att.attemptNo} · pubVer v{att.publishVersion}
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <span className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      {att.status}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onStartDemoPractice(
-                          att.id === 'att-preview-1' ? 'reading' : 'listening',
-                          att.id === 'att-preview-1' ? 'quiz' : 'fill'
-                        )
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>立即练习 ({att.scoreLabel})</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <LearningSyncStatus />
+        {!records ? <p className="text-xs text-slate-500">登录 Backend 后可查看真实作答记录。</p>
+          : visibleAttempts.length === 0 ? (
+            <p className="text-xs text-slate-500">{synced ? '这个范围内暂无作答记录。' : error ? '暂时无法读取作答历史。' : '正在读取作答历史…'}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead><tr className="text-slate-500">
+                  <th className="p-2">文章</th><th className="p-2">题型</th><th className="p-2">次数 / 版本</th>
+                  <th className="p-2">状态</th><th className="p-2">答案</th>
+                </tr></thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {visibleAttempts.map(row => (
+                    <tr key={row.submissionId}>
+                      <td className="p-2">{row.contentId === article?.articleId ? articleASTData.title : row.contentId}</td>
+                      <td className="p-2">{ACTIVITY_LABELS[row.activityType] ?? row.activityType}</td>
+                      <td className="p-2 whitespace-nowrap">第 {row.attemptNo} 次 / v{row.publishVersion}</td>
+                      <td className="p-2">{row.status === 'submitted' ? '已提交' : '草稿'}
+                        {row.submittedAt && <div className="text-slate-500">{new Date(row.submittedAt).toLocaleString()}</div>}
+                      </td>
+                      <td className="p-2"><details>
+                        <summary className="cursor-pointer text-indigo-600">查看答案</summary>
+                        <dl>{Object.entries(row.answer ?? {}).filter(([key]) => !key.startsWith('_')).map(([key, answer]) => (
+                          <div key={key} className="flex gap-2"><dt>{key}</dt><dd>{String(answer)}</dd></div>
+                        ))}</dl>
+                      </details></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
       </div>
     </div>
   );

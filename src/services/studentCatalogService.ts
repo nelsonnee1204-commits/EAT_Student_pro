@@ -20,6 +20,8 @@ import {
 } from '../types/console';
 import { defaultApiClient, EatApiClient } from './apiClient';
 import { computeSha256Hex } from '../utils/workbenchExport';
+import { articleCacheKey, readArticleCache, writeArticleCache } from './articleCache';
+import type { ArticleCacheEntry, ArticleCacheScope } from './articleCache';
 
 function normalizeCourse(raw: Record<string, unknown>): StudentCourseItem {
   return {
@@ -93,55 +95,94 @@ function resolveResourceUrl(rawUrl: string, apiBaseUrl: string): URL {
   return url;
 }
 
-async function fetchOssBytes(url: URL): Promise<ArrayBuffer> {
+async function fetchOssBytes(url: URL, signal?: AbortSignal): Promise<ArrayBuffer> {
   try {
-    const response = await fetch(url, { redirect: 'error' });
+    const response = await fetch(url, { redirect: 'error', signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return await response.arrayBuffer();
   } catch (error) {
+    signal?.throwIfAborted();
     const details = error instanceof Error ? error.message : String(error);
     throw new Error(`无法下载 OSS 资源 (${url.origin}${url.pathname})：${details}。请检查签名和当前预览来源的 OSS CORS。`);
   }
 }
 
-async function fetchAndUnpackOssPackage(
-  rawUrl: string,
-  apiBaseUrl: string,
-  expectedSha256?: string | null
-): Promise<Record<string, unknown>> {
-  const resolvedUrl = resolveResourceUrl(rawUrl, apiBaseUrl);
-  const arrayBuf = await fetchOssBytes(resolvedUrl);
-  const bytes = new Uint8Array(arrayBuf);
-  const isGzip = bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
-
-  let jsonText: string;
-  if (isGzip && typeof DecompressionStream !== 'undefined') {
-    const ds = new DecompressionStream('gzip');
-    const decompressedStream = new Blob([bytes]).stream().pipeThrough(ds);
-    const outBuf = await new Response(decompressedStream).arrayBuffer();
-    if (expectedSha256) {
-      const actualSha = await computeSha256Hex(outBuf);
-      if (actualSha.toLowerCase() !== expectedSha256.toLowerCase()) {
-        throw new Error(`教学包解压 SHA-256 校验不一致 (${actualSha.slice(0, 12)} ≠ ${expectedSha256.slice(0, 12)})`);
-      }
-    }
-    jsonText = new TextDecoder('utf-8').decode(outBuf);
-  } else {
-    if (expectedSha256) {
-      const actualSha = await computeSha256Hex(arrayBuf);
-      if (actualSha.toLowerCase() !== expectedSha256.toLowerCase()) {
-        throw new Error(`教学包 SHA-256 校验不一致 (${actualSha.slice(0, 12)} ≠ ${expectedSha256.slice(0, 12)})`);
-      }
-    }
-    jsonText = new TextDecoder('utf-8').decode(bytes);
+async function downloadPackage(url: URL, sha256: string, signal?: AbortSignal): Promise<ArrayBuffer> {
+  const downloaded = await fetchOssBytes(url, signal);
+  const bytes = new Uint8Array(downloaded);
+  let plain = downloaded;
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持 gzip 教案解压。');
+    plain = await new Response(
+      new Blob([downloaded]).stream().pipeThrough(new DecompressionStream('gzip'))
+    ).arrayBuffer();
   }
-
-  return JSON.parse(jsonText) as Record<string, unknown>;
+  if (await computeSha256Hex(plain) !== sha256) throw new Error('教学包 SHA-256 校验失败，请重试。');
+  return plain;
 }
 
-const packageMemoryCache = new Map<string, { bundle: ActiveArticleBundle; expiresAt: number }>();
+function readArticleAst(value: unknown, articleId: string): ArticleAST {
+  const ast = value as ArticleAST | undefined;
+  if (!ast || ast.articleId !== articleId || typeof ast.title !== 'string' || !Array.isArray(ast.content) ||
+    !ast.content.every(paragraph => paragraph && typeof paragraph.id === 'string' && Array.isArray(paragraph.content) &&
+      paragraph.content.every(sentence => sentence && typeof sentence.id === 'string' && Array.isArray(sentence.content) &&
+        sentence.content.every(chunk => chunk && typeof chunk.text === 'string')))) {
+    throw new Error('正文结构与当前文章不一致。');
+  }
+  return ast;
+}
+
+function toArticleBundle(
+  packageBytes: ArrayBuffer,
+  scope: ArticleCacheScope,
+  audioSha256: string,
+  course: { courseId: string | null; courseTitle: string | null }
+): Omit<ActiveArticleBundle, 'audioUrl'> {
+  const document = JSON.parse(new TextDecoder().decode(packageBytes)) as Record<string, unknown> | null;
+  if (!document || document.articleId !== scope.articleId || Number(document.publishVersion) !== scope.publishVersion) {
+    throw new Error('OSS 教案包与当前文章发布版本不一致。');
+  }
+  const articleAST = readArticleAst(document.articleAst ?? document.article_ast, scope.articleId);
+  const audioTimeline = (document.audioTimeline ?? document.audio_timeline) as AudioTimeline | undefined;
+  if (!audioTimeline || audioTimeline.articleId !== scope.articleId ||
+    audioTimeline.audioSha256?.toLowerCase() !== audioSha256 || !Number.isInteger(audioTimeline.durationMs) ||
+    audioTimeline.durationMs <= 0 || !Array.isArray(audioTimeline.cues) ||
+    !audioTimeline.cues.every(cue => cue && typeof cue.sentenceId === 'string' &&
+      typeof cue.startMs === 'number' && Number.isInteger(cue.startMs) && cue.startMs >= 0 &&
+      typeof cue.endMs === 'number' && Number.isInteger(cue.endMs) &&
+      cue.endMs > cue.startMs && cue.endMs <= audioTimeline.durationMs)) {
+    throw new Error('音轨版本或审核时间轴与教案不一致。');
+  }
+
+  const structureData = (document.structureMindmap ?? document.structure_mindmap ?? document.structure ?? {
+    schemaVersion: '1.0',
+    resourceId: `struct_${scope.articleId}`,
+    articleVersionId: articleAST.articleVersionId || 'v1',
+    type: 'structure_mindmap',
+    label: articleAST.title,
+    root: { id: 'root', role: 'thesis', label: articleAST.title, children: [] },
+  }) as StructureData;
+
+  return {
+    articleId: scope.articleId,
+    title: articleAST.title,
+    ...course,
+    publishVersion: scope.publishVersion,
+    source: 'backend',
+    articleAST,
+    structureData,
+    patterns: normalizeArray<PatternItem>(document.patterns, 'patterns'),
+    difficultSentences: normalizeArray<DifficultSentence>(document.difficultSentences ?? document.difficult_sentences, 'items'),
+    vocabDictionary: normalizeVocabRecord(document.vocabDictionary ?? document.vocab_dictionary),
+    audioTimeline,
+    clozeExercises: normalizeArray<ClozeItem>(document.clozeExercises ?? document.cloze_exercises, 'items'),
+    readingQuiz: normalizeArray<ReadingQuizItem>(document.readingQuiz ?? document.reading_quiz, 'items'),
+  };
+}
 
 export function createStudentCatalogService(api: EatApiClient = defaultApiClient) {
+  let temporaryCache: { key: string; entry: ArticleCacheEntry } | undefined;
+
   const listCourses = async (): Promise<StudentCourseItem[]> => {
     const raw = await api.request<Record<string, unknown>[] | { items?: Record<string, unknown>[] }>(
       '/api/courses',
@@ -160,134 +201,89 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
     return arr.map(normalizeCourseArticle).sort((a, b) => a.orderIndex - b.orderIndex);
   };
 
-  /**
-   * Two-phase article loading (V3.3 §5.3):
-   * Phase A: GET /api/articles/:id/ast for fast primary text render
-   * Phase B: GET /api/articles/:id/package -> download & verify gzipped OSS JSON + extract signed audio URL
-   */
-  const loadArticleForLearning = async (params: {
+  const loadArticleForLearning = async ({
+    articleId, courseId, courseTitle, publishVersion, onAstReady, signal,
+  }: {
     articleId: string;
     courseId: string | null;
     courseTitle: string | null;
-    fallbackTitle?: string;
-    publishVersion?: number | null;
+    publishVersion: number | null;
     onAstReady?: (ast: ArticleAST) => void;
+    signal?: AbortSignal;
   }): Promise<ActiveArticleBundle> => {
-    const apiBaseUrl = api.getBaseUrl();
-    const cachePrefix = `${apiBaseUrl}|${api.getAuthUid()}|${params.articleId}@v`;
-    const cacheKey = `${cachePrefix}${params.publishVersion ?? 'latest'}`;
-    const cached = packageMemoryCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) {
-      return {
-        ...cached.bundle,
-        courseId: params.courseId,
-        courseTitle: params.courseTitle,
-      };
+    if (publishVersion == null || !Number.isSafeInteger(publishVersion) || publishVersion < 1) {
+      throw new Error('文章缺少有效发布版本，请刷新课程目录后重试。');
     }
 
-    // Phase A: Fast AST load
-    const astResp = await api.request<Record<string, unknown>>(
-      `/api/articles/${encodeURIComponent(params.articleId)}/ast`,
-      { method: 'GET' }
-    );
-    const astCandidate = (astResp?.ast ?? astResp?.articleAst ?? astResp?.article_ast ?? astResp) as ArticleAST;
-    if (astCandidate && Array.isArray(astCandidate.content)) {
-      params.onAstReady?.(astCandidate);
+    const scope = { baseUrl: api.getBaseUrl(), authUid: api.getAuthUid(), articleId, publishVersion };
+    if (!scope.authUid) throw new Error('请先登录 Backend。');
+    const key = articleCacheKey(scope);
+    const course = { courseId, courseTitle };
+    const verifyScope = () => {
+      signal?.throwIfAborted();
+      if (api.getBaseUrl() !== scope.baseUrl || api.getAuthUid() !== scope.authUid) {
+        throw new Error('Backend 或登录身份已更改，请重新打开文章。');
+      }
+    };
+    verifyScope();
+
+    const cached = temporaryCache?.key === key ? temporaryCache.entry : await readArticleCache(key);
+    verifyScope();
+    if (cached) {
+      let bundle: Omit<ActiveArticleBundle, 'audioUrl'> | undefined;
+      try {
+        bundle = toArticleBundle(cached.packageBytes, scope, cached.audioSha256, course);
+      } catch {
+        // A previously stored resource that no longer passes verification is treated as a miss.
+      }
+      if (bundle) return { ...bundle, audioUrl: URL.createObjectURL(cached.audio) };
     }
 
-    // Phase B: Signed package + audio URL
-    const pkgResp = await api.request<{
+    const path = `/api/articles/${encodeURIComponent(articleId)}`;
+    const ast = await api.request<Record<string, unknown>>(`${path}/ast`, { signal });
+    verifyScope();
+    if (Number(ast.publishVersion) !== publishVersion) {
+      throw new Error('教案发布版本已变化，请刷新课程目录后重新打开文章。');
+    }
+    onAstReady?.(readArticleAst(ast.ast ?? ast.articleAst ?? ast.article_ast ?? ast, articleId));
+
+    const descriptor = await api.request<{
       articleId?: string;
       publishVersion?: number;
-      manifest?: Record<string, unknown>;
-      audioTimeline?: AudioTimeline;
+      manifest?: { publishVersion?: number };
       packageUrl?: string;
-      package?: { url?: string; sha256?: string | null };
-      audio?: { url?: string; sha256?: string | null; durationMs?: number | null; expiresAt?: string };
-    }>(`/api/articles/${encodeURIComponent(params.articleId)}/package`, { method: 'GET' });
-
-    const version = Number(pkgResp.publishVersion ?? pkgResp.manifest?.publishVersion);
-    if (!Number.isSafeInteger(version) || version < 1 || Number(astResp.publishVersion) !== version
-      || (params.publishVersion != null && params.publishVersion !== version)
-      || pkgResp.articleId !== params.articleId) {
-      throw new Error('教案发布版本已变化，请刷新课程后重新打开文章。');
+      package?: { url?: string; sha256?: string };
+      audio?: { url?: string; sha256?: string };
+    }>(`${path}/package`, { signal });
+    verifyScope();
+    if (descriptor.articleId !== articleId || Number(descriptor.publishVersion ?? descriptor.manifest?.publishVersion) !== publishVersion) {
+      throw new Error('教案发布版本已变化，请刷新课程目录后重新打开文章。');
     }
-    const signedPackageUrl = pkgResp.package?.url || pkgResp.packageUrl;
-    if (!signedPackageUrl || !pkgResp.package?.sha256 || !pkgResp.audio?.url || !pkgResp.audio.sha256) {
+    const packageUrl = descriptor.package?.url || descriptor.packageUrl;
+    const packageSha256 = descriptor.package?.sha256?.toLowerCase();
+    const audioUrl = descriptor.audio?.url;
+    const audioSha256 = descriptor.audio?.sha256?.toLowerCase();
+    if (!packageUrl || !packageSha256 || !audioUrl || !audioSha256) {
       throw new Error('Backend 返回的教案包或音轨签名信息不完整。');
     }
-    const unpacked = await fetchAndUnpackOssPackage(signedPackageUrl, apiBaseUrl, pkgResp.package.sha256);
-    if (Number(unpacked.publishVersion) !== version || unpacked.articleId !== params.articleId) {
-      throw new Error('OSS 教案包与当前文章发布版本不一致。');
+
+    const [packageBytes, audioBytes] = await Promise.all([
+      downloadPackage(resolveResourceUrl(packageUrl, scope.baseUrl), packageSha256, signal),
+      fetchOssBytes(resolveResourceUrl(audioUrl, scope.baseUrl), signal),
+    ]);
+    verifyScope();
+    const bundle = toArticleBundle(packageBytes, scope, audioSha256, course);
+    if (await computeSha256Hex(audioBytes) !== audioSha256) {
+      throw new Error('原声音轨 SHA-256 校验失败，请重试。');
     }
-    const audioUrl = resolveResourceUrl(pkgResp.audio.url, apiBaseUrl).href;
+    verifyScope();
 
-    const articleAST = (unpacked.articleAst ??
-      unpacked.article_ast ??
-      astCandidate ?? {
-        schemaVersion: '1.0',
-        type: 'article_ast',
-        articleId: params.articleId,
-        articleVersionId: 'v1',
-        title: params.fallbackTitle || params.articleId,
-        transcriptReviewStatus: 'APPROVED',
-        content: [],
-      }) as ArticleAST;
-
-    const structureData = (unpacked.structureMindmap ??
-      unpacked.structure_mindmap ??
-      unpacked.structure ?? {
-        schemaVersion: '1.0',
-        resourceId: `struct_${params.articleId}`,
-        articleVersionId: articleAST.articleVersionId || 'v1',
-        type: 'structure_mindmap',
-        label: articleAST.title,
-        root: { id: 'root', role: 'thesis', label: articleAST.title, children: [] },
-      }) as StructureData;
-
-    const audioTimeline = (pkgResp?.audioTimeline ??
-      unpacked.audioTimeline ??
-      unpacked.audio_timeline ?? {
-        schemaVersion: '2.0',
-        articleId: params.articleId,
-        articleVersionId: articleAST.articleVersionId || 'v1',
-        audioAssetId: '',
-        audioSha256: '',
-        sourceFile: '',
-        durationMs: pkgResp?.audio?.durationMs || 0,
-        status: 'NOT_ALIGNED',
-        method: null,
-        cues: [],
-      }) as AudioTimeline;
-
-    if (audioTimeline.audioSha256 !== pkgResp.audio.sha256) {
-      throw new Error('音轨版本与审核后的时间轴不一致。');
-    }
-
-    const bundle: ActiveArticleBundle = {
-      articleId: params.articleId,
-      title: articleAST.title || params.fallbackTitle || params.articleId,
-      courseId: params.courseId,
-      courseTitle: params.courseTitle,
-      publishVersion: version,
-      source: 'backend',
-      audioUrl,
-      articleAST,
-      structureData,
-      patterns: normalizeArray<PatternItem>(unpacked.patterns, 'patterns'),
-      difficultSentences: normalizeArray<DifficultSentence>(
-        unpacked.difficultSentences ?? unpacked.difficult_sentences,
-        'items'
-      ),
-      vocabDictionary: normalizeVocabRecord(unpacked.vocabDictionary ?? unpacked.vocab_dictionary),
-      audioTimeline,
-      clozeExercises: normalizeArray<ClozeItem>(unpacked.clozeExercises ?? unpacked.cloze_exercises, 'items'),
-      readingQuiz: normalizeArray<ReadingQuizItem>(unpacked.readingQuiz ?? unpacked.reading_quiz, 'items'),
-    };
-
-    const expiresAt = Date.parse(pkgResp.audio.expiresAt ?? '');
-    if (expiresAt > Date.now()) packageMemoryCache.set(`${cachePrefix}${version}`, { bundle, expiresAt });
-    return bundle;
+    const audio = new Blob([audioBytes], { type: 'audio/mp4' });
+    const entry = { packageBytes, packageSha256, audio, audioSha256 };
+    const persisted = await writeArticleCache(key, entry);
+    verifyScope();
+    temporaryCache = persisted ? undefined : { key, entry };
+    return { ...bundle, audioUrl: URL.createObjectURL(audio) };
   };
 
   return {

@@ -78,6 +78,9 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
     };
   }, [audioSrc]);
 
+  const editable = detail.status === 'draft' || detail.status === 'published';
+  const sameAudio = draftTimeline.audioSha256?.toLowerCase() === initialTimeline.audioSha256?.toLowerCase();
+  const validAudioSha = /^[a-f0-9]{64}$/i.test(draftTimeline.audioSha256 ?? '');
   const cues = Array.isArray(draftTimeline.cues) ? draftTimeline.cues : [];
   const durationMs = typeof draftTimeline.durationMs === 'number' ? draftTimeline.durationMs : 0;
 
@@ -87,6 +90,10 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
     cues.forEach((cue, idx) => {
       if (cue.startMs === null || cue.endMs === null || cue.startMs === undefined || cue.endMs === undefined) {
         issues.set(idx, '起止时间缺失');
+        return;
+      }
+      if (!Number.isSafeInteger(cue.startMs) || !Number.isSafeInteger(cue.endMs)) {
+        issues.set(idx, '起止时间须为整数毫秒');
         return;
       }
       if (cue.startMs < 0) {
@@ -182,6 +189,9 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as Partial<AudioTimeline>;
+      if (parsed.articleId !== detail.articleId || !Array.isArray(parsed.cues)) {
+        throw new Error('时间轴必须对应当前教案并包含句子时间段。');
+      }
       setDraftTimeline((prev) => ({
         ...prev,
         ...parsed,
@@ -196,13 +206,20 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
     }
   };
 
+  const canSave = editable && validAudioSha && Number.isSafeInteger(durationMs) && durationMs > 0 &&
+    cues.length > 0 && cueIssues.size === 0 && (detail.status !== 'published' || (sameAudio && !!detail.audioObjectKey));
+
   const handleSaveTimeline = async () => {
-    if (cueIssues.size > 0 || saving) return;
+    if (!canSave || saving) return;
     setSaving(true);
     setFeedback(null);
     try {
+      // A timeline import can revise boundaries. Only the server's verified upload establishes the object key.
+      const { audioObjectKey: _importedObjectKey, ...timeline } = draftTimeline as Partial<AudioTimeline> & { audioObjectKey?: string };
       const payloadTimeline = {
-        ...draftTimeline,
+        ...timeline,
+        audioSha256: timeline.audioSha256?.toLowerCase(),
+        ...(sameAudio && detail.audioObjectKey ? { audioObjectKey: detail.audioObjectKey } : {}),
         articleId: detail.articleId,
         status: draftTimeline.status === 'NOT_ALIGNED' && cues.length > 0 ? 'ALIGNED_NEEDS_REVIEW' : draftTimeline.status,
       };
@@ -296,6 +313,7 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
 
             <button
               type="button"
+              disabled={!editable || saving}
               onClick={() => importInputRef.current?.click()}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1.5 cursor-pointer"
             >
@@ -305,7 +323,7 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
 
             <button
               type="button"
-              disabled={cueIssues.size > 0 || saving}
+              disabled={!canSave || saving}
               onClick={handleSaveTimeline}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 ${currentTheme.accentBtn}`}
             >
@@ -315,12 +333,18 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
           </div>
         </div>
 
+        {!editable && <p className="text-xs text-slate-500">Reviewed 教案可试听。编辑时间轴前请先退回草稿。</p>}
+        {detail.status === 'published' && !sameAudio && (
+          <p role="alert" className="text-xs text-rose-600">已发布时间轴勘误必须沿用已核验的原声音轨。</p>
+        )}
+
         {/* Editable Audio Metadata Strip (audioSha256 & durationMs & status) */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
           <label className="sm:col-span-2 space-y-1">
             <span className="text-[11px] font-semibold text-slate-500">audioSha256 (上传音轨前必须一致)</span>
             <input
               type="text"
+              disabled={!editable || saving}
               value={draftTimeline.audioSha256 || ''}
               onChange={(e) => setDraftTimeline((p) => ({ ...p, audioSha256: e.target.value.trim() }))}
               placeholder="64 位小写 hex"
@@ -332,6 +356,7 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
             <input
               type="number"
               min={0}
+              disabled={!editable || saving}
               value={durationMs}
               onChange={(e) => setDraftTimeline((p) => ({ ...p, durationMs: Math.max(0, Number(e.target.value)) }))}
               className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-black/[0.02] dark:bg-white/[0.03] font-mono text-xs tabular-nums outline-none"
@@ -340,6 +365,7 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
           <label className="space-y-1">
             <span className="text-[11px] font-semibold text-slate-500">对齐状态 status</span>
             <select
+              disabled={!editable || saving}
               value={draftTimeline.status || 'NOT_ALIGNED'}
               onChange={(e) =>
                 setDraftTimeline((p) => ({ ...p, status: e.target.value as AudioTimeline['status'] }))
@@ -462,6 +488,7 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
                           </button>
                           <input
                             type="number"
+                            disabled={!editable || saving}
                             value={cue.startMs ?? ''}
                             onChange={(e) => updateCueBoundary(idx, 'startMs', Number(e.target.value))}
                             className="w-20 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-transparent font-mono text-xs tabular-nums text-right outline-none"
@@ -486,6 +513,7 @@ export const ArticleAudioTimelineTab: React.FC<ArticleAudioTimelineTabProps> = (
                           </button>
                           <input
                             type="number"
+                            disabled={!editable || saving}
                             value={cue.endMs ?? ''}
                             onChange={(e) => updateCueBoundary(idx, 'endMs', Number(e.target.value))}
                             className="w-20 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-transparent font-mono text-xs tabular-nums text-right outline-none"

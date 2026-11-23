@@ -14,6 +14,7 @@ export interface AudioState {
   currentTimeMs: number;
   durationMs: number;
   activeSentenceId: string | null;
+  paragraphStartSentenceId: string | null;
   playbackRate: number;
   isLoopingSentence: boolean;
   isApprovedTimeline: boolean;
@@ -35,7 +36,7 @@ class AudioEngine {
   // Primary Web Audio API engine (1ms sample-accurate slice & loop playback)
   private audioCtx: AudioContext | null = null;
   private audioBuffer: AudioBuffer | null = null;
-  private isDecodingBuffer: boolean = false;
+  private decodingBuffer: Promise<void> | null = null;
   private sourceNode: AudioBufferSourceNode | null = null;
   private playbackAnchorCtxTime: number = 0;
   private playbackAnchorOffsetSec: number = 0;
@@ -55,6 +56,7 @@ class AudioEngine {
     currentTimeMs: 0,
     durationMs: defaultTimelineJson.durationMs || 217985,
     activeSentenceId: 's001',
+    paragraphStartSentenceId: null,
     playbackRate: 1.0,
     isLoopingSentence: false,
     isApprovedTimeline: true,
@@ -133,13 +135,21 @@ class AudioEngine {
     }
   }
 
-  private async preloadAudioBuffer(): Promise<void> {
-    if (this.audioBuffer || this.isDecodingBuffer || !this.currentAudioUrl) return;
+  private preloadAudioBuffer(): Promise<void> {
+    if (this.audioBuffer || !this.currentAudioUrl) return Promise.resolve();
+    if (this.decodingBuffer) return this.decodingBuffer;
     const ctx = this.getOrCreateAudioContext();
-    if (!ctx) return;
+    if (!ctx) return Promise.resolve();
 
     const targetUrl = this.currentAudioUrl;
-    this.isDecodingBuffer = true;
+    const decoding = this.decodeAudioBuffer(ctx, targetUrl).finally(() => {
+      if (this.decodingBuffer === decoding) this.decodingBuffer = null;
+    });
+    this.decodingBuffer = decoding;
+    return decoding;
+  }
+
+  private async decodeAudioBuffer(ctx: AudioContext, targetUrl: string): Promise<void> {
     try {
       const resp = await fetch(targetUrl, { redirect: 'error' });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -153,9 +163,7 @@ class AudioEngine {
         this.state.durationMs = decodedDurationMs;
       }
     } catch (err) {
-      console.warn('Web Audio buffer decode skipped, using HTMLAudioElement:', err);
-    } finally {
-      this.isDecodingBuffer = false;
+      console.warn('Web Audio buffer decode skipped, using HTMLAudioElement where available:', err);
     }
   }
 
@@ -171,14 +179,14 @@ class AudioEngine {
     });
 
     this.audio.addEventListener('pause', () => {
-      if (!this.sourceNode) {
+      if (!this.sourceNode && !this.state.paragraphStartSentenceId) {
         this.state.status = 'paused';
         this.notify();
       }
     });
 
     this.audio.addEventListener('ended', () => {
-      if (!this.sourceNode) {
+      if (!this.sourceNode && !this.state.paragraphStartSentenceId) {
         this.state.status = 'paused';
         this.notify();
       }
@@ -225,7 +233,7 @@ class AudioEngine {
 
     this.audio.addEventListener('error', (e) => {
       console.warn('Audio playback note:', e);
-      if (!this.sourceNode) {
+      if (!this.sourceNode && !this.state.paragraphStartSentenceId) {
         this.state.status = 'paused';
         this.notify();
       }
@@ -273,6 +281,7 @@ class AudioEngine {
     this.playGeneration++;
     this.stopBufferPlayback();
     this.sliceTargetEndMs = null;
+    this.state.paragraphStartSentenceId = null;
     this.targetLoopSentenceId = null;
     this.isSeeking = false;
     this.playbackAnchorCtxTime = 0;
@@ -322,7 +331,7 @@ class AudioEngine {
 
     if (urlChanged && typeof window !== 'undefined') {
       this.audioBuffer = null;
-      this.isDecodingBuffer = false;
+      this.decodingBuffer = null;
       if (this.audio) {
         try {
           this.audio.pause();
@@ -362,7 +371,9 @@ class AudioEngine {
     const gen = ++this.playGeneration;
     this.stopBufferPlayback();
 
-    const maxMs = Math.max(0, Math.round(buffer.duration * 1000) - 20);
+    const maxMs = sliceEndMs === null
+      ? Math.max(0, Math.round(buffer.duration * 1000) - 20)
+      : buffer.duration * 1000;
     const clampedStartMs = Math.max(0, Math.min(startMs, maxMs));
     const offsetSec = clampedStartMs / 1000;
 
@@ -388,6 +399,7 @@ class AudioEngine {
       if (this.sliceTargetEndMs !== null) {
         this.state.currentTimeMs = Math.min(this.state.durationMs, this.sliceTargetEndMs);
         this.sliceTargetEndMs = null;
+        this.state.paragraphStartSentenceId = null;
         this.state.status = 'paused';
         this.notify();
         return;
@@ -409,7 +421,7 @@ class AudioEngine {
     };
 
     if (sliceEndMs !== null) {
-      const durationSec = Math.max(0.05, (sliceEndMs - clampedStartMs) / 1000);
+      const durationSec = Math.max(0, (sliceEndMs - clampedStartMs) / 1000);
       node.start(0, offsetSec, durationSec);
     } else {
       node.start(0, offsetSec);
@@ -464,7 +476,7 @@ class AudioEngine {
 
   public togglePlay(): void {
     this.unlockAudioContext();
-    if (this.state.status === 'playing') {
+    if (this.state.status === 'playing' || this.state.status === 'loading') {
       this.pause();
     } else {
       this.play();
@@ -473,6 +485,7 @@ class AudioEngine {
 
   public play(): void {
     this.unlockAudioContext();
+    if (this.state.paragraphStartSentenceId) this.resetActivePlaybackState();
     this.sliceTargetEndMs = null;
 
     if (this.audioBuffer && this.audioCtx) {
@@ -490,11 +503,16 @@ class AudioEngine {
   }
 
   public pause(): void {
+    if (this.state.status === 'loading' && this.state.paragraphStartSentenceId) {
+      this.clearPlaybackCache();
+      return;
+    }
     if (this.sourceNode) {
       this.state.currentTimeMs = this.getBufferCurrentMs();
       this.playGeneration++;
       this.stopBufferPlayback();
       this.sliceTargetEndMs = null;
+      this.state.paragraphStartSentenceId = null;
       this.state.status = 'paused';
       this.notify();
       return;
@@ -506,6 +524,8 @@ class AudioEngine {
   }
 
   public seekToMs(ms: number): void {
+    if (this.state.status === 'loading' && this.state.paragraphStartSentenceId) this.pause();
+    this.state.paragraphStartSentenceId = null;
     const clamped = Math.max(0, Math.min(ms, this.state.durationMs));
     this.state.currentTimeMs = clamped;
     if (this.isApproved) {
@@ -571,37 +591,44 @@ class AudioEngine {
     this.notify();
   }
 
-  public playParagraphRange(firstSentenceId: string, lastSentenceId: string): void {
+  public getParagraphRange(firstSentenceId: string, lastSentenceId: string) {
+    const startMs = this.currentTimeline.cues.find(cue => cue.sentenceId === firstSentenceId)?.startMs;
+    const endMs = this.currentTimeline.cues.find(cue => cue.sentenceId === lastSentenceId)?.endMs;
+    if (!Number.isInteger(startMs) || !Number.isInteger(endMs) ||
+      startMs == null || endMs == null || startMs < 0 || endMs <= startMs || endMs > this.currentTimeline.durationMs) {
+      return null;
+    }
+    return { startMs, endMs };
+  }
+
+  public async playParagraphRange(firstSentenceId: string, lastSentenceId: string): Promise<void> {
+    const range = this.getParagraphRange(firstSentenceId, lastSentenceId);
+    if (!range) return;
+
     this.unlockAudioContext();
     this.resetActivePlaybackState();
-
-    const firstCue = this.currentTimeline.cues.find((c) => c.sentenceId === firstSentenceId);
-    const lastCue = this.currentTimeline.cues.find((c) => c.sentenceId === lastSentenceId);
-    this.state.activeSentenceId = firstSentenceId;
-
-    if (!firstCue || firstCue.startMs === null) {
-      this.playSentence(firstSentenceId);
-      return;
-    }
-
+    const generation = this.playGeneration;
+    this.state.paragraphStartSentenceId = firstSentenceId;
     this.state.statusMessage = null;
-    this.targetLoopSentenceId = null;
-    const safeStartMs = this.getSafeStartMs(firstSentenceId, firstCue.startMs, 100);
-    const endMs =
-      lastCue && lastCue.endMs !== null
-        ? Math.min(this.state.durationMs, lastCue.endMs + 150)
-        : null;
-    this.sliceTargetEndMs = endMs;
 
-    if (this.audioBuffer && this.audioCtx) {
-      this.startBufferAt(safeStartMs, endMs);
+    if (!this.audioBuffer) {
+      this.state.status = 'loading';
+      this.notify();
+      await this.preloadAudioBuffer();
+      if (generation !== this.playGeneration) return;
+    }
+
+    if (!this.audioBuffer || !this.audioCtx || range.endMs > Math.round(this.audioBuffer.duration * 1000)) {
+      this.state.paragraphStartSentenceId = null;
+      this.state.status = 'error';
+      this.state.statusMessage = '暂时无法准备精确段落播放，请重试或使用底部播放器播放全文。';
+      this.notify();
       return;
     }
 
-    if (this.audio) {
-      this.seekHtmlAudioAndPlay(safeStartMs);
-    }
-    this.notify();
+    this.state.activeSentenceId = firstSentenceId;
+    this.sliceTargetEndMs = range.endMs;
+    this.startBufferAt(range.startMs, range.endMs);
   }
 
   public nextSentence(): void {

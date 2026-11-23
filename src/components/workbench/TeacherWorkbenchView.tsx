@@ -9,7 +9,7 @@ import { ArticleDetailTab, BackendHealthStatus, CourseItem } from '../../types/w
 import {
   defaultApiClient,
   getStoredApiConfig,
-  saveStoredApiConfig,
+  normalizeApiBaseUrl,
 } from '../../services/apiClient';
 import { themeMap } from '../../utils/themeConfig';
 import { BackendConnectionBar } from './BackendConnectionBar';
@@ -57,7 +57,7 @@ export const TeacherWorkbenchView: React.FC<TeacherWorkbenchViewProps> = ({
   const currentTheme = themeMap[theme];
   const initialQuery = readInitialQueryParams();
 
-  const [config, setConfig] = useState(() => getStoredApiConfig());
+  const [config] = useState(() => getStoredApiConfig());
   const [health, setHealth] = useState<BackendHealthStatus>({
     state: 'unknown',
     baseUrl: config.baseUrl,
@@ -90,7 +90,7 @@ export const TeacherWorkbenchView: React.FC<TeacherWorkbenchViewProps> = ({
   }, [subView, selectedArticleId, articleTab, selectedCourseId]);
 
   const runHealthProbe = useCallback(async () => {
-    const latest = getStoredApiConfig();
+    const latest = config;
     setHealth({
       state: 'checking',
       baseUrl: latest.baseUrl,
@@ -99,15 +99,16 @@ export const TeacherWorkbenchView: React.FC<TeacherWorkbenchViewProps> = ({
     });
     const result = await defaultApiClient.probeHealth();
     setHealth(result);
-  }, []);
+  }, [config]);
 
   useEffect(() => {
-    void runHealthProbe();
-  }, [runHealthProbe]);
+    if (subView !== 'audit') void runHealthProbe();
+  }, [runHealthProbe, subView]);
 
   const handleSaveConfig = async (nextUrl: string, nextUid: string) => {
-    const saved = saveStoredApiConfig(nextUrl, nextUid);
-    setConfig(saved);
+    if (normalizeApiBaseUrl(nextUrl) !== config.baseUrl || nextUid.trim() !== config.authUid) {
+      throw new Error('请退出并重新登录，以切换 Backend 地址或登录身份。');
+    }
     await runHealthProbe();
   };
 
@@ -151,7 +152,7 @@ export const TeacherWorkbenchView: React.FC<TeacherWorkbenchViewProps> = ({
         />
       )}
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="workbench-scroll min-h-0 min-w-0 flex-1 overflow-y-auto">
         {subView === 'audit' ? (
           <TeacherReviewView theme={theme} device={device} onNavigateView={onNavigateView} />
         ) : subView === 'articles' ? (

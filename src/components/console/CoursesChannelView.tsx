@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ThemeStyle } from '../../types/article';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ArticleAST, ThemeStyle } from '../../types/article';
 import {
   ActiveArticleBundle,
   AuthActorSession,
@@ -90,6 +90,10 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
   const [openingArticleId, setOpeningArticleId] = useState<string | null>(null);
   const [loadingPhaseText, setLoadingPhaseText] = useState<string>('');
   const [openArticleErr, setOpenArticleErr] = useState<string | null>(null);
+  const [previewAst, setPreviewAst] = useState<ArticleAST | null>(null);
+  const articleRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => () => articleRequest.current?.abort(), []);
 
   const loadCourses = useCallback(async () => {
     if (session.mode === 'offline_demo') {
@@ -166,7 +170,11 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
   const selectedCourse = courses.find((c) => c.id === selectedCourseId) || null;
 
   const handleOpenArticleForStudy = async (art: StudentCourseArticleItem) => {
+    articleRequest.current?.abort();
+    const controller = new AbortController();
+    articleRequest.current = controller;
     setOpenArticleErr(null);
+    setPreviewAst(null);
     setOpeningArticleId(art.articleId);
 
     try {
@@ -179,24 +187,33 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
         return;
       }
 
-      setLoadingPhaseText('正在加载正文 AST (/api/articles/:id/ast)...');
+      setLoadingPhaseText('正在检查本地教案，缺少缓存时将读取正文…');
       const bundle = await studentCatalogService.loadArticleForLearning({
         articleId: art.articleId,
         courseId: selectedCourse?.id || null,
         courseTitle: selectedCourse?.title || null,
-        fallbackTitle: art.title,
         publishVersion: art.publishVersion,
-        onAstReady: () => {
-          setLoadingPhaseText('正在下载 OSS 教学包与签名音轨 (/package)...');
+        signal: controller.signal,
+        onAstReady: (ast) => {
+          setPreviewAst(ast);
+          setLoadingPhaseText('正文已加载，正在下载并校验完整教案和音轨…');
         },
       });
+      if (controller.signal.aborted) {
+        URL.revokeObjectURL(bundle.audioUrl);
+        return;
+      }
       activeArticleStore.activateBundle(bundle);
       onEnterArticle(bundle);
     } catch (err) {
-      setOpenArticleErr(`打开文章「${art.title}」失败：${formatEatApiError(err)}`);
+      if (!controller.signal.aborted) setOpenArticleErr(`打开文章「${art.title}」失败：${formatEatApiError(err)}`);
     } finally {
-      setOpeningArticleId(null);
-      setLoadingPhaseText('');
+      if (articleRequest.current === controller && !controller.signal.aborted) {
+        articleRequest.current = null;
+        setOpeningArticleId(null);
+        setLoadingPhaseText('');
+        setPreviewAst(null);
+      }
     }
   };
 
@@ -493,6 +510,17 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {previewAst && (
+          <div className="max-h-[40dvh] space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <h4 className={`font-semibold ${currentTheme.textHeading}`}>{previewAst.title}</h4>
+            {previewAst.content.map(paragraph => (
+              <p key={paragraph.id} className={currentTheme.textBody}>
+                {paragraph.content.map(sentence => sentence.content.map(chunk => chunk.text).join('')).join(' ')}
+              </p>
+            ))}
           </div>
         )}
 

@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { usePracticeAttempt } from '../LearningRecordsContext';
 import { ThemeStyle, DeviceType, ActiveView, ListeningSubView } from '../../types/article';
 import { articleASTData, clozeExerciseList, getSentencePlainText } from '../../data/articleData';
 import { themeMap } from '../../utils/themeConfig';
@@ -48,12 +49,17 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
   const currentTheme = themeMap[theme];
 
   // Answers state for 'fill' and 'spell'
-  const [fillAnswers, setFillAnswers] = useState<Record<string, string>>({});
-  const [spellAnswers, setSpellAnswers] = useState<Record<string, string>>({});
-  const [showFillResults, setShowFillResults] = useState(false);
-  const [showSpellResults, setShowSpellResults] = useState(false);
-  const [fillScore, setFillScore] = useState<number | null>(null);
-  const [spellScore, setSpellScore] = useState<number | null>(null);
+  const fill = usePracticeAttempt('cloze_fill');
+  const spell = usePracticeAttempt('cloze_spell');
+  const { answers: fillAnswers, edit: setFillAnswers } = fill;
+  const { answers: spellAnswers, edit: setSpellAnswers } = spell;
+  const [showFillResults, setShowFillResults] = useState(fill.submitted);
+  const [showSpellResults, setShowSpellResults] = useState(spell.submitted);
+  const grade = (answers: Record<string, string>) => clozeExerciseList.filter(
+    item => (answers[item.word] ?? '').trim().toLowerCase() === item.word.toLowerCase()
+  ).length;
+  const [fillScore, setFillScore] = useState<number | null>(() => fill.submitted ? grade(fillAnswers) : null);
+  const [spellScore, setSpellScore] = useState<number | null>(() => spell.submitted ? grade(spellAnswers) : null);
   const [showHints, setShowHints] = useState<Record<string, boolean>>({});
 
   // Active blank index in 'fill' mode (1..8)
@@ -127,6 +133,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
 
   // Check Answers for Fill Mode
   const handleCheckFillAnswers = () => {
+    if (showFillResults || !Object.values(fillAnswers).some(answer => answer.trim()) || !fill.submit()) return;
     let correct = 0;
     clozeExerciseList.forEach((item) => {
       const ans = (fillAnswers[item.word] || '').trim().toLowerCase();
@@ -150,7 +157,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
 
   // Reset Fill Mode
   const handleResetFill = () => {
-    setFillAnswers({});
+    fill.reset();
     setShowFillResults(false);
     setFillScore(null);
     setShowHints({});
@@ -164,13 +171,14 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
     clozeExerciseList.forEach((item) => {
       revealed[item.word] = item.word;
     });
-    setFillAnswers(revealed);
+    fill.preview(revealed);
     setShowFillResults(true);
     setFillScore(clozeExerciseList.length);
   };
 
   // Check Answers for Spell Mode
   const handleCheckSpellAnswers = () => {
+    if (showSpellResults || !Object.values(spellAnswers).some(answer => answer.trim()) || !spell.submit()) return;
     let correct = 0;
     clozeExerciseList.forEach((item) => {
       const input = (spellAnswers[item.word] || '').trim().toLowerCase();
@@ -194,7 +202,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
 
   // Reset Spell Mode
   const handleResetSpell = () => {
-    setSpellAnswers({});
+    spell.reset();
     setShowSpellResults(false);
     setSpellScore(null);
     setShowHints({});
@@ -206,7 +214,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
     clozeExerciseList.forEach((item) => {
       revealed[item.word] = item.word;
     });
-    setSpellAnswers(revealed);
+    spell.preview(revealed);
     setShowSpellResults(true);
     setSpellScore(clozeExerciseList.length);
   };
@@ -225,6 +233,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden w-full">
+      {(fill.error || spell.error) && <p role="alert" className="px-4 py-2 text-xs text-rose-600">{fill.error || spell.error}</p>}
       {/* =========================================================================
           MODE 1: 填空 (Fill) — Two Column Layout with Right Shuffled Options Sidebar
          ========================================================================= */}
@@ -261,6 +270,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCheckFillAnswers}
+                    disabled={showFillResults || !Object.values(fillAnswers).some(answer => answer.trim())}
                     className={`px-4 py-2 rounded-xl text-xs font-semibold ${currentTheme.accentBtn} flex items-center gap-1.5 transition-all shadow-md cursor-pointer`}
                   >
                     <CheckCircle className="w-4 h-4" />
@@ -687,6 +697,7 @@ export const ListeningClozeView: React.FC<ListeningClozeViewProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleCheckSpellAnswers}
+                    disabled={showSpellResults || !Object.values(spellAnswers).some(answer => answer.trim())}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold ${currentTheme.accentBtn} flex items-center gap-1.5 transition-all shadow-md cursor-pointer`}
                 >
                   <CheckCircle className="w-4 h-4" />

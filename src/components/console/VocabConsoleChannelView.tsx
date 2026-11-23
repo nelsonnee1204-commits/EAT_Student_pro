@@ -4,6 +4,7 @@
  */
 
 import React, { useMemo, useState } from 'react';
+import { LearningSyncStatus, useLearningRecords } from '../LearningRecordsContext';
 import { ThemeStyle, VocabItem, VocabSubView } from '../../types/article';
 import { themeMap } from '../../utils/themeConfig';
 import {
@@ -43,7 +44,8 @@ export const VocabConsoleChannelView: React.FC<VocabConsoleChannelViewProps> = (
     void bundleVersion;
     return getAllVocabItems();
   }, [bundleVersion]);
-  const progressMap = getStoredReviewProgress();
+  const { records, progress } = useLearningRecords();
+  const progressMap = records ? progress : getStoredReviewProgress();
 
   const stats = useMemo(() => {
     let box1 = 0;
@@ -120,7 +122,7 @@ export const VocabConsoleChannelView: React.FC<VocabConsoleChannelViewProps> = (
             </p>
           </div>
           <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
-            界面已就绪 · 跨文章后端 SRS 待接入 (/api/me/vocabulary/*)
+            {records ? '已登录 · 云端 SRS' : '离线示例'}
           </span>
         </div>
 
@@ -150,6 +152,8 @@ export const VocabConsoleChannelView: React.FC<VocabConsoleChannelViewProps> = (
           })}
         </div>
 
+        <LearningSyncStatus />
+
         {/* 4 Training Modes Launch Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
           {quickModes.map((mode) => {
@@ -176,7 +180,7 @@ export const VocabConsoleChannelView: React.FC<VocabConsoleChannelViewProps> = (
         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-2">
           <Info className="w-3.5 h-3.5 text-indigo-500 shrink-0 mt-0.5" />
           <span>
-            当前展示本地已加载教案词表（共 {stats.total} 词）与本地 SRS 盒子状态；点击任意模式卡片可立即进入背词训练。待 Backend 交付 <span className="font-mono">GET /api/me/vocabulary/state</span> 与 <span className="font-mono">POST /api/me/vocabulary/reviews</span> 后将自动切换为云端跨文章词库同步。
+            {records ? '复习进度来自当前账号。词表显示当前打开的教案。打开真实教案后可同步评分。' : '离线示例的复习进度保存在本机。'}
           </span>
         </div>
       </div>

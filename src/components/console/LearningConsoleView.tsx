@@ -117,7 +117,7 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
   ];
 
   const canAccessWorkbench =
-    session.role === 'teacher' || session.role === 'admin' || hasLessonEditPermission;
+    session.role === 'teacher' || session.role === 'admin';
 
   return (
     <div className={`w-full h-full flex flex-col overflow-hidden ${currentTheme.containerBg}`}>

@@ -31,9 +31,10 @@ import { TeacherWorkbenchView } from './components/workbench/TeacherWorkbenchVie
 import { LoginGateView } from './components/console/LoginGateView';
 import { LearningConsoleView } from './components/console/LearningConsoleView';
 import { DesignComparisonModal } from './components/common/DesignComparisonModal';
+import { LearningRecordsProvider, LearningSyncStatus } from './components/LearningRecordsContext';
 import { audioEngine } from './services/audioEngine';
 import { speechEngine } from './services/vocabService';
-import { activeArticleStore } from './services/activeArticleStore';
+import { activeArticleStore, buildDefaultMockBundle } from './services/activeArticleStore';
 
 const SESSION_STORAGE_KEY = 'eat_console_session_v1';
 
@@ -65,28 +66,20 @@ function loadStoredSession(): AuthActorSession | null {
   }
 }
 
+function canManageLessons(session: AuthActorSession | null): boolean {
+  return session?.role === 'teacher' || session?.role === 'admin';
+}
+
 export default function App() {
   const initialFlags = readInitialUrlFlags();
 
   // Outer 3-layer shell state: 'login' -> 'console' -> 'article' | 'workbench'
-  const [session, setSession] = useState<AuthActorSession | null>(() => {
-    const existing = loadStoredSession();
-    if (existing) return existing;
-    if (initialFlags.isWorkbenchUrl) {
-      return {
-        authUid: 'teacher.local',
-        displayName: 'teacher.local',
-        role: 'teacher',
-        mode: 'backend',
-        loggedInAt: Date.now(),
-      };
-    }
-    return null;
-  });
+  const [session, setSession] = useState<AuthActorSession | null>(loadStoredSession);
 
   const [shellMode, setShellMode] = useState<AppShellMode>(() => {
-    if (initialFlags.isWorkbenchUrl) return 'workbench';
-    return loadStoredSession() ? 'console' : 'login';
+    const stored = loadStoredSession();
+    if (!stored) return 'login';
+    return initialFlags.isWorkbenchUrl && canManageLessons(stored) ? 'workbench' : 'console';
   });
 
   // Learning Console state: 默认页签为 'courses'
@@ -113,7 +106,7 @@ export default function App() {
 
   // Inner workspace states («文章的全面学习» & «教案管理工作台»)
   const [activeView, setActiveView] = useState<ActiveView>(() =>
-    initialFlags.isWorkbenchUrl ? 'workbench' : 'reading'
+    initialFlags.isWorkbenchUrl && canManageLessons(loadStoredSession()) ? 'workbench' : 'reading'
   );
   const [readingSubView, setReadingSubView] = useState<ReadingSubView>('article');
   const [vocabSubView, setVocabSubView] = useState<VocabSubView>('learn');
@@ -193,7 +186,7 @@ export default function App() {
 
   const handleLogout = () => {
     speechEngine.stop();
-    audioEngine.clearPlaybackCache();
+    activeArticleStore.activateBundle(buildDefaultMockBundle());
     clearWorkbenchUrlParams();
     try {
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
@@ -245,6 +238,8 @@ export default function App() {
   };
 
   const handleEnterWorkbench = () => {
+    if (!canManageLessons(session)) return;
+    if (session?.mode === 'offline_demo') setWorkbenchSubView('audit');
     speechEngine.stop();
     audioEngine.clearPlaybackCache();
     setActiveView('workbench');
@@ -256,6 +251,8 @@ export default function App() {
   };
 
   const handleNavigateView = (view: ActiveView) => {
+    if ((view === 'review' || view === 'workbench') && !canManageLessons(session)) return;
+    if (view === 'workbench' && session?.mode === 'offline_demo') setWorkbenchSubView('audit');
     if (view !== 'workbench') {
       clearWorkbenchUrlParams();
     }
@@ -278,6 +275,7 @@ export default function App() {
   };
 
   return (
+    <LearningRecordsProvider session={session} bundle={activeBundle}>
     <div className={`min-h-screen flex flex-col ${reducedMotion ? 'motion-reduce' : ''}`}>
       {/* Main Device Simulator or Responsive Shell */}
       <DeviceFrame
@@ -359,8 +357,8 @@ export default function App() {
                   <TeacherWorkbenchView
                     theme={theme}
                     device={device}
-                    subView={workbenchSubView}
-                    onSubViewChange={setWorkbenchSubView}
+                    subView={session.mode === 'offline_demo' ? 'audit' : workbenchSubView}
+                    onSubViewChange={session.mode === 'offline_demo' ? () => undefined : setWorkbenchSubView}
                     onNavigateView={handleNavigateView}
                   />
                 )
@@ -463,6 +461,8 @@ export default function App() {
               )}
             </main>
 
+            {shellMode === 'article' && <LearningSyncStatus />}
+
             {/* Bottom Persistent Audio Player Bar */}
             {(shellMode === 'article' || workbenchSubView === 'audit') && (
               <AudioPlayerBar
@@ -484,5 +484,6 @@ export default function App() {
         onSelectTheme={setTheme}
       />
     </div>
+    </LearningRecordsProvider>
   );
 }
