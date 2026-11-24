@@ -42,7 +42,7 @@ export function getDefaultApiBaseUrl(): string {
 }
 
 export function getDefaultAuthUid(): string {
-  return readEnv('VITE_EAT_AUTH_UID') || 'student.local';
+  return readEnv('VITE_EAT_AUTH_UID') || 'teacher.local';
 }
 
 export function getStoredApiConfig(): { baseUrl: string; authUid: string } {
@@ -57,7 +57,7 @@ export function getStoredApiConfig(): { baseUrl: string; authUid: string } {
         // Older previews may still have a saved HTTP address.
       }
     }
-    return { baseUrl, authUid: savedUid?.trim() ?? getDefaultAuthUid() };
+    return { baseUrl, authUid: savedUid?.trim() || getDefaultAuthUid() };
   } catch {
     return {
       baseUrl: getDefaultApiBaseUrl(),
