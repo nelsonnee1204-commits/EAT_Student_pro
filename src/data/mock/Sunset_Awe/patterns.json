@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "sunset-awe",
+  "articleVersionId": "draft-v2.0",
+  "patterns": [
+    {
+      "id": "pattern_01",
+      "sourceSentenceId": "s012",
+      "sourceText": "She states that awe consistently makes people feel humble and regard personal troubles as trivial against the whole world.",
+      "chineseTranslation": "她指出，敬畏感总能让人感到谦卑，并在整个世界的衬托下将个人烦恼视作微不足道。",
+      "grammarHighlight": "state that 引导宾语从句；make sb. do sth.（feel humble）与 regard A as B（将 A 视作 B）共用不定式省 to 并列结构。",
+      "template": "Research states that X makes people feel A and regard B as trivial against C.",
+      "example": "Travel often makes people feel curious and regard routine worries as minor against the vastness of the world.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：套用 “make sb. feel ... and regard ... as ...” 表达某种体验如何改变人对烦恼的看法"
+    },
+    {
+      "id": "pattern_02",
+      "sourceSentenceId": "s015",
+      "sourceText": "When trapped in negative thinking, awe-inspiring moments can draw our focus, end negative cycles and ground us in the present moment.",
+      "chineseTranslation": "当我们陷入消极思维时，令人敬畏的时刻能吸引我们的注意力、打破负面循环，并让我们安住于当下。",
+      "grammarHighlight": "When trapped in ... 为时间状语从句省略结构（省略 we are）；主句用三个并列动词短语 draw..., end... and ground... 精准刻画递进心理过程。",
+      "template": "When trapped in X, Y can draw our focus, end Z and ground us in the present moment.",
+      "example": "When trapped in endless worry, a quiet walk in nature can draw our focus, calm our minds and ground us in the present moment.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：用 “When trapped in ..., ... can V1, V2 and V3” 写出一条缓解负面情绪的实用建议"
+    },
+    {
+      "id": "pattern_03",
+      "sourceSentenceId": "s023",
+      "sourceText": "Awe may even make you a kinder person, since feeling small amid something so magnificent has been shown to inspire altruistic behaviour.",
+      "chineseTranslation": "敬畏感甚至可能让你成为一个更善良的人，因为置身如此壮丽的景象中而感到的渺小，已被证明能激发利他行为。",
+      "grammarHighlight": "make sb. + 名词短语（make you a kinder person）；since 引导原因状语从句，从句主语为动名词短语 feeling small amid something so magnificent（形容词短语作后置定语修饰复合不定代词）。",
+      "template": "X may make you a better person, since doing Y has been shown to inspire Z.",
+      "example": "Volunteering may make you a more empathetic person, since helping others in need has been shown to strengthen social connection.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：用 “... may make you a ... person, since doing ... has been shown to ...” 论证某项习惯的积极影响"
+    }
+  ]
+}

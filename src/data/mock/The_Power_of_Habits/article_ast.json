@@ -1,0 +1,1140 @@
+{
+  "schemaVersion": "1.0",
+  "type": "article",
+  "articleId": "the-power-of-habits",
+  "articleVersionId": "draft-v2.0",
+  "title": "The Power of Habits",
+  "transcriptReviewStatus": "HUMAN_VERIFIED",
+  "content": [
+    {
+      "type": "paragraph",
+      "id": "p001",
+      "structureRole": "提出核心论点",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s001",
+          "audioSegmentKey": "seg001",
+          "content": [
+            {
+              "type": "text",
+              "text": "Habits ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "shape",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s001_voc_shape_7",
+                  "ref": "voc_shape"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " your life far more than you probably realize.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s002",
+          "audioSegmentKey": "seg002",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Habits are very strong.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s003",
+          "audioSegmentKey": "seg003",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "In fact, our brains ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "cling to",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s003_voc_cling_to_20",
+                  "ref": "voc_cling_to"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " them at the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "exclusion",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s003_voc_exclusion_41",
+                  "ref": "voc_exclusion"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of all else - including ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "common sense",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s003_voc_common_sense_75",
+                  "ref": "voc_common_sense"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s004",
+          "audioSegmentKey": "seg004",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "More than 40 percent of the actions you ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "perform",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s004_voc_perform_40",
+                  "ref": "voc_perform"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " each day aren't actual decisions, but habits.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p002",
+      "structureRole": "拆解习惯回路机制",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s005",
+          "audioSegmentKey": "seg005",
+          "content": [
+            {
+              "type": "text",
+              "text": "Habits work through the habit loop.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s006",
+          "audioSegmentKey": "seg006",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "It ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "consists of",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s006_voc_consist_of_3",
+                  "ref": "voc_consist_of"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "trigger",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s006_voc_trigger_15",
+                  "ref": "voc_trigger"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "routine",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s006_voc_routine_24",
+                  "ref": "voc_routine"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "reward",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s006_voc_reward_37",
+                  "ref": "voc_reward"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s007",
+          "audioSegmentKey": "seg007",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "A ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "trigger",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_trigger_2",
+                  "ref": "voc_trigger"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " is a location, a time of day, certain people, an ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "emotional",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_emotional_59",
+                  "ref": "voc_emotional"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " state.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s008",
+          "audioSegmentKey": "seg008",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Watching TV, smoking a cigarette, eating chocolate, or biting your nails could all be your ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "routine",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_voc_routine_91",
+                  "ref": "voc_routine"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s009",
+          "audioSegmentKey": "seg009",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "The pleasure chemicals are ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "released",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_voc_release_27",
+                  "ref": "voc_release"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " in the brain because of the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "routine",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_voc_routine_64",
+                  "ref": "voc_routine"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " is ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "reward",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_voc_reward_75",
+                  "ref": "voc_reward"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s010",
+          "audioSegmentKey": "seg010",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "The loop is a ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "self-reinforcing",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s010_voc_self_reinforcing_14",
+                  "ref": "voc_self_reinforcing"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "mechanism",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s010_voc_mechanism_31",
+                  "ref": "voc_mechanism"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " that over time becomes ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "automatic",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s010_voc_automatic_64",
+                  "ref": "voc_automatic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p003",
+      "structureRole": "阐释理解与掌控回路",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s011",
+          "audioSegmentKey": "seg011",
+          "content": [
+            {
+              "type": "text",
+              "text": "When a habit ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "emerges",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_voc_emerge_13",
+                  "ref": "voc_emerge"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", the brain stops fully ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "participating",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_voc_participate_44",
+                  "ref": "voc_participate"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " in decision-making.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s012",
+          "audioSegmentKey": "seg012",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Understanding how habits work through the habit loop makes it easier to take control over them.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s013",
+          "audioSegmentKey": "seg013",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Breaking a habit down into its ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "components",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_voc_component_31",
+                  "ref": "voc_component"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " makes it possible to change the \"logic of the loop\" ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "so to speak",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s013_voc_so_to_speak_94",
+                  "ref": "voc_so_to_speak"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p004",
+      "structureRole": "说明习惯的神经节能优势",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s014",
+          "audioSegmentKey": "seg014",
+          "content": [
+            {
+              "type": "text",
+              "text": "Habits are ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "encoded",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s014_voc_encode_11",
+                  "ref": "voc_encode"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " in the structures of our brain and save us a lot of effort because we don't have to relearn everything.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s015",
+          "audioSegmentKey": "seg015",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "The ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "automatization",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s015_voc_automatization_4",
+                  "ref": "voc_automatization"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of your actions ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "free up",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s015_voc_free_up_35",
+                  "ref": "voc_free_up"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " energy that can be used for other tasks.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s016",
+          "audioSegmentKey": "seg016",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "This can work to your advantage!",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p005",
+      "structureRole": "提出重塑坏习惯的策略",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s017",
+          "audioSegmentKey": "seg017",
+          "content": [
+            {
+              "type": "text",
+              "text": "But if a bad habit is created you need to change it - to ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "interrupt",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_voc_interrupt_57",
+                  "ref": "voc_interrupt"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " it and \"install\" a new one.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s018",
+          "audioSegmentKey": "seg018",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Unless you ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "intentionally",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s018_voc_intentionally_11",
+                  "ref": "voc_intentionally"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " fight a bad habit and replace it with new ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "routines",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s018_voc_routine_67",
+                  "ref": "voc_routine"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", the pattern will ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "unfold",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s018_voc_unfold_94",
+                  "ref": "voc_unfold"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " automatically over and over again every time the habit is ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "activated",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s018_voc_activate_159",
+                  "ref": "voc_activate"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " by the ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "trigger",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s018_voc_trigger_176",
+                  "ref": "voc_trigger"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s018_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s019",
+          "audioSegmentKey": "seg019",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "The key to creating positive change for yourself is to make your ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s019_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "desired",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s019_voc_desired_65",
+                  "ref": "voc_desired"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s019_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " actions into habits.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s019_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p006",
+      "structureRole": "强化效应与自觉选择总结",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s020",
+          "audioSegmentKey": "seg020",
+          "content": [
+            {
+              "type": "text",
+              "text": "Not only are habits important.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s021",
+          "audioSegmentKey": "seg021",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "They grow stronger and stronger over time and become more and more ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "automatic",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s021_voc_automatic_67",
+                  "ref": "voc_automatic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s022",
+          "audioSegmentKey": "seg022",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "So make sure you have the right ones!",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s023",
+          "audioSegmentKey": "seg023",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Habits are so powerful because they create ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "neurological",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_neurological_43",
+                  "ref": "voc_neurological"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "cravings",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_craving_56",
+                  "ref": "voc_craving"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ":",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s024",
+          "audioSegmentKey": "seg024",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "A certain behavior is ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "rewarded",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s024_voc_reward_22",
+                  "ref": "voc_reward"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " by the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "release",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s024_voc_release_38",
+                  "ref": "voc_release"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of \"pleasure\" chemicals in the brain.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s025",
+          "audioSegmentKey": "seg025",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Your brain can't tell the difference between bad and good habits.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s026",
+          "audioSegmentKey": "seg026",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "You have to do that.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

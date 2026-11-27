@@ -1,0 +1,518 @@
+[
+  {
+    "id": "diff_01",
+    "sentenceId": "s007",
+    "text": "Awe is the feeling we get when we witness something immense and profound that we can't quite comprehend.",
+    "translation": "敬畏感，正是当我们目睹某种宏大、深邃且一时难以完全理解的事物时内心涌起的感觉。",
+    "highlight": "双层定语从句（省略 that 的 we get + 修饰 something 的 that 从句）叠嵌 when 时间状语从句。",
+    "notes": "先锁定主干 Awe is the feeling，再逐层看懂“何时得到（when...）”与“目睹的是什么（something ... that...）”。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "Awe" },
+        { "id": "seg2", "text": "is" },
+        { "id": "seg3", "text": "the feeling" },
+        { "id": "seg4", "text": "we get" },
+        { "id": "seg5", "text": "when we witness something immense and profound" },
+        { "id": "seg6", "text": "that we can't quite comprehend." }
+      ],
+      "backbone": {
+        "formula": "Awe (S) + is (LINK) + the feeling (C)",
+        "summary": "敬畏感是一种感受",
+        "nodes": [
+          { "segmentId": "seg1", "role": "S", "label": "主语 S" },
+          { "segmentId": "seg2", "role": "LINK", "label": "系动词" },
+          { "segmentId": "seg3", "role": "C", "label": "表语名词" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg4"],
+          "kind": "attributive",
+          "label": "定语从句（省 that） · 我们所获得的",
+          "targetSegmentId": "seg3",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg5"],
+          "kind": "adverbial",
+          "label": "时间状语从句 · 当我们目睹宏大深邃之物时",
+          "targetSegmentId": "seg4",
+          "deletable": true,
+          "detailId": "cl_02"
+        },
+        {
+          "id": "mod3",
+          "segmentIds": ["seg6"],
+          "kind": "attributive",
+          "label": "定语从句 · 修饰 something（难以完全理解的）",
+          "targetSegmentId": "seg5",
+          "deletable": true,
+          "detailId": "cl_03"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "定语从句 (that) we get",
+          "connectorNote": "关系代词 that 在从句中作 get 的宾语而省略，修饰 the feeling",
+          "innerTokens": [
+            { "text": "(that)", "role": "CONN", "label": "省略关系代词" },
+            { "text": "we", "role": "S", "label": "从句主语" },
+            { "text": "get", "role": "V", "label": "从句谓语" }
+          ],
+          "grammarSummary": "先定界“我们得到的那种感觉”，后面再交代得到它的时机。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "时间状语从句 when we witness something immense and profound",
+          "connectorNote": "when 引导时间从句；复合不定代词 something 后接两个形容词 immense and profound 作后置定语",
+          "innerTokens": [
+            { "text": "when", "role": "CONN", "label": "时间连词" },
+            { "text": "we", "role": "S", "label": "从句主语" },
+            { "text": "witness", "role": "V", "label": "从句谓语" },
+            { "text": "something immense and profound", "role": "O", "label": "宾语+后置定语" }
+          ],
+          "grammarSummary": "英语中形容词修饰 something/anything/nothing 等复合不定代词时必须后置。"
+        },
+        {
+          "id": "cl_03",
+          "modifierId": "mod3",
+          "title": "定语从句 that we can't quite comprehend",
+          "connectorNote": "先行词是前面的复合不定代词 something，因此关系代词首选 that",
+          "innerTokens": [
+            { "text": "that", "role": "CONN", "label": "关系代词（指代 something）" },
+            { "text": "we", "role": "S", "label": "从句主语" },
+            { "text": "can't quite comprehend", "role": "V", "label": "情态否定谓语" }
+          ],
+          "grammarSummary": "修饰 something 的不仅有形容词 immense and profound，还有这个定语从句。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "sa07_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "先剥离三层从句，锁定定义主干",
+          "focusSegmentIds": ["seg1", "seg2", "seg3"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4200,
+          "narrationText": "抓主干：Awe is the feeling，敬畏感就是那种感受。"
+        },
+        {
+          "stepId": "sa07_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "三层修饰链条逐级挂载",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "highlightModifierIds": ["mod1", "mod2", "mod3"],
+          "startMs": 4200,
+          "endMs": 8800,
+          "narrationText": "看连线：we get 修饰 feeling，when 从句说明何时产生，句尾 that 从句回指 something。"
+        },
+        {
+          "stepId": "sa07_step3a",
+          "stage": 3,
+          "badge": "3 · 片段④",
+          "title": "拆解省略关系词的定从 we get",
+          "focusSegmentIds": ["seg4"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 8800,
+          "endMs": 12400,
+          "narrationText": "看片段四：we get 紧跟 the feeling 后省去 that，表示我们感受到的那种情绪。"
+        },
+        {
+          "stepId": "sa07_step3b",
+          "stage": 3,
+          "badge": "3 · 片段⑤",
+          "title": "拆解时间从句与复合不定代词后置定语",
+          "focusSegmentIds": ["seg5"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 12400,
+          "endMs": 17000,
+          "narrationText": "看片段五：when 引出见证场景，immense and profound 后置修饰 something。"
+        },
+        {
+          "stepId": "sa07_step3c",
+          "stage": 3,
+          "badge": "3 · 片段⑥",
+          "title": "拆解修饰 something 的 that 定语从句",
+          "focusSegmentIds": ["seg6"],
+          "highlightModifierIds": ["mod3"],
+          "focusClauseId": "cl_03",
+          "startMs": 17000,
+          "endMs": 21200,
+          "narrationText": "看片段六：that 必须用在这里指代 something，我们一时无法完全参透。"
+        },
+        {
+          "stepId": "sa07_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "showTranslation": true,
+          "startMs": 21200,
+          "endMs": 26000,
+          "narrationText": "整句顺译：敬畏感，正是当我们目睹某种宏大、深邃且难以完全理解的事物时涌起的感觉。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 26000,
+        "cues": [
+          { "stepId": "sa07_step1", "startMs": 0, "endMs": 4200 },
+          { "stepId": "sa07_step2", "startMs": 4200, "endMs": 8800 },
+          { "stepId": "sa07_step3a", "startMs": 8800, "endMs": 12400 },
+          { "stepId": "sa07_step3b", "startMs": 12400, "endMs": 17000 },
+          { "stepId": "sa07_step3c", "startMs": 17000, "endMs": 21200 },
+          { "stepId": "sa07_step4", "startMs": 21200, "endMs": 26000 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff_02",
+    "sentenceId": "s013",
+    "text": "\"This is great for mental health because we realise that maybe some of the things causing us so much distress are not really that important after all.\"",
+    "translation": "“这对心理健康非常有益，因为我们会意识到，或许那些曾给我们带来巨大苦恼的事情归根结底并没有那么重要。”",
+    "highlight": "because 原因从句套嵌 realise that 宾语从句，从句主语后接现在分词短语 causing us so much distress 作后置定语。",
+    "notes": "先看主句 This is great for mental health，再逐层进入 because 与 realise that 从句，跨过现在分词定语就能把 some of the things 和 are not really that important 接通。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "\"This is great for mental health" },
+        { "id": "seg2", "text": "because we realise" },
+        { "id": "seg3", "text": "that maybe some of the things" },
+        { "id": "seg4", "text": "causing us so much distress" },
+        { "id": "seg5", "text": "are not really that important after all.\"" }
+      ],
+      "backbone": {
+        "formula": "This (S) + is (LINK) + great for mental health (C)",
+        "summary": "这对心理健康非常有益",
+        "nodes": [
+          { "segmentId": "seg1", "role": "S", "label": "主句核心系表结构" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg2"],
+          "kind": "adverbial",
+          "label": "原因状语从句 · 因为我们意识到……",
+          "targetSegmentId": "seg1",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg3", "seg5"],
+          "kind": "complement",
+          "label": "宾语从句 · 意识到（有些事其实没那么重要）",
+          "targetSegmentId": "seg2",
+          "deletable": false,
+          "detailId": "cl_02"
+        },
+        {
+          "id": "mod3",
+          "segmentIds": ["seg4"],
+          "kind": "attributive",
+          "label": "现在分词后置定语 · 曾令我们无比苦恼的",
+          "targetSegmentId": "seg3",
+          "deletable": true,
+          "detailId": "cl_03"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "原因状语从句 because we realise ...",
+          "connectorNote": "because 引出心理机制解释，we realise 后紧接宾语从句",
+          "innerTokens": [
+            { "text": "because", "role": "CONN", "label": "原因连词" },
+            { "text": "we", "role": "S", "label": "从句主语" },
+            { "text": "realise", "role": "V", "label": "从句谓语" }
+          ],
+          "grammarSummary": "先用 because 给出核心结论，再用宾从展开“意识到什么”。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "宾语从句主干 that ... some of the things ... are not really that important after all",
+          "connectorNote": "第二个 that 作副词，意为“那么/如此”（修饰 important），相当于 so",
+          "innerTokens": [
+            { "text": "that", "role": "CONN", "label": "宾从引导词" },
+            { "text": "some of the things", "role": "S", "label": "从句主语" },
+            { "text": "are not really that important", "role": "V", "label": "否定系表结构" },
+            { "text": "after all", "role": "ADV", "label": "终究；归根结底" }
+          ],
+          "grammarSummary": "注意区分两个 that：第一个引导宾语从句，that important 中的 that 是程度副词（那么）。"
+        },
+        {
+          "id": "cl_03",
+          "modifierId": "mod3",
+          "title": "现在分词作后置定语 causing us so much distress",
+          "connectorNote": "things 与 cause 之间是主动关系，故用现在分词 causing 后置修饰 some of the things",
+          "innerTokens": [
+            { "text": "causing", "role": "V", "label": "现在分词（引起）" },
+            { "text": "us", "role": "O", "label": "间接宾语" },
+            { "text": "so much distress", "role": "O", "label": "直接宾语" }
+          ],
+          "grammarSummary": "遇名词后接 V-ing 短语时先当定语跳过，找准后面真正的谓语动词 are。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "sa13_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "锁定引语核心判断句 This is great for mental health",
+          "focusSegmentIds": ["seg1"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4200,
+          "narrationText": "抓主干：This is great for mental health，这非常有益于心理健康。"
+        },
+        {
+          "stepId": "sa13_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "理清“原因从句 → 宾语从句 → 分词定语”三层嵌套",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
+          "highlightModifierIds": ["mod1", "mod2", "mod3"],
+          "startMs": 4200,
+          "endMs": 8800,
+          "narrationText": "看连线：because 说明原因，realise 后接宾语从句，中间分词短语修饰 things。"
+        },
+        {
+          "stepId": "sa13_step3a",
+          "stage": 3,
+          "badge": "3 · 片段②",
+          "title": "识别原因从句引导词与主谓 because we realise",
+          "focusSegmentIds": ["seg2"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 8800,
+          "endMs": 12400,
+          "narrationText": "看片段二：because 引导原因状语从句，我们意识到后面的内容。"
+        },
+        {
+          "stepId": "sa13_step3b",
+          "stage": 3,
+          "badge": "3 · 片段④",
+          "title": "剥离现在分词定语 causing us so much distress",
+          "focusSegmentIds": ["seg4"],
+          "highlightModifierIds": ["mod3"],
+          "focusClauseId": "cl_03",
+          "startMs": 12400,
+          "endMs": 16800,
+          "narrationText": "看片段四：causing 短语作后置定语，说明是“给我们带来苦恼的那些事”。"
+        },
+        {
+          "stepId": "sa13_step3c",
+          "stage": 3,
+          "badge": "3 · 片段③⑤",
+          "title": "接通宾语从句主谓 some of the things ... are not that important",
+          "focusSegmentIds": ["seg3", "seg5"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 16800,
+          "endMs": 21400,
+          "narrationText": "看片段三和五：跨过定语接上系表，那些事归根结底没那么重要。"
+        },
+        {
+          "stepId": "sa13_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
+          "showTranslation": true,
+          "startMs": 21400,
+          "endMs": 26200,
+          "narrationText": "整句顺译：这对心理健康非常有益，因为我们会意识到那些苦恼归根结底并没有那么重要。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 26200,
+        "cues": [
+          { "stepId": "sa13_step1", "startMs": 0, "endMs": 4200 },
+          { "stepId": "sa13_step2", "startMs": 4200, "endMs": 8800 },
+          { "stepId": "sa13_step3a", "startMs": 8800, "endMs": 12400 },
+          { "stepId": "sa13_step3b", "startMs": 12400, "endMs": 16800 },
+          { "stepId": "sa13_step3c", "startMs": 16800, "endMs": 21400 },
+          { "stepId": "sa13_step4", "startMs": 21400, "endMs": 26200 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff_03",
+    "sentenceId": "s023",
+    "text": "Awe may even make you a kinder person, since feeling small amid something so magnificent has been shown to inspire altruistic behaviour.",
+    "translation": "敬畏感甚至可能让你成为一个更善良的人，因为研究表明，置身于如此壮丽的景象中而感到自身渺小，能够激发利他行为。",
+    "highlight": "make sb. + 名词短语主干 + since 原因从句（含长动名词主语 + 现在完成被动 has been shown to do）。",
+    "notes": "先看前半句主干 Awe may even make you a kinder person，再把 since 从句中的长主语 feeling small amid something so magnificent 当作一个整体与谓语 has been shown 接通。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "Awe" },
+        { "id": "seg2", "text": "may even make you a kinder person," },
+        { "id": "seg3", "text": "since" },
+        { "id": "seg4", "text": "feeling small amid something so magnificent" },
+        { "id": "seg5", "text": "has been shown" },
+        { "id": "seg6", "text": "to inspire altruistic behaviour." }
+      ],
+      "backbone": {
+        "formula": "Awe (S) + may make (V) + you (O) + a kinder person (C)",
+        "summary": "敬畏感甚至可能让你成为更善良的人",
+        "nodes": [
+          { "segmentId": "seg1", "role": "S", "label": "主语 S" },
+          { "segmentId": "seg2", "role": "V", "label": "谓语+宾语+宾补（让你成为更善良的人）" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg3", "seg4", "seg5", "seg6"],
+          "kind": "adverbial",
+          "label": "原因状语从句 · 因为感到自身渺小已被证明能激发利他行为",
+          "targetSegmentId": "seg2",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg4"],
+          "kind": "complement",
+          "label": "从句动名词主语 · 置身壮丽之中感到的渺小",
+          "targetSegmentId": "seg5",
+          "deletable": false,
+          "detailId": "cl_02"
+        },
+        {
+          "id": "mod3",
+          "segmentIds": ["seg6"],
+          "kind": "complement",
+          "label": "主语补足语 · 已被证明会“激发利他行为”",
+          "targetSegmentId": "seg5",
+          "deletable": false,
+          "detailId": "cl_03"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "原因状语从句（since ...）",
+          "connectorNote": "since 位于主句逗号后，常译作“因为 / 既然”，引出心理学研究依据",
+          "innerTokens": [
+            { "text": "since", "role": "CONN", "label": "原因连词" },
+            { "text": "feeling small ...", "role": "S", "label": "动名词长主语" },
+            { "text": "has been shown", "role": "V", "label": "现在完成被动语态" },
+            { "text": "to inspire ...", "role": "C", "label": "不定式补语" }
+          ],
+          "grammarSummary": "主句给出“让人更善良”的结论，since 从句补充科学研究证据。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "动名词长主语 feeling small amid something so magnificent",
+          "connectorNote": "动名词短语作主语视为单数概念，故后面谓语用 has been shown；so magnificent 后置修饰 something",
+          "innerTokens": [
+            { "text": "feeling small", "role": "V", "label": "感官系表（感到渺小）" },
+            { "text": "amid", "role": "CONN", "label": "介词（在……之中）" },
+            { "text": "something so magnificent", "role": "O", "label": "不定代词+后置形容词" }
+          ],
+          "grammarSummary": "遇到 V-ing 开头作主语时，一口气往后找到单数谓语 has been shown。"
+        },
+        {
+          "id": "cl_03",
+          "modifierId": "mod3",
+          "title": "固定被动搭配 has been shown to do",
+          "connectorNote": "show sb./sth. to do 的被动形式，意为“已被证明能够……”",
+          "innerTokens": [
+            { "text": "to inspire", "role": "V", "label": "不定式动词（激发）" },
+            { "text": "altruistic behaviour", "role": "O", "label": "宾语（利他行为）" }
+          ],
+          "grammarSummary": "学术阅读高频结构：X has been shown to + 动词原形（X 已被证实能……）。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "sa23_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "锁定主句结论 Awe may even make you a kinder person",
+          "focusSegmentIds": ["seg1", "seg2"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4200,
+          "narrationText": "抓主干：Awe may even make you a kinder person，敬畏感甚至能让你更善良。"
+        },
+        {
+          "stepId": "sa23_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "since 原因从句解释“为何敬畏让人行善”",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "highlightModifierIds": ["mod1"],
+          "startMs": 4200,
+          "endMs": 8600,
+          "narrationText": "看连线：since 引导原因从句，用研究发现支撑主句的判断。"
+        },
+        {
+          "stepId": "sa23_step3a",
+          "stage": 3,
+          "badge": "3 · 片段④",
+          "title": "拆解动名词长主语 feeling small amid something so magnificent",
+          "focusSegmentIds": ["seg4"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 8600,
+          "endMs": 13400,
+          "narrationText": "看片段四：feeling small 整段作主语，so magnificent 后置修饰 something。"
+        },
+        {
+          "stepId": "sa23_step3b",
+          "stage": 3,
+          "badge": "3 · 片段⑤⑥",
+          "title": "识别被动句式 has been shown to inspire",
+          "focusSegmentIds": ["seg5", "seg6"],
+          "highlightModifierIds": ["mod3"],
+          "focusClauseId": "cl_03",
+          "startMs": 13400,
+          "endMs": 17800,
+          "narrationText": "看句尾片段：动名词主语用单数 has been shown，已被证明能激发利他行为。"
+        },
+        {
+          "stepId": "sa23_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "showTranslation": true,
+          "startMs": 17800,
+          "endMs": 22800,
+          "narrationText": "整句顺译：敬畏感甚至可能让你更善良，因为置身壮丽之中感到渺小已被证实能激发利他行为。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 22800,
+        "cues": [
+          { "stepId": "sa23_step1", "startMs": 0, "endMs": 4200 },
+          { "stepId": "sa23_step2", "startMs": 4200, "endMs": 8600 },
+          { "stepId": "sa23_step3a", "startMs": 8600, "endMs": 13400 },
+          { "stepId": "sa23_step3b", "startMs": 13400, "endMs": 17800 },
+          { "stepId": "sa23_step4", "startMs": 17800, "endMs": 22800 }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,410 @@
+[
+  {
+    "id": "diff_01",
+    "sentenceId": "s012",
+    "text": "Understanding how habits work through the habit loop makes it easier to take control over them.",
+    "translation": "理解习惯是如何通过习惯回路运作的，能让我们更容易掌控它们。",
+    "highlight": "动名词长主语（内嵌 how 宾语从句）+ makes it easier to do 形式宾语结构。",
+    "notes": "先看主干 Understanding makes it easier to take control over them，再补全 Understanding 的内容对象。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "Understanding" },
+        { "id": "seg2", "text": "how habits work through the habit loop" },
+        { "id": "seg3", "text": "makes" },
+        { "id": "seg4", "text": "it" },
+        { "id": "seg5", "text": "easier" },
+        { "id": "seg6", "text": "to take control over them." }
+      ],
+      "backbone": {
+        "formula": "Understanding (S) + makes (V) + it (形式O) + easier (C) + to take control over them (真O)",
+        "summary": "理解……使掌控它们变得更容易",
+        "nodes": [
+          { "segmentId": "seg1", "role": "S", "label": "动名词主语中心" },
+          { "segmentId": "seg3", "role": "V", "label": "使役谓语 V" },
+          { "segmentId": "seg4", "role": "O", "label": "形式宾语 it" },
+          { "segmentId": "seg5", "role": "C", "label": "宾语补足语" },
+          { "segmentId": "seg6", "role": "O", "label": "真正宾语（不定式）" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg2"],
+          "kind": "complement",
+          "label": "宾语从句 · 说明 Understanding 的具体内容",
+          "targetSegmentId": "seg1",
+          "deletable": false,
+          "detailId": "cl_01"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "动名词所带宾语从句（how habits work ...）",
+          "connectorNote": "how 引导宾语从句，紧跟在动名词 Understanding 之后作逻辑宾语",
+          "innerTokens": [
+            { "text": "how", "role": "CONN", "label": "方式引导词" },
+            { "text": "habits", "role": "S", "label": "从句主语" },
+            { "text": "work", "role": "V", "label": "从句谓语" },
+            { "text": "through the habit loop", "role": "ADV", "label": "方式状语" }
+          ],
+          "grammarSummary": "make it + adj. + to do sth. 中，it 占位，真正宾语是句尾不定式 to take control over them。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "h12_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "锁定动名词主语与形式宾语主干",
+          "focusSegmentIds": ["seg1", "seg3", "seg4", "seg5", "seg6"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4800,
+          "narrationText": "抓主干：Understanding makes it easier to take control over them，理解这件事让掌控习惯更容易。"
+        },
+        {
+          "stepId": "h12_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "宾语从句挂载到动名词 Understanding",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "highlightModifierIds": ["mod1"],
+          "startMs": 4800,
+          "endMs": 9200,
+          "narrationText": "看连线：how 引导的从句接在 Understanding 后，回答理解的是什么。"
+        },
+        {
+          "stepId": "h12_step3",
+          "stage": 3,
+          "badge": "3 · 从句拆解",
+          "title": "拆解宾语从句 how habits work through the habit loop",
+          "focusSegmentIds": ["seg2"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 9200,
+          "endMs": 14400,
+          "narrationText": "看高亮片段：how 引导，主语 habits，谓语 work，加上方式状语通过习惯回路。"
+        },
+        {
+          "stepId": "h12_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "showTranslation": true,
+          "startMs": 14400,
+          "endMs": 18800,
+          "narrationText": "整句顺译：理解习惯如何通过习惯回路运作，能让我们更容易掌控它们。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 18800,
+        "cues": [
+          { "stepId": "h12_step1", "startMs": 0, "endMs": 4800 },
+          { "stepId": "h12_step2", "startMs": 4800, "endMs": 9200 },
+          { "stepId": "h12_step3", "startMs": 9200, "endMs": 14400 },
+          { "stepId": "h12_step4", "startMs": 14400, "endMs": 18800 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff_02",
+    "sentenceId": "s013",
+    "text": "Breaking a habit down into its components makes it possible to change the \"logic of the loop\" so to speak.",
+    "translation": "把习惯拆解为各个组成部分，可以说就让我们有可能改变“回路的运行逻辑”。",
+    "highlight": "动名词短语作主语 + makes it possible to do 形式宾语 + 句尾插入语 so to speak。",
+    "notes": "先剥离 into its components 与句尾 so to speak，抓住核心主干 Breaking a habit down makes it possible to change...。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "Breaking a habit down" },
+        { "id": "seg2", "text": "into its components" },
+        { "id": "seg3", "text": "makes" },
+        { "id": "seg4", "text": "it" },
+        { "id": "seg5", "text": "possible" },
+        { "id": "seg6", "text": "to change the \"logic of the loop\"" },
+        { "id": "seg7", "text": "so to speak." }
+      ],
+      "backbone": {
+        "formula": "Breaking a habit down (S) + makes (V) + it (形式O) + possible (C) + to change ... (真O)",
+        "summary": "拆解习惯使改变回路逻辑成为可能",
+        "nodes": [
+          { "segmentId": "seg1", "role": "S", "label": "动名词主语" },
+          { "segmentId": "seg3", "role": "V", "label": "谓语 V" },
+          { "segmentId": "seg4", "role": "O", "label": "形式宾语 it" },
+          { "segmentId": "seg5", "role": "C", "label": "宾补 possible" },
+          { "segmentId": "seg6", "role": "O", "label": "真正宾语（不定式）" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg2"],
+          "kind": "adverbial",
+          "label": "结果状语 · 拆解成各个组成部分",
+          "targetSegmentId": "seg1",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg7"],
+          "kind": "parenthetical",
+          "label": "插入语（可删） · 可以说/打个比方",
+          "targetSegmentId": null,
+          "deletable": true,
+          "detailId": "cl_02"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "动词短语 break down into 结构",
+          "connectorNote": "break ... down into ... 固定搭配，表示“把……分解为……”",
+          "innerTokens": [
+            { "text": "Breaking ... down", "role": "V", "label": "分解动作" },
+            { "text": "into", "role": "CONN", "label": "结果介词" },
+            { "text": "its components", "role": "O", "label": "各个要素" }
+          ],
+          "grammarSummary": "先抓住 break down into（分解成），再看后面 makes it possible to change。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "句尾评论插入语 so to speak",
+          "connectorNote": "so to speak 常置于句末，表示“打个比方来说 / 可以说是”",
+          "innerTokens": [
+            { "text": "so to speak", "role": "ADV", "label": "独立插入表达" }
+          ],
+          "grammarSummary": "作者把习惯称作自带“逻辑”的回路，故加 so to speak 表示比喻说法。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "h13_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "剥离状语与插入语，锁定主干",
+          "focusSegmentIds": ["seg1", "seg3", "seg4", "seg5", "seg6"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4800,
+          "narrationText": "抓主干：Breaking a habit down makes it possible to change the logic，拆解习惯让改变逻辑成为可能。"
+        },
+        {
+          "stepId": "h13_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "标出分解结果状语与句末插入语",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg7"],
+          "highlightModifierIds": ["mod1", "mod2"],
+          "startMs": 4800,
+          "endMs": 9200,
+          "narrationText": "看连线：into its components 补充拆解结果，句尾 so to speak 是比喻插入语。"
+        },
+        {
+          "stepId": "h13_step3a",
+          "stage": 3,
+          "badge": "3 · 片段②",
+          "title": "拆解搭配 into its components",
+          "focusSegmentIds": ["seg2"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 9200,
+          "endMs": 13800,
+          "narrationText": "看片段二：break down into 搭配，意为把习惯拆分成各个组成部分。"
+        },
+        {
+          "stepId": "h13_step3b",
+          "stage": 3,
+          "badge": "3 · 片段⑦",
+          "title": "识别句末插入语 so to speak",
+          "focusSegmentIds": ["seg7"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 13800,
+          "endMs": 17800,
+          "narrationText": "看句尾：so to speak 表示“可以说”，用来柔和比喻说法。"
+        },
+        {
+          "stepId": "h13_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg7"],
+          "showTranslation": true,
+          "startMs": 17800,
+          "endMs": 22200,
+          "narrationText": "整句顺译：把习惯拆解为各个部分，可以说就让我们有可能改变回路逻辑。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 22200,
+        "cues": [
+          { "stepId": "h13_step1", "startMs": 0, "endMs": 4800 },
+          { "stepId": "h13_step2", "startMs": 4800, "endMs": 9200 },
+          { "stepId": "h13_step3a", "startMs": 9200, "endMs": 13800 },
+          { "stepId": "h13_step3b", "startMs": 13800, "endMs": 17800 },
+          { "stepId": "h13_step4", "startMs": 17800, "endMs": 22200 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff_03",
+    "sentenceId": "s018",
+    "text": "Unless you intentionally fight a bad habit and replace it with new routines, the pattern will unfold automatically over and over again every time the habit is activated by the trigger.",
+    "translation": "除非你刻意对抗坏习惯并用新的惯例动作取而代之，否则每当诱因激活这一习惯时，旧模式就会一遍又一遍自动上演。",
+    "highlight": "Unless 条件状语从句 + 主句 the pattern will unfold + every time 引导时间状语从句。",
+    "notes": "先定位中间核心主句 the pattern will unfold，再看句首条件（除非……）与句尾时间（每次被激活时）。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "Unless you intentionally fight a bad habit and replace it with new routines," },
+        { "id": "seg2", "text": "the pattern" },
+        { "id": "seg3", "text": "will unfold" },
+        { "id": "seg4", "text": "automatically over and over again" },
+        { "id": "seg5", "text": "every time the habit is activated by the trigger." }
+      ],
+      "backbone": {
+        "formula": "the pattern (S) + will unfold (V)",
+        "summary": "这套旧模式就会自动上演",
+        "nodes": [
+          { "segmentId": "seg2", "role": "S", "label": "主语 S" },
+          { "segmentId": "seg3", "role": "V", "label": "主句谓语 V（自动展开）" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg1"],
+          "kind": "adverbial",
+          "label": "条件状语从句 · 除非刻意对抗并替换",
+          "targetSegmentId": "seg3",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg4"],
+          "kind": "adverbial",
+          "label": "方式与频度状语 · 一遍遍自动地",
+          "targetSegmentId": "seg3",
+          "deletable": true
+        },
+        {
+          "id": "mod3",
+          "segmentIds": ["seg5"],
+          "kind": "adverbial",
+          "label": "时间状语从句 · 每当被诱因激活时",
+          "targetSegmentId": "seg3",
+          "deletable": true,
+          "detailId": "cl_02"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "句首条件从句（Unless ...）",
+          "connectorNote": "Unless 相当于 if ... not（除非），内部包含 fight 和 replace 两个并列谓语",
+          "innerTokens": [
+            { "text": "Unless", "role": "CONN", "label": "条件引导词（除非）" },
+            { "text": "you", "role": "S", "label": "从句主语" },
+            { "text": "intentionally", "role": "ADV", "label": "方式副词" },
+            { "text": "fight ... and replace ...", "role": "V", "label": "并列谓语" },
+            { "text": "with new routines", "role": "ADV", "label": "替代手段" }
+          ],
+          "grammarSummary": "replace A with B 表示“用 B 替代 A”；主句用将来时，从句用一般现在时（主将从现）。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod3",
+          "title": "句尾时间从句（every time ...）",
+          "connectorNote": "every time 直接充当从属连词，引导时间状语从句（每次……时）",
+          "innerTokens": [
+            { "text": "every time", "role": "CONN", "label": "时间连词（每当）" },
+            { "text": "the habit", "role": "S", "label": "从句主语" },
+            { "text": "is activated", "role": "V", "label": "被动谓语" },
+            { "text": "by the trigger", "role": "ADV", "label": "施事者" }
+          ],
+          "grammarSummary": "名词词组 every time / each time 可直接引导时间状语从句，无需再加 when。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "h18_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "先跳过两端从句，锁定中间主句",
+          "focusSegmentIds": ["seg2", "seg3"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4500,
+          "narrationText": "抓主干：the pattern will unfold，旧模式就会自动展开。"
+        },
+        {
+          "stepId": "h18_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "条件从句、频度副词与时间从句同时修饰主句谓语",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
+          "highlightModifierIds": ["mod1", "mod2", "mod3"],
+          "startMs": 4500,
+          "endMs": 9300,
+          "narrationText": "看连线：句首条件、中间频度和句尾时间，全部挂在谓语 unfold 上。"
+        },
+        {
+          "stepId": "h18_step3a",
+          "stage": 3,
+          "badge": "3 · 片段①",
+          "title": "拆解 Unless 条件从句内部结构",
+          "focusSegmentIds": ["seg1"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 9300,
+          "endMs": 14500,
+          "narrationText": "看句首片段：Unless 引导条件，you 对抗旧习惯并用新惯例替代。"
+        },
+        {
+          "stepId": "h18_step3b",
+          "stage": 3,
+          "badge": "3 · 片段⑤",
+          "title": "拆解 every time 时间从句内部结构",
+          "focusSegmentIds": ["seg5"],
+          "highlightModifierIds": ["mod3"],
+          "focusClauseId": "cl_02",
+          "startMs": 14500,
+          "endMs": 19500,
+          "narrationText": "看句尾片段：every time 直接连从句，习惯被诱因激活时。"
+        },
+        {
+          "stepId": "h18_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
+          "showTranslation": true,
+          "startMs": 19500,
+          "endMs": 24500,
+          "narrationText": "整句顺译：除非你刻意对抗并替换坏习惯，否则每次诱因触发，旧模式都会反复自动上演。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 24500,
+        "cues": [
+          { "stepId": "h18_step1", "startMs": 0, "endMs": 4500 },
+          { "stepId": "h18_step2", "startMs": 4500, "endMs": 9300 },
+          { "stepId": "h18_step3a", "startMs": 9300, "endMs": 14500 },
+          { "stepId": "h18_step3b", "startMs": 14500, "endMs": 19500 },
+          { "stepId": "h18_step4", "startMs": 19500, "endMs": 24500 }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "the-lost-city-of-atlantis",
+  "articleVersionId": "draft-v2.0",
+  "audioAssetId": "audio-the-lost-city-of-atlantis-v1",
+  "audioSha256": "975b7c50142e25e2c275f884906343a755f0a02723cb5e793ba618d92f96e395",
+  "sourceFile": "audio.m4a",
+  "durationMs": 123391,
+  "status": "APPROVED",
+  "method": "m4a-acoustic-5ms-vad-aligned-verified",
+  "cues": [
+    {
+      "sentenceId": "s001",
+      "segmentKey": "seg001",
+      "text": "Most people have heard the story of the lost city of Atlantis.",
+      "startMs": 7100,
+      "endMs": 10910
+    },
+    {
+      "sentenceId": "s002",
+      "segmentKey": "seg002",
+      "text": "But is any part of the story true?",
+      "startMs": 11360,
+      "endMs": 13665
+    },
+    {
+      "sentenceId": "s003",
+      "segmentKey": "seg003",
+      "text": "Over two thousand years ago, the Greek writer Plato wrote about Atlantis, an island in the Atlantic Ocean.",
+      "startMs": 14305,
+      "endMs": 22020
+    },
+    {
+      "sentenceId": "s004",
+      "segmentKey": "seg004",
+      "text": "The island’s people were very rich.",
+      "startMs": 22755,
+      "endMs": 25135
+    },
+    {
+      "sentenceId": "s005",
+      "segmentKey": "seg005",
+      "text": "They built a big city with many great buildings.",
+      "startMs": 25575,
+      "endMs": 28640
+    },
+    {
+      "sentenceId": "s006",
+      "segmentKey": "seg006",
+      "text": "But the people became greedy—they had many things, but they still wanted more.",
+      "startMs": 29225,
+      "endMs": 35045
+    },
+    {
+      "sentenceId": "s007",
+      "segmentKey": "seg007",
+      "text": "So the gods became angry.",
+      "startMs": 35450,
+      "endMs": 37460
+    },
+    {
+      "sentenceId": "s008",
+      "segmentKey": "seg008",
+      "text": "Earthquakes and large waves began to strike the island.",
+      "startMs": 37790,
+      "endMs": 41520
+    },
+    {
+      "sentenceId": "s009",
+      "segmentKey": "seg009",
+      "text": "Finally, Atlantis sank into the sea.",
+      "startMs": 42110,
+      "endMs": 45425
+    },
+    {
+      "sentenceId": "s010",
+      "segmentKey": "seg010",
+      "text": "Many explorers have looked for Atlantis.",
+      "startMs": 46490,
+      "endMs": 49185
+    },
+    {
+      "sentenceId": "s011",
+      "segmentKey": "seg011",
+      "text": "In 2004, explorer Robert Sarmast reported finding the remains of a city under the sea near Cyprus.",
+      "startMs": 49735,
+      "endMs": 58185
+    },
+    {
+      "sentenceId": "s012",
+      "segmentKey": "seg012",
+      "text": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+      "startMs": 59070,
+      "endMs": 68455
+    },
+    {
+      "sentenceId": "s013",
+      "segmentKey": "seg013",
+      "text": "Mark Adams, author of the 2016 book Meet Me in Atlantis believes the city was in Morocco.",
+      "startMs": 69145,
+      "endMs": 77140
+    },
+    {
+      "sentenceId": "s014",
+      "segmentKey": "seg014",
+      "text": "Plato wrote about red and black stone circles around the city.",
+      "startMs": 78020,
+      "endMs": 82250
+    },
+    {
+      "sentenceId": "s015",
+      "segmentKey": "seg015",
+      "text": "Adams found similar red and black stones in the desert there, very near the Atlantic Ocean.",
+      "startMs": 82740,
+      "endMs": 89355
+    },
+    {
+      "sentenceId": "s016",
+      "segmentKey": "seg016",
+      "text": "Most people, however, think Atlantis is simply a story.",
+      "startMs": 90040,
+      "endMs": 94125
+    },
+    {
+      "sentenceId": "s017",
+      "segmentKey": "seg017",
+      "text": "The purpose of the story may be to teach people not to be greedy.",
+      "startMs": 94690,
+      "endMs": 99315
+    },
+    {
+      "sentenceId": "s018",
+      "segmentKey": "seg018",
+      "text": "Richard Ellis also wrote a book about Atlantis in 1999.",
+      "startMs": 100020,
+      "endMs": 103020
+    },
+    {
+      "sentenceId": "s019",
+      "segmentKey": "seg019",
+      "text": "He says “there is not a piece of solid evidence for a real Atlantis.”",
+      "startMs": 103560,
+      "endMs": 108985
+    },
+    {
+      "sentenceId": "s020",
+      "segmentKey": "seg020",
+      "text": "So was the island real or not?",
+      "startMs": 109720,
+      "endMs": 111790
+    },
+    {
+      "sentenceId": "s021",
+      "segmentKey": "seg021",
+      "text": "We only know one thing: The mystery of Atlantis will be with us for a long time.",
+      "startMs": 112180,
+      "endMs": 119945
+    }
+  ]
+}

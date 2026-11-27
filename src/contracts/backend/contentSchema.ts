@@ -11,7 +11,89 @@ export interface Phrase { id: string; phrase: string; translation?: string; sour
 export interface Pattern { id: string; sourceSentenceId: string; sourceText: string; chineseTranslation: string; grammarHighlight: string; template: string; example: string; reviewStatus: string; practicePrompt: string }
 export interface StructureNode { id: string; role: 'thesis' | 'evidence_group' | 'example' | 'extension' | 'conclusion'; label: string; paragraphRefs?: string[]; children?: StructureNode[] }
 export interface Structure { schemaVersion: string; resourceId: string; articleVersionId: string; type: string; label: string; root: StructureNode }
-export interface DifficultSentence { id: string; sentenceId: string; text: string; translation: string; highlight: string; notes: string; detailHtmlView?: string }
+export type ThreeLayerBackboneRole = 'S' | 'V' | 'O' | 'C' | 'LINK';
+export type ThreeLayerModifierKind =
+  | 'attributive'
+  | 'adverbial'
+  | 'complement'
+  | 'appositive'
+  | 'parenthetical'
+  | 'discourse';
+export type ThreeLayerClauseTokenRole = 'CONN' | 'S' | 'V' | 'O' | 'C' | 'ADV' | 'ATTR';
+
+export interface ThreeLayerSegment {
+  id: string;
+  text: string;
+}
+
+export interface ThreeLayerBackboneNode {
+  segmentId: string;
+  role: ThreeLayerBackboneRole;
+  label: string;
+  note?: string;
+}
+
+export interface ThreeLayerModifier {
+  id: string;
+  segmentIds: string[];
+  kind: ThreeLayerModifierKind;
+  label: string;
+  targetSegmentId: string | null;
+  deletable: boolean;
+  detailId?: string;
+}
+
+export interface ThreeLayerClauseToken {
+  text: string;
+  role: ThreeLayerClauseTokenRole;
+  label: string;
+}
+
+export interface ThreeLayerClauseDetail {
+  id: string;
+  modifierId: string;
+  title: string;
+  connectorNote?: string;
+  innerTokens: ThreeLayerClauseToken[];
+  grammarSummary: string;
+}
+
+export interface ThreeLayerWalkthroughStep {
+  stepId: string;
+  stage: 1 | 2 | 3 | 4;
+  title: string;
+  badge: string;
+  focusSegmentIds: string[];
+  highlightModifierIds?: string[];
+  focusClauseId?: string;
+  dimDeletable?: boolean;
+  showTranslation?: boolean;
+  narrationText: string;
+  startMs?: number;
+  endMs?: number;
+}
+
+export interface ThreeLayerNarrationAudio {
+  url?: string;
+  durationMs: number;
+  cues: { stepId: string; startMs: number; endMs: number }[];
+}
+
+export interface ThreeLayerAnalysis {
+  schemaVersion: '2.0';
+  backbone: {
+    summary: string;
+    formula: string;
+    nodes: ThreeLayerBackboneNode[];
+  };
+  segments: ThreeLayerSegment[];
+  modifiers: ThreeLayerModifier[];
+  clauseDetails: ThreeLayerClauseDetail[];
+  walkthroughSteps: ThreeLayerWalkthroughStep[];
+  narrationAudio?: ThreeLayerNarrationAudio;
+}
+
+export interface DifficultSentence { id: string; sentenceId: string; text: string; translation: string; highlight: string; notes: string; detailHtmlView?: string; threeLayerAnalysis?: ThreeLayerAnalysis }
 export interface Cloze { sentenceId: string; word: string; blankIndex: number; hint: string; options: string[] }
 export interface ReadingQuizOption { label: string; text: string }
 export interface ReadingQuiz { id: string; questionNumber: number; question: string; options: ReadingQuizOption[]; correctAnswer: string; relatedParagraphId?: string; relatedSentenceId?: string; explanation?: string }

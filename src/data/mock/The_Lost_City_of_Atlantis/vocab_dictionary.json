@@ -1,0 +1,638 @@
+{
+  "voc_lost": {
+    "id": "voc_lost",
+    "word": "lost",
+    "phonetic": "/lɒst/",
+    "pos": "adj.",
+    "chinese": "失落的；遗失的；迷路的",
+    "englishDef": "no longer existing or known about; unable to be found",
+    "collocation": "the lost city (失落之城)",
+    "exampleSentence": "Most people have heard the story of the lost city of Atlantis.",
+    "level": "初中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "last",
+          "meaning": "adj./v. 最后的；持续",
+          "difference": "元音字母不同，last 表最后或延续，lost 为失去/失落"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "missing",
+          "meaning": "adj. 失踪的；缺失的",
+          "nuance": "侧重某物当前找不到，lost 更常带历史神秘感（如 lost civilization）"
+        }
+      ],
+      "wordFamily": {
+        "root": "lose (失去)",
+        "rootMeaning": "动词 lose 的过去式与过去分词形式转化为形容词",
+        "derivatives": [
+          {
+            "word": "lose",
+            "pos": "v.",
+            "meaning": "失去；迷失"
+          },
+          {
+            "word": "loss",
+            "pos": "n.",
+            "meaning": "损失；遗失"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "lost civilization",
+          "translation": "失落的文明"
+        },
+        {
+          "phrase": "get lost",
+          "translation": "迷路"
+        }
+      ]
+    }
+  },
+  "voc_greedy": {
+    "id": "voc_greedy",
+    "word": "greedy",
+    "phonetic": "/ˈɡriːdi/",
+    "pos": "adj.",
+    "chinese": "贪婪的；贪心的",
+    "englishDef": "wanting more money, power, or food than you really need",
+    "collocation": "become greedy (变得贪婪)",
+    "exampleSentence": "But the people became greedy—they had many things, but they still wanted more.",
+    "level": "高中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "needy",
+          "meaning": "adj. 贫困的；急需帮助的",
+          "difference": "needy 是物质匮乏，greedy 是拥有很多仍不知足"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "selfish",
+          "meaning": "adj. 自私的",
+          "nuance": "selfish 侧重只顾自己，greedy 侧重过度索取财富或利益"
+        }
+      ],
+      "wordFamily": {
+        "root": "greed (贪婪)",
+        "rootMeaning": "名词 greed 加形容词后缀 -y",
+        "derivatives": [
+          {
+            "word": "greed",
+            "pos": "n.",
+            "meaning": "贪婪；贪心"
+          },
+          {
+            "word": "greedily",
+            "pos": "adv.",
+            "meaning": "贪婪地"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "be greedy for power",
+          "translation": "贪图权力"
+        },
+        {
+          "phrase": "not to be greedy",
+          "translation": "戒除贪念"
+        }
+      ]
+    }
+  },
+  "voc_earthquake": {
+    "id": "voc_earthquake",
+    "word": "earthquake",
+    "phonetic": "/ˈɜːrθkweɪk/",
+    "pos": "n.",
+    "chinese": "地震",
+    "englishDef": "sudden violent movements of the Earth's surface",
+    "collocation": "earthquakes and large waves (地震与巨浪)",
+    "exampleSentence": "Earthquakes and large waves began to strike the island.",
+    "level": "初中",
+    "expansion": {
+      "wordFamily": {
+        "root": "earth (大地) + quake (震动)",
+        "rootMeaning": "合成词：大地的剧烈震动即“地震”",
+        "derivatives": [
+          {
+            "word": "earthquake",
+            "pos": "n.",
+            "meaning": "地震"
+          },
+          {
+            "word": "quake",
+            "pos": "v./n.",
+            "meaning": "震动；颤抖"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "strike an area",
+          "translation": "袭击某地区"
+        }
+      ]
+    }
+  },
+  "voc_strike": {
+    "id": "voc_strike",
+    "word": "strike",
+    "phonetic": "/straɪk/",
+    "pos": "v.",
+    "chinese": "袭击；侵袭；打击",
+    "englishDef": "to hit or affect something suddenly and powerfully, especially a disaster",
+    "collocation": "strike the island (袭击岛屿)",
+    "exampleSentence": "Earthquakes and large waves began to strike the island.",
+    "level": "高中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "strict",
+          "meaning": "adj. 严格的",
+          "difference": "拼写相近但词性与含义完全不同"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "hit",
+          "meaning": "v. 打击；袭击",
+          "nuance": "strike 用于自然灾害或突发事件时书面语色彩更强"
+        }
+      ],
+      "collocationsList": [
+        {
+          "phrase": "disaster strikes",
+          "translation": "灾难降临"
+        },
+        {
+          "phrase": "be struck by",
+          "translation": "被……击中/震撼"
+        }
+      ]
+    }
+  },
+  "voc_sink": {
+    "id": "voc_sink",
+    "word": "sink",
+    "phonetic": "/sɪŋk/",
+    "pos": "v.",
+    "chinese": "沉没；下沉",
+    "englishDef": "went down below the surface of water",
+    "collocation": "sink into the sea (沉入大海)",
+    "exampleSentence": "Finally, Atlantis sank into the sea.",
+    "level": "初中",
+    "expansion": {
+      "wordFamily": {
+        "root": "sink (下沉)",
+        "rootMeaning": "不规则动词：sink - sank - sunk",
+        "derivatives": [
+          {
+            "word": "sink",
+            "pos": "v.",
+            "meaning": "下沉；使沉没"
+          },
+          {
+            "word": "sunken",
+            "pos": "adj.",
+            "meaning": "沉没的（如 sunken ship）"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "sink into the sea",
+          "translation": "沉入海底"
+        }
+      ]
+    }
+  },
+  "voc_look_for": {
+    "id": "voc_look_for",
+    "word": "look for",
+    "phonetic": "/lʊk fɔːr/",
+    "pos": "phrase",
+    "chinese": "寻找；搜寻",
+    "englishDef": "tried to find someone or something",
+    "collocation": "look for Atlantis (寻找亚特兰蒂斯)",
+    "exampleSentence": "Many explorers have looked for Atlantis.",
+    "level": "初中",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "search for",
+          "meaning": "搜寻；仔细查找",
+          "nuance": "search for 更强调翻找、细致勘察的过程"
+        }
+      ],
+      "collocationsList": [
+        {
+          "phrase": "look for clues",
+          "translation": "寻找线索"
+        }
+      ]
+    }
+  },
+  "voc_explorer": {
+    "id": "voc_explorer",
+    "word": "explorer",
+    "phonetic": "/ɪkˈsplɔːrər/",
+    "pos": "n.",
+    "chinese": "探险家；勘探者",
+    "englishDef": "a person who travels to unfamiliar places to learn about them",
+    "collocation": "ocean explorer (海洋探险家)",
+    "exampleSentence": "In 2004, explorer Robert Sarmast reported finding the remains of a city under the sea near Cyprus.",
+    "level": "高中",
+    "expansion": {
+      "wordFamily": {
+        "root": "explore (探索)",
+        "rootMeaning": "动词 explore + -er（表示人）",
+        "derivatives": [
+          {
+            "word": "explore",
+            "pos": "v.",
+            "meaning": "探索；勘探"
+          },
+          {
+            "word": "exploration",
+            "pos": "n.",
+            "meaning": "探索；考察"
+          }
+        ]
+      }
+    }
+  },
+  "voc_report": {
+    "id": "voc_report",
+    "word": "report",
+    "phonetic": "/rɪˈpɔːrt/",
+    "pos": "v.",
+    "chinese": "报告；声称发现",
+    "englishDef": "gave people information about something you saw or discovered",
+    "collocation": "report finding ... (报告发现了……)",
+    "exampleSentence": "In 2004, explorer Robert Sarmast reported finding the remains of a city under the sea near Cyprus.",
+    "level": "初中",
+    "expansion": {
+      "collocationsList": [
+        {
+          "phrase": "report doing sth.",
+          "translation": "报告做了某事（注意后接动名词）"
+        }
+      ]
+    }
+  },
+  "voc_remains": {
+    "id": "voc_remains",
+    "word": "remains",
+    "phonetic": "/rɪˈmeɪnz/",
+    "pos": "n.",
+    "chinese": "遗迹；遗址；残余部分",
+    "englishDef": "the parts of an ancient building or city that still exist after it has been destroyed",
+    "collocation": "the remains of a city (城市的遗址)",
+    "exampleSentence": "In 2004, explorer Robert Sarmast reported finding the remains of a city under the sea near Cyprus.",
+    "level": "四级",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "ruins",
+          "meaning": "n. 废墟；遗迹",
+          "nuance": "ruins 强调残垣断壁的破败景象，remains 泛指留存至今的实物遗存"
+        }
+      ],
+      "wordFamily": {
+        "root": "remain (保留，存留)",
+        "rootMeaning": "动词 remain 加 -s 作名词时常指古代遗址或遗骸",
+        "derivatives": [
+          {
+            "word": "remain",
+            "pos": "v.",
+            "meaning": "保持；遗留"
+          },
+          {
+            "word": "remaining",
+            "pos": "adj.",
+            "meaning": "剩下的"
+          }
+        ]
+      }
+    }
+  },
+  "voc_scientist": {
+    "id": "voc_scientist",
+    "word": "scientist",
+    "phonetic": "/ˈsaɪəntɪst/",
+    "pos": "n.",
+    "chinese": "科学家",
+    "englishDef": "people who study or work in science and conduct research",
+    "collocation": "other scientists (其他科学家)",
+    "exampleSentence": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+    "level": "初中",
+    "expansion": {
+      "wordFamily": {
+        "root": "science (科学)",
+        "rootMeaning": "science + -ist（专业人士）",
+        "derivatives": [
+          {
+            "word": "science",
+            "pos": "n.",
+            "meaning": "科学"
+          },
+          {
+            "word": "scientific",
+            "pos": "adj.",
+            "meaning": "科学的"
+          }
+        ]
+      }
+    }
+  },
+  "voc_realize": {
+    "id": "voc_realize",
+    "word": "realize",
+    "phonetic": "/ˈriːəlaɪz/",
+    "pos": "v.",
+    "chinese": "意识到；认识到",
+    "englishDef": "understood or became aware of a fact or situation",
+    "collocation": "later realized (后来意识到)",
+    "exampleSentence": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+    "level": "初中"
+  },
+  "voc_structure": {
+    "id": "voc_structure",
+    "word": "structure",
+    "phonetic": "/ˈstrʌktʃər/",
+    "pos": "n.",
+    "chinese": "建筑物；构造物；结构",
+    "englishDef": "things built or formed from several parts, such as buildings or rock formations",
+    "collocation": "natural structures (天然构造)",
+    "exampleSentence": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+    "level": "高中",
+    "expansion": {
+      "wordFamily": {
+        "root": "struct (建造，构造)",
+        "rootMeaning": "词根 struct 表示“建立、构成”",
+        "derivatives": [
+          {
+            "word": "structure",
+            "pos": "n.",
+            "meaning": "结构；建筑物"
+          },
+          {
+            "word": "construct",
+            "pos": "v.",
+            "meaning": "建造；修建"
+          }
+        ]
+      }
+    }
+  },
+  "voc_natural": {
+    "id": "voc_natural",
+    "word": "natural",
+    "phonetic": "/ˈnætʃrəl/",
+    "pos": "adj.",
+    "chinese": "天然的；自然形成的",
+    "englishDef": "existing in nature and not made or caused by humans",
+    "collocation": "natural, not man-made (天然形成而非人造)",
+    "exampleSentence": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+    "level": "初中",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "artificial",
+          "meaning": "adj. 人工的；人造的（反义词）",
+          "nuance": "本课中与 natural 直接对照的是复合词 man-made"
+        }
+      ],
+      "wordFamily": {
+        "root": "nature (自然)",
+        "rootMeaning": "nature 去掉 e 加 -al 构成形容词",
+        "derivatives": [
+          {
+            "word": "nature",
+            "pos": "n.",
+            "meaning": "大自然；本性"
+          },
+          {
+            "word": "naturally",
+            "pos": "adv.",
+            "meaning": "自然地"
+          }
+        ]
+      }
+    }
+  },
+  "voc_man_made": {
+    "id": "voc_man_made",
+    "word": "man-made",
+    "phonetic": "/ˌmæn ˈmeɪd/",
+    "pos": "adj.",
+    "chinese": "人造的；人工建造的",
+    "englishDef": "made by people rather than occurring naturally",
+    "collocation": "man-made structures (人造建筑)",
+    "exampleSentence": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+    "level": "高中",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "artificial",
+          "meaning": "adj. 人造的；人工合成的",
+          "nuance": "man-made 强调人力建造（如建筑、运河），artificial 也可指合成材料或人工智能"
+        }
+      ]
+    }
+  },
+  "voc_author": {
+    "id": "voc_author",
+    "word": "author",
+    "phonetic": "/ˈɔːθər/",
+    "pos": "n.",
+    "chinese": "作者；作家",
+    "englishDef": "a person who writes books, articles, or reports",
+    "collocation": "author of the 2016 book (2016 年一书的作者)",
+    "exampleSentence": "Mark Adams, author of the 2016 book Meet Me in Atlantis believes the city was in Morocco.",
+    "level": "初中"
+  },
+  "voc_circle": {
+    "id": "voc_circle",
+    "word": "circle",
+    "phonetic": "/ˈsɜːrkl/",
+    "pos": "n.",
+    "chinese": "圆环；环状物；圆圈",
+    "englishDef": "round shapes or rings formed around a center",
+    "collocation": "stone circles (石环；环状石阵)",
+    "exampleSentence": "Plato wrote about red and black stone circles around the city.",
+    "level": "初中"
+  },
+  "voc_similar": {
+    "id": "voc_similar",
+    "word": "similar",
+    "phonetic": "/ˈsɪmɪlər/",
+    "pos": "adj.",
+    "chinese": "相似的；类似的",
+    "englishDef": "almost the same as someone or something else",
+    "collocation": "similar red and black stones (相似的红黑石块)",
+    "exampleSentence": "Adams found similar red and black stones in the desert there, very near the Atlantic Ocean.",
+    "level": "初中",
+    "expansion": {
+      "collocationsList": [
+        {
+          "phrase": "be similar to",
+          "translation": "与……相似"
+        }
+      ]
+    }
+  },
+  "voc_desert": {
+    "id": "voc_desert",
+    "word": "desert",
+    "phonetic": "/ˈdezərt/",
+    "pos": "n.",
+    "chinese": "沙漠；荒漠",
+    "englishDef": "a large area of very dry land with few plants",
+    "collocation": "in the desert (在沙漠中)",
+    "exampleSentence": "Adams found similar red and black stones in the desert there, very near the Atlantic Ocean.",
+    "level": "初中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "dessert",
+          "meaning": "n. 甜点",
+          "difference": "注意单双 s：desert（沙漠）重音在前，dessert（甜点）重音在后且双写 s"
+        }
+      ]
+    }
+  },
+  "voc_simply": {
+    "id": "voc_simply",
+    "word": "simply",
+    "phonetic": "/ˈsɪmpli/",
+    "pos": "adv.",
+    "chinese": "仅仅；只不过",
+    "englishDef": "only; merely; just",
+    "collocation": "simply a story (只不过是一个故事)",
+    "exampleSentence": "Most people, however, think Atlantis is simply a story.",
+    "level": "初中"
+  },
+  "voc_purpose": {
+    "id": "voc_purpose",
+    "word": "purpose",
+    "phonetic": "/ˈpɜːrpəs/",
+    "pos": "n.",
+    "chinese": "目的；意图；用意",
+    "englishDef": "the reason why something is made, told, or done",
+    "collocation": "the purpose of the story (这个故事的用意)",
+    "exampleSentence": "The purpose of the story may be to teach people not to be greedy.",
+    "level": "高中",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "aim / goal",
+          "meaning": "n. 目标；目的",
+          "nuance": "purpose 更强调做某事背后的“用意、意图”"
+        }
+      ],
+      "collocationsList": [
+        {
+          "phrase": "on purpose",
+          "translation": "故意地"
+        },
+        {
+          "phrase": "serve a purpose",
+          "translation": "起到某种作用"
+        }
+      ]
+    }
+  },
+  "voc_solid": {
+    "id": "voc_solid",
+    "word": "solid",
+    "phonetic": "/ˈsɑːlɪd/",
+    "pos": "adj.",
+    "chinese": "确凿的；可靠的；坚实的",
+    "englishDef": "reliable, strong, and supported by clear facts",
+    "collocation": "solid evidence (确凿的证据)",
+    "exampleSentence": "He says “there is not a piece of solid evidence for a real Atlantis.”",
+    "level": "四级",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "convincing",
+          "meaning": "adj. 令人信服的",
+          "nuance": "solid 与 evidence 搭配表示“站得住脚、扎实可信的证据”"
+        }
+      ]
+    }
+  },
+  "voc_evidence": {
+    "id": "voc_evidence",
+    "word": "evidence",
+    "phonetic": "/ˈevɪdəns/",
+    "pos": "n.",
+    "chinese": "证据；依据（不可数名词）",
+    "englishDef": "facts, objects, or signs that make you believe something is true",
+    "collocation": "a piece of solid evidence (一条确凿证据)",
+    "exampleSentence": "He says “there is not a piece of solid evidence for a real Atlantis.”",
+    "level": "高中",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "proof",
+          "meaning": "n. 证明；证据",
+          "nuance": "evidence 偏重支撑判断的线索与证据集合，proof 更强调足以定论的证明"
+        }
+      ],
+      "wordFamily": {
+        "root": "vid (看见，显露)",
+        "rootMeaning": "e-(出)+ vid(看) → 清晰显露出来的依据即“证据”",
+        "derivatives": [
+          {
+            "word": "evident",
+            "pos": "adj.",
+            "meaning": "明显的"
+          },
+          {
+            "word": "evidently",
+            "pos": "adv.",
+            "meaning": "显然"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "a piece of evidence",
+          "translation": "一条证据（不可说 an evidence）"
+        }
+      ]
+    }
+  },
+  "voc_mystery": {
+    "id": "voc_mystery",
+    "word": "mystery",
+    "phonetic": "/ˈmɪstəri/",
+    "pos": "n.",
+    "chinese": "谜；神秘事物",
+    "englishDef": "something that people cannot understand or explain",
+    "collocation": "the mystery of Atlantis (亚特兰蒂斯之谜)",
+    "exampleSentence": "We only know one thing: The mystery of Atlantis will be with us for a long time.",
+    "level": "高中",
+    "expansion": {
+      "wordFamily": {
+        "root": "myst (神秘)",
+        "rootMeaning": "名词表“谜团”，加 -ious 变形容词",
+        "derivatives": [
+          {
+            "word": "mysterious",
+            "pos": "adj.",
+            "meaning": "神秘的；难以解释的"
+          }
+        ]
+      }
+    }
+  }
+}

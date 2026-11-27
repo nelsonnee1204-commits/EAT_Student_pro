@@ -1,0 +1,58 @@
+[
+  {
+    "sentenceId": "s001",
+    "word": "shape",
+    "blankIndex": 1,
+    "hint": "v. 塑造；决定……的走向 (/ʃeɪp/)",
+    "options": ["shape", "share", "shake", "sharp"]
+  },
+  {
+    "sentenceId": "s003",
+    "word": "exclusion",
+    "blankIndex": 2,
+    "hint": "n. 排斥；排除在外 (/ɪkˈskluːʒn/)",
+    "options": ["exclusion", "conclusion", "inclusion", "explosion"]
+  },
+  {
+    "sentenceId": "s006",
+    "word": "trigger",
+    "blankIndex": 3,
+    "hint": "n. 触发因素；诱因 (/ˈtrɪɡər/)",
+    "options": ["trigger", "target", "temper", "treasure"]
+  },
+  {
+    "sentenceId": "s010",
+    "word": "mechanism",
+    "blankIndex": 4,
+    "hint": "n. 机制；机理 (/ˈmekənɪzəm/)",
+    "options": ["mechanism", "organism", "criticism", "optimism"]
+  },
+  {
+    "sentenceId": "s011",
+    "word": "emerges",
+    "blankIndex": 5,
+    "hint": "v. 出现；形成（第三人称单数）(/ɪˈmɜːrdʒɪz/)",
+    "options": ["emerges", "merges", "manages", "ignores"]
+  },
+  {
+    "sentenceId": "s014",
+    "word": "encoded",
+    "blankIndex": 6,
+    "hint": "v. 编码；写入固定模式（过去分词）(/ɪnˈkoʊdɪd/)",
+    "options": ["encoded", "decoded", "recorded", "loaded"]
+  },
+  {
+    "sentenceId": "s017",
+    "word": "interrupt",
+    "blankIndex": 7,
+    "hint": "v. 打断；中止 (/ˌɪntəˈrʌpt/)",
+    "options": ["interrupt", "interpret", "interact", "interfere"]
+  },
+  {
+    "sentenceId": "s023",
+    "word": "cravings",
+    "blankIndex": 8,
+    "hint": "n. 强烈渴望；瘾（复数）(/ˈkreɪvɪŋz/)",
+    "options": ["cravings", "savings", "carvings", "warnings"]
+  }
+]

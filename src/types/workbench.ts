@@ -27,7 +27,8 @@ export type ResourceKey =
   | 'patterns'
   | 'clozeExercises'
   | 'readingQuiz'
-  | 'audioTimeline';
+  | 'audioTimeline'
+  | 'sentenceTranslations';
 
 export const ARTICLE_ID_REGEX = /^[A-Za-z0-9_-]{1,64}$/;
 export const COURSE_ID_REGEX = /^[a-z][a-z0-9-]{2,63}$/;

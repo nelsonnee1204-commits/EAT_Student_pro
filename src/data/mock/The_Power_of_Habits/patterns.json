@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "the-power-of-habits",
+  "articleVersionId": "draft-v2.0",
+  "patterns": [
+    {
+      "id": "pattern_01",
+      "sourceSentenceId": "s012",
+      "sourceText": "Understanding how habits work through the habit loop makes it easier to take control over them.",
+      "chineseTranslation": "理解习惯是如何通过习惯回路运作的，能让我们更容易掌控它们。",
+      "grammarHighlight": "动名词短语（含 how 引导的宾语从句）作主语；makes it + adj. + to do 形式宾语结构。",
+      "template": "Understanding how X works makes it easier to Y.",
+      "example": "Understanding how memory works makes it easier to improve your study efficiency.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：谈谈“理解时间管理 / 睡眠机制 / 情绪运作方式”如何让我们更容易做出积极改变"
+    },
+    {
+      "id": "pattern_02",
+      "sourceSentenceId": "s018",
+      "sourceText": "Unless you intentionally fight a bad habit and replace it with new routines, the pattern will unfold automatically over and over again every time the habit is activated by the trigger.",
+      "chineseTranslation": "除非你刻意对抗坏习惯并用新行为替代它，否则每次诱因激活习惯时，旧模式都会一遍又一遍自动上演。",
+      "grammarHighlight": "Unless 条件状语从句（“除非……”）；replace A with B；every time 引导时间状语从句。",
+      "template": "Unless you intentionally X and replace it with Y, the pattern will repeat every time Z happens.",
+      "example": "Unless you intentionally limit screen time and replace it with reading, distraction will return every time you feel bored.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：结合自身拖延或刷手机的习惯，写出“除非刻意替换，否则每次触发都会重复”的句子"
+    },
+    {
+      "id": "pattern_03",
+      "sourceSentenceId": "s019",
+      "sourceText": "The key to creating positive change for yourself is to make your desired actions into habits.",
+      "chineseTranslation": "为自己带来积极改变的关键，在于把你期望的行动转化为习惯。",
+      "grammarHighlight": "The key to doing sth. is to do sth.（to 为介词后接动名词，表语用不定式说明具体做法）；make A into B。",
+      "template": "The key to doing X is to make Y into Z.",
+      "example": "The key to mastering English fluency is to make daily listening into an effortless routine.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：套用 The key to ... is to make ... into ... 总结达成某一长期目标的关键动作"
+    }
+  ]
+}

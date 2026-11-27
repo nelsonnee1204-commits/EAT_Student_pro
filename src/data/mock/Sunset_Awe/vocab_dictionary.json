@@ -1,0 +1,544 @@
+{
+  "voc_relief": {
+    "id": "voc_relief",
+    "word": "relief",
+    "phonetic": "/rɪˈliːf/",
+    "pos": "n.",
+    "chinese": "宽慰；轻松；解脱",
+    "englishDef": "the feeling of happiness that something unpleasant has not happened or has ended",
+    "collocation": "the sense of relief (如释重负的感觉)",
+    "exampleSentence": "The sense of relief after a busy day certainly helps ease emotions.",
+    "level": "高中",
+    "expansion": {
+      "wordFamily": {
+        "root": "relieve (减轻，缓解)",
+        "rootMeaning": "动词 relieve 对应抽象名词 relief",
+        "derivatives": [
+          {
+            "word": "relieve",
+            "pos": "v.",
+            "meaning": "缓解；减轻"
+          },
+          {
+            "word": "relieved",
+            "pos": "adj.",
+            "meaning": "感到宽慰的；放心的"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "a sense of relief",
+          "translation": "如释重负感"
+        },
+        {
+          "phrase": "breathe a sigh of relief",
+          "translation": "松了一口气"
+        }
+      ]
+    }
+  },
+  "voc_ease": {
+    "id": "voc_ease",
+    "word": "ease",
+    "phonetic": "/iːz/",
+    "pos": "v.",
+    "chinese": "缓解；减轻；舒缓",
+    "englishDef": "to make an unpleasant feeling, pain, or difficulty less severe",
+    "collocation": "ease anxiety and depression (缓解焦虑与抑郁)",
+    "exampleSentence": "They can ease anxiety and depression, and meanwhile improve memory, creativity, sleep quality and people's willingness to help others.",
+    "level": "高中",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "relieve",
+          "meaning": "v. 减轻；缓解",
+          "nuance": "ease 语感柔和，适合描述情绪、焦虑或压力逐渐平复"
+        }
+      ],
+      "collocationsList": [
+        {
+          "phrase": "ease stress",
+          "translation": "缓解压力"
+        },
+        {
+          "phrase": "at ease",
+          "translation": "自在；放松"
+        }
+      ]
+    }
+  },
+  "voc_affect": {
+    "id": "voc_affect",
+    "word": "affect",
+    "phonetic": "/əˈfekt/",
+    "pos": "v.",
+    "chinese": "影响；对……产生作用",
+    "englishDef": "to produce a change in someone or something",
+    "collocation": "greatly affect mental health (深刻影响心理健康)",
+    "exampleSentence": "In fact, more and more evidence proves that sunsets and sunrises greatly affect people's brains and mental health.",
+    "level": "初中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "effect",
+          "meaning": "n. 影响；效果",
+          "difference": "常见易混词：affect 通常作动词，effect 通常作名词"
+        }
+      ]
+    }
+  },
+  "voc_anxiety": {
+    "id": "voc_anxiety",
+    "word": "anxiety",
+    "phonetic": "/æŋˈzaɪəti/",
+    "pos": "n.",
+    "chinese": "焦虑；忧虑；不安",
+    "englishDef": "an uncomfortable feeling of nervousness or worry about something",
+    "collocation": "ease anxiety (缓解焦虑)",
+    "exampleSentence": "They can ease anxiety and depression, and meanwhile improve memory, creativity, sleep quality and people's willingness to help others.",
+    "level": "高中",
+    "expansion": {
+      "wordFamily": {
+        "root": "anxious (焦虑的)",
+        "rootMeaning": "形容词 anxious 变为名词 anxiety",
+        "derivatives": [
+          {
+            "word": "anxious",
+            "pos": "adj.",
+            "meaning": "焦虑的；渴望的"
+          },
+          {
+            "word": "anxiously",
+            "pos": "adv.",
+            "meaning": "焦虑地"
+          }
+        ]
+      }
+    }
+  },
+  "voc_depression": {
+    "id": "voc_depression",
+    "word": "depression",
+    "phonetic": "/dɪˈpreʃn/",
+    "pos": "n.",
+    "chinese": "抑郁；消沉；沮丧",
+    "englishDef": "a mental state of feeling very unhappy and hopeless for a long period",
+    "collocation": "anxiety and depression (焦虑与抑郁)",
+    "exampleSentence": "They can ease anxiety and depression, and meanwhile improve memory, creativity, sleep quality and people's willingness to help others.",
+    "level": "四级"
+  },
+  "voc_willingness": {
+    "id": "voc_willingness",
+    "word": "willingness",
+    "phonetic": "/ˈwɪlɪŋnəs/",
+    "pos": "n.",
+    "chinese": "意愿；乐意；甘愿",
+    "englishDef": "the quality of being happy and ready to do something",
+    "collocation": "willingness to help others (乐于助人的意愿)",
+    "exampleSentence": "They can ease anxiety and depression, and meanwhile improve memory, creativity, sleep quality and people's willingness to help others.",
+    "level": "四级"
+  },
+  "voc_arouse": {
+    "id": "voc_arouse",
+    "word": "arouse",
+    "phonetic": "/əˈraʊz/",
+    "pos": "v.",
+    "chinese": "唤起；激起（情感/兴趣）",
+    "englishDef": "to make someone feel a particular emotion or attitude",
+    "collocation": "arouse a strong sense of awe (唤起强烈的敬畏感)",
+    "exampleSentence": "Sunsets can arouse a strong sense of awe in people.",
+    "level": "四级",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "arise",
+          "meaning": "v. 出现；产生",
+          "difference": "arise 是不及物动词（情感/问题自行产生）；arouse 是及物动词（唤起某种情感）"
+        }
+      ]
+    }
+  },
+  "voc_awe": {
+    "id": "voc_awe",
+    "word": "awe",
+    "phonetic": "/ɔː/",
+    "pos": "n.",
+    "chinese": "敬畏；惊叹",
+    "englishDef": "a feeling of great respect mixed with wonder or surprise",
+    "collocation": "a strong sense of awe (强烈的敬畏感)",
+    "exampleSentence": "Sunsets can arouse a strong sense of awe in people.",
+    "level": "四级",
+    "expansion": {
+      "wordFamily": {
+        "root": "awe (敬畏)",
+        "rootMeaning": "名词表敬畏感，派生形容词注意词义分化",
+        "derivatives": [
+          {
+            "word": "awe-inspiring",
+            "pos": "adj.",
+            "meaning": "令人敬畏的；震撼人心的"
+          },
+          {
+            "word": "awesome",
+            "pos": "adj.",
+            "meaning": "令人惊叹的；很棒的"
+          }
+        ]
+      }
+    }
+  },
+  "voc_striking": {
+    "id": "voc_striking",
+    "word": "striking",
+    "phonetic": "/ˈstraɪkɪŋ/",
+    "pos": "adj.",
+    "chinese": "显著的；惊人的；引人注目的",
+    "englishDef": "interesting and unusual enough to attract attention",
+    "collocation": "striking benefits (显著益处)",
+    "exampleSentence": "Studies prove this feeling brings striking benefits to various aspects of human health.",
+    "level": "四级"
+  },
+  "voc_witness": {
+    "id": "voc_witness",
+    "word": "witness",
+    "phonetic": "/ˈwɪtnəs/",
+    "pos": "v.",
+    "chinese": "目击；亲眼见证",
+    "englishDef": "to see an event happen with your own eyes",
+    "collocation": "witness something immense (见证宏伟事物)",
+    "exampleSentence": "Awe is the feeling we get when we witness something immense and profound that we can't quite comprehend.",
+    "level": "四级"
+  },
+  "voc_immense": {
+    "id": "voc_immense",
+    "word": "immense",
+    "phonetic": "/ɪˈmens/",
+    "pos": "adj.",
+    "chinese": "巨大的；无垠的；极度的",
+    "englishDef": "extremely large or great in size, scale, or degree",
+    "collocation": "immense and profound (宏大而深邃)",
+    "exampleSentence": "Awe is the feeling we get when we witness something immense and profound that we can't quite comprehend.",
+    "level": "四级",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "vast / enormous",
+          "meaning": "adj. 广袤的；巨大的",
+          "nuance": "immense 既可形容空间宏大，也常形容感受或规模超出寻常"
+        }
+      ]
+    }
+  },
+  "voc_profound": {
+    "id": "voc_profound",
+    "word": "profound",
+    "phonetic": "/prəˈfaʊnd/",
+    "pos": "adj.",
+    "chinese": "深刻的；深邃的；意义深远的",
+    "englishDef": "very great, deep, or intense in thought, feeling, or meaning",
+    "collocation": "something immense and profound (宏大而深邃之物)",
+    "exampleSentence": "Awe is the feeling we get when we witness something immense and profound that we can't quite comprehend.",
+    "level": "雅思"
+  },
+  "voc_comprehend": {
+    "id": "voc_comprehend",
+    "word": "comprehend",
+    "phonetic": "/ˌkɑːmprɪˈhend/",
+    "pos": "v.",
+    "chinese": "理解；领会",
+    "englishDef": "to understand something completely",
+    "collocation": "can't quite comprehend (难以完全理解)",
+    "exampleSentence": "Awe is the feeling we get when we witness something immense and profound that we can't quite comprehend.",
+    "level": "四级",
+    "expansion": {
+      "wordFamily": {
+        "root": "com (全部) + prehend (抓住)",
+        "rootMeaning": "把概念全部抓进脑海，即“领会、理解”",
+        "derivatives": [
+          {
+            "word": "comprehension",
+            "pos": "n.",
+            "meaning": "理解力（如 reading comprehension）"
+          },
+          {
+            "word": "comprehensive",
+            "pos": "adj.",
+            "meaning": "全面的；综合的"
+          }
+        ]
+      }
+    }
+  },
+  "voc_perception": {
+    "id": "voc_perception",
+    "word": "perception",
+    "phonetic": "/pərˈsepʃn/",
+    "pos": "n.",
+    "chinese": "感知；认识；看法",
+    "englishDef": "the way you notice things or understand a situation through your senses and mind",
+    "collocation": "change our perception (改变我们的认知视角)",
+    "exampleSentence": "Experiencing it changes our perception, often eliciting a physical response, like tears or chills.",
+    "level": "四级"
+  },
+  "voc_elicit": {
+    "id": "voc_elicit",
+    "word": "elicit",
+    "phonetic": "/ɪˈlɪsɪt/",
+    "pos": "v.",
+    "chinese": "引出；诱发；唤起",
+    "englishDef": "to cause or bring out a particular feeling, reaction, or answer from someone",
+    "collocation": "elicit a physical response (引发身体反应)",
+    "exampleSentence": "Experiencing it changes our perception, often eliciting a physical response, like tears or chills.",
+    "level": "雅思"
+  },
+  "voc_behind_the_scenes": {
+    "id": "voc_behind_the_scenes",
+    "word": "behind the scenes",
+    "phonetic": "/bɪˈhaɪnd ðə siːnz/",
+    "pos": "phrase",
+    "chinese": "在幕后；暗中；在不易察觉之处",
+    "englishDef": "happening quietly or out of public view, beyond what is immediately visible",
+    "collocation": "do a lot more behind the scenes (在表象之下发挥更多作用)",
+    "exampleSentence": "But it's also doing a lot more behind the scenes.",
+    "level": "四级"
+  },
+  "voc_consistently": {
+    "id": "voc_consistently",
+    "word": "consistently",
+    "phonetic": "/kənˈsɪstəntli/",
+    "pos": "adv.",
+    "chinese": "一贯地；始终如一地",
+    "englishDef": "always happening in the same way and with the same effect",
+    "collocation": "consistently make people feel humble (持续一贯地让人感到谦卑)",
+    "exampleSentence": "She states that awe consistently makes people feel humble and regard personal troubles as trivial against the whole world.",
+    "level": "四级"
+  },
+  "voc_humble": {
+    "id": "voc_humble",
+    "word": "humble",
+    "phonetic": "/ˈhʌmbl/",
+    "pos": "adj.",
+    "chinese": "谦逊的；谦卑的；渺小的",
+    "englishDef": "having a modest view of one's own importance rather than feeling proud",
+    "collocation": "feel humble (感到谦卑)",
+    "exampleSentence": "She states that awe consistently makes people feel humble and regard personal troubles as trivial against the whole world.",
+    "level": "四级"
+  },
+  "voc_trivial": {
+    "id": "voc_trivial",
+    "word": "trivial",
+    "phonetic": "/ˈtrɪviəl/",
+    "pos": "adj.",
+    "chinese": "微不足道的；琐碎的",
+    "englishDef": "not important or serious; small and easy to ignore",
+    "collocation": "regard personal troubles as trivial (把个人烦恼视作微不足道)",
+    "exampleSentence": "She states that awe consistently makes people feel humble and regard personal troubles as trivial against the whole world.",
+    "level": "雅思",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "insignificant / minor",
+          "meaning": "adj. 无关紧要的；次要的",
+          "nuance": "trivial 在与 whole world 对比时尤为传神，突显鸡毛蒜皮之感"
+        }
+      ]
+    }
+  },
+  "voc_realize": {
+    "id": "voc_realize",
+    "word": "realize",
+    "phonetic": "/ˈriːəlaɪz/",
+    "pos": "v.",
+    "chinese": "意识到；认识到（英式拼写亦作 realise）",
+    "englishDef": "to understand or become aware of a fact or situation",
+    "collocation": "realize that ... are not important (意识到……并不那么重要)",
+    "exampleSentence": "\"This is great for mental health because we realise that maybe some of the things causing us so much distress are not really that important after all.\"",
+    "level": "初中"
+  },
+  "voc_distress": {
+    "id": "voc_distress",
+    "word": "distress",
+    "phonetic": "/dɪˈstres/",
+    "pos": "n.",
+    "chinese": "苦恼；痛苦；忧虑",
+    "englishDef": "a feeling of extreme worry, sadness, or mental pain",
+    "collocation": "cause so much distress (带来极大苦恼)",
+    "exampleSentence": "\"This is great for mental health because we realise that maybe some of the things causing us so much distress are not really that important after all.\"",
+    "level": "四级"
+  },
+  "voc_self_centered": {
+    "id": "voc_self_centered",
+    "word": "self-centered",
+    "phonetic": "/ˌself ˈsentərd/",
+    "pos": "adj.",
+    "chinese": "以自我为中心的；过度关注自我的",
+    "englishDef": "caring or thinking only about yourself and your own feelings",
+    "collocation": "self-centered thoughts (以自我为中心的想法)",
+    "exampleSentence": "Keeping self-centered thoughts easily causes overthinking and anxiety.",
+    "level": "四级"
+  },
+  "voc_awe_inspiring": {
+    "id": "voc_awe_inspiring",
+    "word": "awe-inspiring",
+    "phonetic": "/ˈɔː ɪnspaɪərɪŋ/",
+    "pos": "adj.",
+    "chinese": "令人敬畏的；震撼人心的",
+    "englishDef": "making you feel great respect, admiration, and wonder",
+    "collocation": "awe-inspiring moments (令人心生敬畏的时刻)",
+    "exampleSentence": "When trapped in negative thinking, awe-inspiring moments can draw our focus, end negative cycles and ground us in the present moment.",
+    "level": "雅思"
+  },
+  "voc_perspective": {
+    "id": "voc_perspective",
+    "word": "perspective",
+    "phonetic": "/pərˈspektɪv/",
+    "pos": "n.",
+    "chinese": "视角；观念；看待事物的角度",
+    "englishDef": "a particular way of thinking about or viewing something",
+    "collocation": "perspective shift (视角转换)",
+    "exampleSentence": "Research has shown that this perspective shift also inspires more prosocial behaviour, such as volunteering and a greater sense of purpose.",
+    "level": "四级"
+  },
+  "voc_inspire": {
+    "id": "voc_inspire",
+    "word": "inspire",
+    "phonetic": "/ɪnˈspaɪər/",
+    "pos": "v.",
+    "chinese": "激发；鼓舞；启发",
+    "englishDef": "to make someone feel motivated or encouraged to think or act positively",
+    "collocation": "inspire prosocial behaviour (激发亲社会行为)",
+    "exampleSentence": "Research has shown that this perspective shift also inspires more prosocial behaviour, such as volunteering and a greater sense of purpose.",
+    "level": "高中"
+  },
+  "voc_prosocial": {
+    "id": "voc_prosocial",
+    "word": "prosocial",
+    "phonetic": "/ˌproʊˈsoʊʃl/",
+    "pos": "adj.",
+    "chinese": "亲社会的；有益他人与社会的",
+    "englishDef": "relating to behavior that is positive, helpful, and meant to benefit other people",
+    "collocation": "prosocial behaviour (亲社会行为)",
+    "exampleSentence": "Research has shown that this perspective shift also inspires more prosocial behaviour, such as volunteering and a greater sense of purpose.",
+    "level": "雅思"
+  },
+  "voc_arise": {
+    "id": "voc_arise",
+    "word": "arise",
+    "phonetic": "/əˈraɪz/",
+    "pos": "v.",
+    "chinese": "产生；出现；油然而生",
+    "englishDef": "to happen, appear, or start to exist",
+    "collocation": "arise from various sources (源于各种途径)",
+    "exampleSentence": "Awe can arise from various sources in daily life, including faith, virtue, music and visual art.",
+    "level": "高中"
+  },
+  "voc_virtue": {
+    "id": "voc_virtue",
+    "word": "virtue",
+    "phonetic": "/ˈvɜːrtʃuː/",
+    "pos": "n.",
+    "chinese": "美德；德行；优良品质",
+    "englishDef": "behavior or attitudes that show high moral standards",
+    "collocation": "faith, virtue, music and visual art (信仰、美德、音乐与视觉艺术)",
+    "exampleSentence": "Awe can arise from various sources in daily life, including faith, virtue, music and visual art.",
+    "level": "四级"
+  },
+  "voc_stunning": {
+    "id": "voc_stunning",
+    "word": "stunning",
+    "phonetic": "/ˈstʌnɪŋ/",
+    "pos": "adj.",
+    "chinese": "绝美的；令人惊艳的",
+    "englishDef": "extremely attractive, impressive, or beautiful",
+    "collocation": "stunning sunset beauty (绝美的落日景色)",
+    "exampleSentence": "She explains that stunning sunset beauty naturally triggers people's sense of awe.",
+    "level": "四级"
+  },
+  "voc_trigger": {
+    "id": "voc_trigger",
+    "word": "trigger",
+    "phonetic": "/ˈtrɪɡər/",
+    "pos": "v.",
+    "chinese": "触发；引发；诱发",
+    "englishDef": "to make something start happening or make someone feel a strong reaction",
+    "collocation": "trigger people's sense of awe (触发人们的敬畏感)",
+    "exampleSentence": "She explains that stunning sunset beauty naturally triggers people's sense of awe.",
+    "level": "四级"
+  },
+  "voc_immersive": {
+    "id": "voc_immersive",
+    "word": "immersive",
+    "phonetic": "/ɪˈmɜːrsɪv/",
+    "pos": "adj.",
+    "chinese": "沉浸式的；引人完全投入其中的",
+    "englishDef": "seeming to surround the viewer or listener completely so they feel deeply involved",
+    "collocation": "incredibly immersive (极具沉浸感)",
+    "exampleSentence": "\"Sunsets have a kind of beauty that is incredibly immersive, large in size and unusual, when you think about what the sky normally looks like.\"",
+    "level": "雅思"
+  },
+  "voc_awe_inducer": {
+    "id": "voc_awe_inducer",
+    "word": "awe-inducer",
+    "phonetic": "/ˈɔː ɪnduːsər/",
+    "pos": "n.",
+    "chinese": "敬畏感触发物；诱发敬畏的事物",
+    "englishDef": "something that reliably brings about or causes a feeling of awe",
+    "collocation": "reliable awe-inducer (可靠的敬畏感触发源)",
+    "exampleSentence": "Since sunsets are reliable awe-inducers, they can give us a daily dose of the health benefits awe may provide.",
+    "level": "雅思"
+  },
+  "voc_dose": {
+    "id": "voc_dose",
+    "word": "dose",
+    "phonetic": "/doʊs/",
+    "pos": "n.",
+    "chinese": "一剂；一份（比喻定期体验）",
+    "englishDef": "an amount of something, such as medicine or a good experience, received at one time",
+    "collocation": "a daily dose of health benefits (每日一份健康滋养)",
+    "exampleSentence": "Since sunsets are reliable awe-inducers, they can give us a daily dose of the health benefits awe may provide.",
+    "level": "四级"
+  },
+  "voc_amid": {
+    "id": "voc_amid",
+    "word": "amid",
+    "phonetic": "/əˈmɪd/",
+    "pos": "prep.",
+    "chinese": "在……之中；被……环绕",
+    "englishDef": "in the middle of or surrounded by something",
+    "collocation": "amid something so magnificent (置身如此壮丽景象之中)",
+    "exampleSentence": "Awe may even make you a kinder person, since feeling small amid something so magnificent has been shown to inspire altruistic behaviour.",
+    "level": "四级"
+  },
+  "voc_magnificent": {
+    "id": "voc_magnificent",
+    "word": "magnificent",
+    "phonetic": "/mæɡˈnɪfɪsnt/",
+    "pos": "adj.",
+    "chinese": "壮丽的；宏伟的；令人赞叹的",
+    "englishDef": "extremely impressive, grand, and beautiful",
+    "collocation": "something so magnificent (如此壮丽的事物)",
+    "exampleSentence": "Awe may even make you a kinder person, since feeling small amid something so magnificent has been shown to inspire altruistic behaviour.",
+    "level": "四级"
+  },
+  "voc_altruistic": {
+    "id": "voc_altruistic",
+    "word": "altruistic",
+    "phonetic": "/ˌæltruˈɪstɪk/",
+    "pos": "adj.",
+    "chinese": "利他的；无私关怀他人的",
+    "englishDef": "showing unselfish concern for the well-being and happiness of other people",
+    "collocation": "altruistic behaviour (利他行为)",
+    "exampleSentence": "Awe may even make you a kinder person, since feeling small amid something so magnificent has been shown to inspire altruistic behaviour.",
+    "level": "雅思",
+    "expansion": {
+      "synonyms": [
+        {
+          "word": "selfless",
+          "meaning": "adj. 无私的",
+          "nuance": "altruistic 为学术与心理学高频词，与前文 prosocial 呼应，反义词是 self-centered / selfish"
+        }
+      ]
+    }
+  }
+}

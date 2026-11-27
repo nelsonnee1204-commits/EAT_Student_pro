@@ -1,0 +1,58 @@
+[
+  {
+    "sentenceId": "s001",
+    "word": "relief",
+    "blankIndex": 1,
+    "hint": "n. 宽慰；如释重负的感觉 (/rɪˈliːf/)",
+    "options": ["relief", "belief", "grief", "brief"]
+  },
+  {
+    "sentenceId": "s005",
+    "word": "arouse",
+    "blankIndex": 2,
+    "hint": "v. 唤起；激起（某种情感）(/əˈraʊz/)",
+    "options": ["arouse", "arise", "amuse", "abuse"]
+  },
+  {
+    "sentenceId": "s007",
+    "word": "comprehend",
+    "blankIndex": 3,
+    "hint": "v. 理解；领会 (/ˌkɑːmprɪˈhend/)",
+    "options": ["comprehend", "recommend", "pretend", "defend"]
+  },
+  {
+    "sentenceId": "s009",
+    "word": "perception",
+    "blankIndex": 4,
+    "hint": "n. 感知；看法 (/pərˈsepʃn/)",
+    "options": ["perception", "reception", "exception", "deception"]
+  },
+  {
+    "sentenceId": "s012",
+    "word": "trivial",
+    "blankIndex": 5,
+    "hint": "adj. 微不足道的；琐碎的 (/ˈtrɪviəl/)",
+    "options": ["trivial", "crucial", "initial", "special"]
+  },
+  {
+    "sentenceId": "s016",
+    "word": "perspective",
+    "blankIndex": 6,
+    "hint": "n. 视角；观点 (/pərˈspektɪv/)",
+    "options": ["perspective", "protective", "productive", "prospective"]
+  },
+  {
+    "sentenceId": "s021",
+    "word": "immersive",
+    "blankIndex": 7,
+    "hint": "adj. 沉浸式的 (/ɪˈmɜːrsɪv/)",
+    "options": ["immersive", "aggressive", "impressive", "excessive"]
+  },
+  {
+    "sentenceId": "s023",
+    "word": "magnificent",
+    "blankIndex": 8,
+    "hint": "adj. 壮丽的；宏伟的 (/mæɡˈnɪfɪsnt/)",
+    "options": ["magnificent", "significant", "efficient", "sufficient"]
+  }
+]

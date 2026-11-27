@@ -1,0 +1,537 @@
+{
+  "voc_shape": {
+    "id": "voc_shape",
+    "word": "shape",
+    "phonetic": "/ʃeɪp/",
+    "pos": "v.",
+    "chinese": "塑造；决定……的走向",
+    "englishDef": "to influence the way a person, idea, or situation develops",
+    "collocation": "shape your life (塑造你的生活)",
+    "exampleSentence": "Habits shape your life far more than you probably realize.",
+    "level": "初中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "sharp",
+          "meaning": "adj. 锋利的；敏锐的",
+          "difference": "形近词，sharp 含 r，意为锋利/急剧"
+        },
+        {
+          "word": "shade",
+          "meaning": "n. 阴凉处；色度",
+          "difference": "形近词，末尾字母 p 与 d 不同"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "mold",
+          "meaning": "v. 塑造；铸造",
+          "nuance": "强调像模具一样长期雕琢性格或能力"
+        },
+        {
+          "word": "influence",
+          "meaning": "v. 影响",
+          "nuance": "通用表达，力度不如 shape 那样具有决定性"
+        }
+      ],
+      "wordFamily": {
+        "root": "shape (外形，塑造)",
+        "rootMeaning": "名词表“形状”，动词引申为“使成形、深刻影响”",
+        "derivatives": [
+          {
+            "word": "shape",
+            "pos": "v./n.",
+            "meaning": "塑造；形状"
+          },
+          {
+            "word": "reshape",
+            "pos": "v.",
+            "meaning": "重塑；改造"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "shape one's future",
+          "translation": "塑造某人的未来"
+        },
+        {
+          "phrase": "in good shape",
+          "translation": "状态良好"
+        }
+      ]
+    }
+  },
+  "voc_cling_to": {
+    "id": "voc_cling_to",
+    "word": "cling to",
+    "phonetic": "/klɪŋ tuː/",
+    "pos": "phrase",
+    "chinese": "紧紧抓住；固守",
+    "englishDef": "to hold tightly to something or refuse to give up an idea or habit",
+    "collocation": "cling to habits (固守习惯)",
+    "exampleSentence": "In fact, our brains cling to them at the exclusion of all else - including common sense.",
+    "level": "四级",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "stick to",
+          "meaning": "坚持；不放弃",
+          "difference": "stick to 偏重意志坚持，cling to 常带本能依附或执念色彩"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "hold onto",
+          "meaning": "紧抓不放；保留",
+          "nuance": "口语更常用，强调不肯放手"
+        }
+      ],
+      "wordFamily": {
+        "root": "cling (黏附，紧贴)",
+        "rootMeaning": "原指物理上的紧贴附着，引申为心理/大脑的顽固依附",
+        "derivatives": [
+          {
+            "word": "cling",
+            "pos": "v.",
+            "meaning": "紧抓；依附（过去式 clung）"
+          },
+          {
+            "word": "clingy",
+            "pos": "adj.",
+            "meaning": "黏人的；过分依赖的"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "cling to old beliefs",
+          "translation": "固守旧观念"
+        },
+        {
+          "phrase": "cling to hope",
+          "translation": "抱紧一丝希望"
+        }
+      ]
+    }
+  },
+  "voc_exclusion": {
+    "id": "voc_exclusion",
+    "word": "exclusion",
+    "phonetic": "/ɪkˈskluːʒn/",
+    "pos": "n.",
+    "chinese": "排斥；排除在外",
+    "englishDef": "the act of not allowing someone or something to take part or be considered",
+    "collocation": "at the exclusion of all else (排斥其他一切)",
+    "exampleSentence": "In fact, our brains cling to them at the exclusion of all else - including common sense.",
+    "level": "雅思",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "inclusion",
+          "meaning": "n. 包含；纳入",
+          "difference": "反义词，in- 向内纳入，ex- 向外排除"
+        },
+        {
+          "word": "conclusion",
+          "meaning": "n. 结论；结尾",
+          "difference": "con- 共同 + clud 关闭，指“收尾得出结论”"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "omission",
+          "meaning": "n. 遗漏；省去",
+          "nuance": "侧重无意忽略或省去"
+        }
+      ],
+      "wordFamily": {
+        "root": "ex (出) + clud / clus (关闭)",
+        "rootMeaning": "关在门外，即“排除、排斥”",
+        "derivatives": [
+          {
+            "word": "exclude",
+            "pos": "v.",
+            "meaning": "排除；不包括"
+          },
+          {
+            "word": "exclusive",
+            "pos": "adj.",
+            "meaning": "独有的；排他的"
+          },
+          {
+            "word": "exclusion",
+            "pos": "n.",
+            "meaning": "排斥；排除"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "to the exclusion of",
+          "translation": "排斥……；把……排除在外"
+        }
+      ]
+    }
+  },
+  "voc_common_sense": {
+    "id": "voc_common_sense",
+    "word": "common sense",
+    "phonetic": "/ˌkɑːmən ˈsens/",
+    "pos": "phrase",
+    "chinese": "常识；常理",
+    "englishDef": "the natural ability to make good judgments and behave in a practical way",
+    "collocation": "including common sense (甚至包括常识)",
+    "exampleSentence": "In fact, our brains cling to them at the exclusion of all else - including common sense.",
+    "level": "高中"
+  },
+  "voc_perform": {
+    "id": "voc_perform",
+    "word": "perform",
+    "phonetic": "/pərˈfɔːrm/",
+    "pos": "v.",
+    "chinese": "执行；做出（动作）",
+    "englishDef": "to do an action, task, or piece of work",
+    "collocation": "perform actions each day (每天执行的行为)",
+    "exampleSentence": "More than 40 percent of the actions you perform each day aren't actual decisions, but habits.",
+    "level": "初中"
+  },
+  "voc_consist_of": {
+    "id": "voc_consist_of",
+    "word": "consist of",
+    "phonetic": "/kənˈsɪst əv/",
+    "pos": "phrase",
+    "chinese": "由……组成",
+    "englishDef": "to be formed from two or more parts or people",
+    "collocation": "consist of trigger, routine, and reward (由触发物、惯例动作和奖赏组成)",
+    "exampleSentence": "It consists of trigger, routine, and reward.",
+    "level": "高中",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "be made up of",
+          "meaning": "由……组成（被动）",
+          "difference": "consist of 绝不用于被动语态，也不能用进行时"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "comprise",
+          "meaning": "v. 包含；由……构成",
+          "nuance": "正式书面语，直接接宾语不用 of"
+        }
+      ],
+      "wordFamily": {
+        "root": "con (共同) + sist (站立)",
+        "rootMeaning": "共同站在一起构成整体",
+        "derivatives": [
+          {
+            "word": "consist",
+            "pos": "v.",
+            "meaning": "组成；在于"
+          },
+          {
+            "word": "consistent",
+            "pos": "adj.",
+            "meaning": "一致的；持续的"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "consist of three parts",
+          "translation": "由三部分组成"
+        }
+      ]
+    }
+  },
+  "voc_trigger": {
+    "id": "voc_trigger",
+    "word": "trigger",
+    "phonetic": "/ˈtrɪɡər/",
+    "pos": "n.",
+    "chinese": "触发因素；诱因；扳机",
+    "englishDef": "an event or situation that causes a particular action or reaction to start",
+    "collocation": "activated by the trigger (被诱因激活)",
+    "exampleSentence": "A trigger is a location, a time of day, certain people, an emotional state.",
+    "level": "四级"
+  },
+  "voc_routine": {
+    "id": "voc_routine",
+    "word": "routine",
+    "phonetic": "/ruːˈtiːn/",
+    "pos": "n.",
+    "chinese": "惯例动作；日常习惯",
+    "englishDef": "a regular, fixed way of doing things in a particular order",
+    "collocation": "replace it with new routines (用新惯例动作取而代之)",
+    "exampleSentence": "Watching TV, smoking a cigarette, eating chocolate, or biting your nails could all be your routine.",
+    "level": "高中"
+  },
+  "voc_reward": {
+    "id": "voc_reward",
+    "word": "reward",
+    "phonetic": "/rɪˈwɔːrd/",
+    "pos": "n.",
+    "chinese": "奖赏；回报",
+    "englishDef": "something good that you get because you have done something or behaved in a certain way",
+    "collocation": "trigger, routine, and reward (诱因、惯例动作与奖赏)",
+    "exampleSentence": "It consists of trigger, routine, and reward.",
+    "level": "初中"
+  },
+  "voc_emotional": {
+    "id": "voc_emotional",
+    "word": "emotional",
+    "phonetic": "/ɪˈmoʊʃənl/",
+    "pos": "adj.",
+    "chinese": "情绪的；情感的",
+    "englishDef": "connected with people's feelings rather than logical thought",
+    "collocation": "an emotional state (某种情绪状态)",
+    "exampleSentence": "A trigger is a location, a time of day, certain people, an emotional state.",
+    "level": "高中"
+  },
+  "voc_release": {
+    "id": "voc_release",
+    "word": "release",
+    "phonetic": "/rɪˈliːs/",
+    "pos": "v.",
+    "chinese": "释放；分泌",
+    "englishDef": "to allow a chemical substance or feeling to flow out or be set free",
+    "collocation": "pleasure chemicals are released (愉悦化学物质被释放)",
+    "exampleSentence": "The pleasure chemicals are released in the brain because of the routine is reward.",
+    "level": "高中"
+  },
+  "voc_self_reinforcing": {
+    "id": "voc_self_reinforcing",
+    "word": "self-reinforcing",
+    "phonetic": "/ˌself ˌriːɪnˈfɔːrsɪŋ/",
+    "pos": "adj.",
+    "chinese": "自我强化的",
+    "englishDef": "increasing its own strength or effect automatically over time",
+    "collocation": "a self-reinforcing mechanism (自我强化的机制)",
+    "exampleSentence": "The loop is a self-reinforcing mechanism that over time becomes automatic.",
+    "level": "雅思"
+  },
+  "voc_mechanism": {
+    "id": "voc_mechanism",
+    "word": "mechanism",
+    "phonetic": "/ˈmekənɪzəm/",
+    "pos": "n.",
+    "chinese": "机制；机理",
+    "englishDef": "a system of parts or a process that operates together to achieve a result",
+    "collocation": "self-reinforcing mechanism (自我强化机制)",
+    "exampleSentence": "The loop is a self-reinforcing mechanism that over time becomes automatic.",
+    "level": "四级"
+  },
+  "voc_automatic": {
+    "id": "voc_automatic",
+    "word": "automatic",
+    "phonetic": "/ˌɔːtəˈmætɪk/",
+    "pos": "adj.",
+    "chinese": "自动的；下意识的",
+    "englishDef": "done without thinking or conscious decision-making",
+    "collocation": "becomes automatic (变得自动化/下意识)",
+    "exampleSentence": "The loop is a self-reinforcing mechanism that over time becomes automatic.",
+    "level": "高中"
+  },
+  "voc_emerge": {
+    "id": "voc_emerge",
+    "word": "emerge",
+    "phonetic": "/ɪˈmɜːrdʒ/",
+    "pos": "v.",
+    "chinese": "出现；形成；浮现",
+    "englishDef": "to appear, come into existence, or become known",
+    "collocation": "when a habit emerges (当习惯形成出现时)",
+    "exampleSentence": "When a habit emerges, the brain stops fully participating in decision-making.",
+    "level": "高中"
+  },
+  "voc_participate": {
+    "id": "voc_participate",
+    "word": "participate",
+    "phonetic": "/pɑːrˈtɪsɪpeɪt/",
+    "pos": "v.",
+    "chinese": "参与；投入",
+    "englishDef": "to take part in or become involved in an activity or process",
+    "collocation": "participating in decision-making (参与决策过程)",
+    "exampleSentence": "When a habit emerges, the brain stops fully participating in decision-making.",
+    "level": "高中"
+  },
+  "voc_component": {
+    "id": "voc_component",
+    "word": "component",
+    "phonetic": "/kəmˈpoʊnənt/",
+    "pos": "n.",
+    "chinese": "组成部分；要素",
+    "englishDef": "one of the parts of which something is made",
+    "collocation": "break a habit down into its components (把习惯拆解成各个组成部分)",
+    "exampleSentence": "Breaking a habit down into its components makes it possible to change the \"logic of the loop\" so to speak.",
+    "level": "四级"
+  },
+  "voc_so_to_speak": {
+    "id": "voc_so_to_speak",
+    "word": "so to speak",
+    "phonetic": "/soʊ tə spiːk/",
+    "pos": "phrase",
+    "chinese": "可以说；打个比方",
+    "englishDef": "used to show that you are expressing something in a figurative or unusual way",
+    "collocation": "change the logic, so to speak (可以说改变其运行逻辑)",
+    "exampleSentence": "Breaking a habit down into its components makes it possible to change the \"logic of the loop\" so to speak.",
+    "level": "四级"
+  },
+  "voc_encode": {
+    "id": "voc_encode",
+    "word": "encode",
+    "phonetic": "/ɪnˈkoʊd/",
+    "pos": "v.",
+    "chinese": "编码；写入固定神经模式",
+    "englishDef": "to store information or patterns inside a system or brain structure",
+    "collocation": "encoded in the structures of our brain (编码进我们的大脑结构中)",
+    "exampleSentence": "Habits are encoded in the structures of our brain and save us a lot of effort because we don't have to relearn everything.",
+    "level": "雅思"
+  },
+  "voc_automatization": {
+    "id": "voc_automatization",
+    "word": "automatization",
+    "phonetic": "/ˌɔːtəmətaɪˈzeɪʃn/",
+    "pos": "n.",
+    "chinese": "自动化过程",
+    "englishDef": "the process of making an action or task happen automatically without conscious thought",
+    "collocation": "the automatization of your actions (行为的自动化)",
+    "exampleSentence": "The automatization of your actions free up energy that can be used for other tasks.",
+    "level": "雅思"
+  },
+  "voc_free_up": {
+    "id": "voc_free_up",
+    "word": "free up",
+    "phonetic": "/friː ʌp/",
+    "pos": "phrase",
+    "chinese": "腾出；释放出（时间/精力）",
+    "englishDef": "to make time, money, or mental energy available for another purpose",
+    "collocation": "free up energy for other tasks (释放精力用于其他任务)",
+    "exampleSentence": "The automatization of your actions free up energy that can be used for other tasks.",
+    "level": "四级"
+  },
+  "voc_interrupt": {
+    "id": "voc_interrupt",
+    "word": "interrupt",
+    "phonetic": "/ˌɪntəˈrʌpt/",
+    "pos": "v.",
+    "chinese": "打断；中止",
+    "englishDef": "to stop something from happening continuously",
+    "collocation": "interrupt it and install a new one (打断旧习惯并安装新习惯)",
+    "exampleSentence": "But if a bad habit is created you need to change it - to interrupt it and \"install\" a new one.",
+    "level": "高中"
+  },
+  "voc_intentionally": {
+    "id": "voc_intentionally",
+    "word": "intentionally",
+    "phonetic": "/ɪnˈtenʃənəli/",
+    "pos": "adv.",
+    "chinese": "有意地；刻意地",
+    "englishDef": "deliberately; in a planned and conscious way",
+    "collocation": "intentionally fight a bad habit (刻意对抗坏习惯)",
+    "exampleSentence": "Unless you intentionally fight a bad habit and replace it with new routines, the pattern will unfold automatically over and over again every time the habit is activated by the trigger.",
+    "level": "四级"
+  },
+  "voc_unfold": {
+    "id": "voc_unfold",
+    "word": "unfold",
+    "phonetic": "/ʌnˈfoʊld/",
+    "pos": "v.",
+    "chinese": "展开；接连发生",
+    "englishDef": "to happen or develop gradually over time",
+    "collocation": "the pattern will unfold automatically (模式会自动上演)",
+    "exampleSentence": "Unless you intentionally fight a bad habit and replace it with new routines, the pattern will unfold automatically over and over again every time the habit is activated by the trigger.",
+    "level": "四级"
+  },
+  "voc_activate": {
+    "id": "voc_activate",
+    "word": "activate",
+    "phonetic": "/ˈæktɪveɪt/",
+    "pos": "v.",
+    "chinese": "激活；触发启动",
+    "englishDef": "to make a system, process, or habit start working",
+    "collocation": "activated by the trigger (被诱因激活)",
+    "exampleSentence": "Unless you intentionally fight a bad habit and replace it with new routines, the pattern will unfold automatically over and over again every time the habit is activated by the trigger.",
+    "level": "四级"
+  },
+  "voc_desired": {
+    "id": "voc_desired",
+    "word": "desired",
+    "phonetic": "/dɪˈzaɪərd/",
+    "pos": "adj.",
+    "chinese": "期望的；想要的",
+    "englishDef": "wished for or wanted as an ideal outcome",
+    "collocation": "desired actions (理想中希望养成的行动)",
+    "exampleSentence": "The key to creating positive change for yourself is to make your desired actions into habits.",
+    "level": "高中"
+  },
+  "voc_neurological": {
+    "id": "voc_neurological",
+    "word": "neurological",
+    "phonetic": "/ˌnʊrəˈlɑːdʒɪkl/",
+    "pos": "adj.",
+    "chinese": "神经系统的；神经学上的",
+    "englishDef": "relating to nerves, the nervous system, or brain activity",
+    "collocation": "neurological cravings (神经层面的渴求)",
+    "exampleSentence": "Habits are so powerful because they create neurological cravings:",
+    "level": "雅思"
+  },
+  "voc_craving": {
+    "id": "voc_craving",
+    "word": "craving",
+    "phonetic": "/ˈkreɪvɪŋ/",
+    "pos": "n.",
+    "chinese": "强烈渴望；瘾",
+    "englishDef": "a very strong, hard-to-control desire for something",
+    "collocation": "create neurological cravings (产生神经渴求)",
+    "exampleSentence": "Habits are so powerful because they create neurological cravings:",
+    "level": "雅思",
+    "expansion": {
+      "similarWords": [
+        {
+          "word": "desire",
+          "meaning": "n./v. 渴望；愿望",
+          "difference": "desire 偏通用愿望，craving 带有生理/成瘾级的迫切渴求"
+        }
+      ],
+      "synonyms": [
+        {
+          "word": "urge",
+          "meaning": "n. 强烈冲动",
+          "nuance": "强调突然袭来的冲动"
+        },
+        {
+          "word": "longing",
+          "meaning": "n. 长期渴望",
+          "nuance": "常带有情感上的向往或思念"
+        }
+      ],
+      "wordFamily": {
+        "root": "crave (迫切渴求)",
+        "rootMeaning": "强烈地索求或渴望某事物",
+        "derivatives": [
+          {
+            "word": "crave",
+            "pos": "v.",
+            "meaning": "迫切渴望；渴求"
+          },
+          {
+            "word": "craving",
+            "pos": "n.",
+            "meaning": "强烈渴望；嗜好"
+          }
+        ]
+      },
+      "collocationsList": [
+        {
+          "phrase": "sugar cravings",
+          "translation": "对甜食的渴望"
+        },
+        {
+          "phrase": "satisfy a craving",
+          "translation": "满足渴求"
+        }
+      ]
+    }
+  }
+}

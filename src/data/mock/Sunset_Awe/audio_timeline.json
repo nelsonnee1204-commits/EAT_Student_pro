@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "sunset-awe",
+  "articleVersionId": "draft-v2.0",
+  "audioAssetId": "audio-sunset-awe-v1",
+  "audioSha256": "8b2e65bf3268ef897b008b7b647d056a003230de8d87f09a116989c82d9e4f05",
+  "sourceFile": "audio.m4a",
+  "durationMs": 245249,
+  "status": "APPROVED",
+  "method": "m4a-acoustic-5ms-vad-aligned-verified",
+  "cues": [
+    {
+      "sentenceId": "s001",
+      "segmentKey": "seg001",
+      "text": "The sense of relief after a busy day certainly helps ease emotions.",
+      "startMs": 2610,
+      "endMs": 8680
+    },
+    {
+      "sentenceId": "s002",
+      "segmentKey": "seg002",
+      "text": "Watching sunsets also plays an important positive role in this process.",
+      "startMs": 9795,
+      "endMs": 15960
+    },
+    {
+      "sentenceId": "s003",
+      "segmentKey": "seg003",
+      "text": "In fact, more and more evidence proves that sunsets and sunrises greatly affect people's brains and mental health.",
+      "startMs": 17790,
+      "endMs": 27240
+    },
+    {
+      "sentenceId": "s004",
+      "segmentKey": "seg004",
+      "text": "They can ease anxiety and depression, and meanwhile improve memory, creativity, sleep quality and people's willingness to help others.",
+      "startMs": 29125,
+      "endMs": 40430
+    },
+    {
+      "sentenceId": "s005",
+      "segmentKey": "seg005",
+      "text": "Sunsets can arouse a strong sense of awe in people.",
+      "startMs": 42445,
+      "endMs": 47310
+    },
+    {
+      "sentenceId": "s006",
+      "segmentKey": "seg006",
+      "text": "Studies prove this feeling brings striking benefits to various aspects of human health.",
+      "startMs": 48515,
+      "endMs": 56095
+    },
+    {
+      "sentenceId": "s007",
+      "segmentKey": "seg007",
+      "text": "Awe is the feeling we get when we witness something immense and profound that we can't quite comprehend.",
+      "startMs": 58060,
+      "endMs": 67580
+    },
+    {
+      "sentenceId": "s008",
+      "segmentKey": "seg008",
+      "text": "It could be a piece of art, a human achievement like watching someone give birth, or a natural wonder.",
+      "startMs": 69630,
+      "endMs": 78335
+    },
+    {
+      "sentenceId": "s009",
+      "segmentKey": "seg009",
+      "text": "Experiencing it changes our perception, often eliciting a physical response, like tears or chills.",
+      "startMs": 80275,
+      "endMs": 88820
+    },
+    {
+      "sentenceId": "s010",
+      "segmentKey": "seg010",
+      "text": "But it's also doing a lot more behind the scenes.",
+      "startMs": 89910,
+      "endMs": 94240
+    },
+    {
+      "sentenceId": "s011",
+      "segmentKey": "seg011",
+      "text": "Michelle Shiota is a social psychology professor and long-term awe researcher at Arizona State University.",
+      "startMs": 96255,
+      "endMs": 105485
+    },
+    {
+      "sentenceId": "s012",
+      "segmentKey": "seg012",
+      "text": "She states that awe consistently makes people feel humble and regard personal troubles as trivial against the whole world.",
+      "startMs": 107485,
+      "endMs": 117745
+    },
+    {
+      "sentenceId": "s013",
+      "segmentKey": "seg013",
+      "text": "\"This is great for mental health because we realise that maybe some of the things causing us so much distress are not really that important after all.\"",
+      "startMs": 119760,
+      "endMs": 130175
+    },
+    {
+      "sentenceId": "s014",
+      "segmentKey": "seg014",
+      "text": "Keeping self-centered thoughts easily causes overthinking and anxiety.",
+      "startMs": 132310,
+      "endMs": 138595
+    },
+    {
+      "sentenceId": "s015",
+      "segmentKey": "seg015",
+      "text": "When trapped in negative thinking, awe-inspiring moments can draw our focus, end negative cycles and ground us in the present moment.",
+      "startMs": 139710,
+      "endMs": 151030
+    },
+    {
+      "sentenceId": "s016",
+      "segmentKey": "seg016",
+      "text": "Research has shown that this perspective shift also inspires more prosocial behaviour, such as volunteering and a greater sense of purpose.",
+      "startMs": 153125,
+      "endMs": 163695
+    },
+    {
+      "sentenceId": "s017",
+      "segmentKey": "seg017",
+      "text": "Awe can arise from various sources in daily life, including faith, virtue, music and visual art.",
+      "startMs": 166340,
+      "endMs": 175345
+    },
+    {
+      "sentenceId": "s018",
+      "segmentKey": "seg018",
+      "text": "Yet surveys show people are most likely to feel this powerful emotion when surrounded by nature.",
+      "startMs": 176445,
+      "endMs": 184390
+    },
+    {
+      "sentenceId": "s019",
+      "segmentKey": "seg019",
+      "text": "Jennifer Stellar is a psychology researcher focusing on positive emotions and well-being.",
+      "startMs": 186325,
+      "endMs": 193950
+    },
+    {
+      "sentenceId": "s020",
+      "segmentKey": "seg020",
+      "text": "She explains that stunning sunset beauty naturally triggers people's sense of awe.",
+      "startMs": 195035,
+      "endMs": 202490
+    },
+    {
+      "sentenceId": "s021",
+      "segmentKey": "seg021",
+      "text": "\"Sunsets have a kind of beauty that is incredibly immersive, large in size and unusual, when you think about what the sky normally looks like.\"",
+      "startMs": 204410,
+      "endMs": 216400
+    },
+    {
+      "sentenceId": "s022",
+      "segmentKey": "seg022",
+      "text": "Since sunsets are reliable awe-inducers, they can give us a daily dose of the health benefits awe may provide.",
+      "startMs": 218385,
+      "endMs": 228405
+    },
+    {
+      "sentenceId": "s023",
+      "segmentKey": "seg023",
+      "text": "Awe may even make you a kinder person, since feeling small amid something so magnificent has been shown to inspire altruistic behaviour.",
+      "startMs": 230450,
+      "endMs": 244160
+    }
+  ]
+}

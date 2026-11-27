@@ -1,0 +1,900 @@
+{
+  "schemaVersion": "1.0",
+  "type": "article",
+  "articleId": "the-lost-city-of-atlantis",
+  "articleVersionId": "draft-v2.0",
+  "title": "The Lost City of Atlantis",
+  "transcriptReviewStatus": "HUMAN_VERIFIED",
+  "content": [
+    {
+      "type": "paragraph",
+      "id": "p001",
+      "structureRole": "引出神秘悬念",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s001",
+          "audioSegmentKey": "seg001",
+          "content": [
+            {
+              "type": "text",
+              "text": "Most people have heard the story of the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "lost",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s001_voc_lost_40",
+                  "ref": "voc_lost"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " city of Atlantis.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s002",
+          "audioSegmentKey": "seg002",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "But is any part of the story true?",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p002",
+      "structureRole": "传说溯源与沉没",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s003",
+          "audioSegmentKey": "seg003",
+          "content": [
+            {
+              "type": "text",
+              "text": "Over two thousand years ago, the Greek writer Plato wrote about Atlantis, an island in the Atlantic Ocean.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s004",
+          "audioSegmentKey": "seg004",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "The island’s people were very rich.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s005",
+          "audioSegmentKey": "seg005",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "They built a big city with many great buildings.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s006",
+          "audioSegmentKey": "seg006",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "But the people became ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "greedy",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s006_voc_greedy_22",
+                  "ref": "voc_greedy"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "—they had many things, but they still wanted more.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s007",
+          "audioSegmentKey": "seg007",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "So the gods became angry.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s008",
+          "audioSegmentKey": "seg008",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Earthquakes",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_voc_earthquake_0",
+                  "ref": "voc_earthquake"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and large waves began to ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "strike",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s008_voc_strike_37",
+                  "ref": "voc_strike"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " the island.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s009",
+          "audioSegmentKey": "seg009",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Finally, Atlantis ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "sank",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_voc_sink_18",
+                  "ref": "voc_sink"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " into the sea.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p003",
+      "structureRole": "探险搜寻与假说",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s010",
+          "audioSegmentKey": "seg010",
+          "content": [
+            {
+              "type": "text",
+              "text": "Many ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "explorers",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s010_voc_explorer_5",
+                  "ref": "voc_explorer"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " have ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "looked for",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s010_voc_look_for_20",
+                  "ref": "voc_look_for"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " Atlantis.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s011",
+          "audioSegmentKey": "seg011",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "In 2004, ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "explorer",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_voc_explorer_9",
+                  "ref": "voc_explorer"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " Robert Sarmast ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "reported",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_voc_report_33",
+                  "ref": "voc_report"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " finding the ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "remains",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_voc_remains_54",
+                  "ref": "voc_remains"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of a city under the sea near Cyprus.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s011_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s012",
+          "audioSegmentKey": "seg012",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "However, Sarmast and other ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "scientists",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_scientist_27",
+                  "ref": "voc_scientist"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " later ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "realized",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_realize_44",
+                  "ref": "voc_realize"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " the ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "structures",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_structure_57",
+                  "ref": "voc_structure"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " he found under the sea were ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "natural",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_natural_96",
+                  "ref": "voc_natural"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", not ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "man-made",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_man_made_109",
+                  "ref": "voc_man_made"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s013",
+          "audioSegmentKey": "seg013",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Mark Adams, ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "author",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_voc_author_12",
+                  "ref": "voc_author"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of the 2016 book Meet Me in Atlantis believes the city was in Morocco.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s014",
+          "audioSegmentKey": "seg014",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Plato wrote about red and black stone ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "circles",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s014_voc_circle_38",
+                  "ref": "voc_circle"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " around the city.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s015",
+          "audioSegmentKey": "seg015",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Adams found ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "similar",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s015_voc_similar_12",
+                  "ref": "voc_similar"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " red and black stones in the ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "desert",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s015_voc_desert_48",
+                  "ref": "voc_desert"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " there, very near the Atlantic Ocean.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p004",
+      "structureRole": "怀疑观点与寓言",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s016",
+          "audioSegmentKey": "seg016",
+          "content": [
+            {
+              "type": "text",
+              "text": "Most people, however, think Atlantis is ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "simply",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_voc_simply_40",
+                  "ref": "voc_simply"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " a story.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s017",
+          "audioSegmentKey": "seg017",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "The ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s017_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "purpose",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_voc_purpose_4",
+                  "ref": "voc_purpose"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s017_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of the story may be to teach people not to be ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s017_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "greedy",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_voc_greedy_58",
+                  "ref": "voc_greedy"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s017_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s017_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s018",
+          "audioSegmentKey": "seg018",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Richard Ellis also wrote a book about Atlantis in 1999.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s019",
+          "audioSegmentKey": "seg019",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "He says “there is not a piece of ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "solid",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s019_voc_solid_33",
+                  "ref": "voc_solid"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "evidence",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s019_voc_evidence_39",
+                  "ref": "voc_evidence"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " for a real Atlantis.”",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p005",
+      "structureRole": "开放式结语",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s020",
+          "audioSegmentKey": "seg020",
+          "content": [
+            {
+              "type": "text",
+              "text": "So was the island real or not?",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s021",
+          "audioSegmentKey": "seg021",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "We only know one thing: The ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "mystery",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s021_voc_mystery_28",
+                  "ref": "voc_mystery"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of Atlantis will be with us for a long time.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import {
   ClozeItem,
   ReadingQuizItem,
 } from '../types/article';
+import type { SentenceTranslations } from '../contracts/backend/contentSchema';
 
 // 引入纯 JSON Mock 资源（与后端数据库导出格式 100% 对应）
 import articleAstJson from '../data/mock/article_ast_mock.json';
@@ -24,6 +25,7 @@ import vocabJson from '../data/mock/vocab_mock.json';
 import diffSentencesJson from '../data/mock/difficult_sentences_mock.json';
 import clozeJson from '../data/mock/cloze_mock.json';
 import readingQuizJson from '../data/mock/reading_quiz_mock.json';
+import sentenceTranslationsJson from '../data/mock/sentence_translations_mock.json';
 
 /**
  * MockRepository 数据仓储层
@@ -120,6 +122,13 @@ class MockRepository {
    */
   public getReadingQuiz(): ReadingQuizItem[] {
     return readingQuizJson as ReadingQuizItem[];
+  }
+
+  /**
+   * 获取第 9 类资源：基于 sentenceId 的逐句中文译文
+   */
+  public getSentenceTranslations(): SentenceTranslations {
+    return sentenceTranslationsJson as unknown as SentenceTranslations;
   }
 }
 

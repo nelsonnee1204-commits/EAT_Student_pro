@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": "1.0",
+  "type": "article",
+  "articleId": "sunset-awe",
+  "articleVersionId": "draft-v2.0",
+  "title": "Sunset Awe",
+  "transcriptReviewStatus": "HUMAN_VERIFIED",
+  "content": [
+    {
+      "type": "paragraph",
+      "id": "p001",
+      "structureRole": "引入日落与敬畏感对身心的益处",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s001",
+          "audioSegmentKey": "seg001",
+          "content": [
+            {
+              "type": "text",
+              "text": "The sense of ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "relief",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s001_voc_relief_13",
+                  "ref": "voc_relief"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " after a busy day certainly helps ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "ease",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s001_voc_ease_53",
+                  "ref": "voc_ease"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " emotions.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s002",
+          "audioSegmentKey": "seg002",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Watching sunsets also plays an important positive role in this process.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s003",
+          "audioSegmentKey": "seg003",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "In fact, more and more evidence proves that sunsets and sunrises greatly ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "affect",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s003_voc_affect_73",
+                  "ref": "voc_affect"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " people's brains and mental health.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s004",
+          "audioSegmentKey": "seg004",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "They can ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "ease",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s004_voc_ease_9",
+                  "ref": "voc_ease"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "anxiety",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s004_voc_anxiety_14",
+                  "ref": "voc_anxiety"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "depression",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s004_voc_depression_26",
+                  "ref": "voc_depression"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", and meanwhile improve memory, creativity, sleep quality and people's ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "willingness",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s004_voc_willingness_107",
+                  "ref": "voc_willingness"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " to help others.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s005",
+          "audioSegmentKey": "seg005",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Sunsets can ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "arouse",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s005_voc_arouse_12",
+                  "ref": "voc_arouse"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " a strong sense of ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s005_voc_awe_37",
+                  "ref": "voc_awe"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " in people.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s006",
+          "audioSegmentKey": "seg006",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Studies prove this feeling brings ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "striking",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s006_voc_striking_34",
+                  "ref": "voc_striking"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " benefits to various aspects of human health.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p002",
+      "structureRole": "界定敬畏感及其身心反应",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s007",
+          "audioSegmentKey": "seg007",
+          "content": [
+            {
+              "type": "text",
+              "text": "Awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_awe_0",
+                  "ref": "voc_awe"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " is the feeling we get when we ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "witness",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_witness_34",
+                  "ref": "voc_witness"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " something ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "immense",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_immense_52",
+                  "ref": "voc_immense"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "profound",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_profound_64",
+                  "ref": "voc_profound"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " that we can't quite ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "comprehend",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s007_voc_comprehend_93",
+                  "ref": "voc_comprehend"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s008",
+          "audioSegmentKey": "seg008",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "It could be a piece of art, a human achievement like watching someone give birth, or a natural wonder.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s009",
+          "audioSegmentKey": "seg009",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Experiencing it changes our ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "perception",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_voc_perception_28",
+                  "ref": "voc_perception"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", often ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "eliciting",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s009_voc_elicit_46",
+                  "ref": "voc_elicit"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " a physical response, like tears or chills.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s010",
+          "audioSegmentKey": "seg010",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "But it's also doing a lot more ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "behind the scenes",
+              "marks": [
+                {
+                  "type": "phrase",
+                  "instanceId": "tag_s010_voc_behind_the_scenes_31",
+                  "ref": "voc_behind_the_scenes"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p003",
+      "structureRole": "心理机制：缓解焦虑并促进助人",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s011",
+          "audioSegmentKey": "seg011",
+          "content": [
+            {
+              "type": "text",
+              "text": "Michelle Shiota is a social psychology professor and long-term ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s011_voc_awe_63",
+                  "ref": "voc_awe"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " researcher at Arizona State University.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s012",
+          "audioSegmentKey": "seg012",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "She states that ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_awe_16",
+                  "ref": "voc_awe"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "consistently",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_consistently_20",
+                  "ref": "voc_consistently"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " makes people feel ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "humble",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_humble_51",
+                  "ref": "voc_humble"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and regard personal troubles as ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "trivial",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s012_voc_trivial_90",
+                  "ref": "voc_trivial"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " against the whole world.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s012_pattern_01",
+                  "ref": "pattern_01"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s013",
+          "audioSegmentKey": "seg013",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "\"This is great for mental health because we ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "realise",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_voc_realize_44",
+                  "ref": "voc_realize"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " that maybe some of the things causing us so much ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "distress",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s013_voc_distress_101",
+                  "ref": "voc_distress"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " are not really that important after all.\"",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s014",
+          "audioSegmentKey": "seg014",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Keeping ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "self-centered",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s014_voc_self_centered_8",
+                  "ref": "voc_self_centered"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " thoughts easily causes overthinking and ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "anxiety",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s014_voc_anxiety_62",
+                  "ref": "voc_anxiety"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s015",
+          "audioSegmentKey": "seg015",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "When trapped in negative thinking, ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s015_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "awe-inspiring",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s015_voc_awe_inspiring_35",
+                  "ref": "voc_awe_inspiring"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s015_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " moments can draw our focus, end negative cycles and ground us in the present moment.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s015_pattern_02",
+                  "ref": "pattern_02"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s016",
+          "audioSegmentKey": "seg016",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Research has shown that this ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "perspective",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_voc_perspective_29",
+                  "ref": "voc_perspective"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " shift also ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "inspires",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_voc_inspire_52",
+                  "ref": "voc_inspire"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " more ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "prosocial",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s016_voc_prosocial_66",
+                  "ref": "voc_prosocial"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " behaviour, such as volunteering and a greater sense of purpose.",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p004",
+      "structureRole": "自然与落日为何最易触发敬畏",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s017",
+          "audioSegmentKey": "seg017",
+          "content": [
+            {
+              "type": "text",
+              "text": "Awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_voc_awe_0",
+                  "ref": "voc_awe"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " can ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "arise",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_voc_arise_8",
+                  "ref": "voc_arise"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " from various sources in daily life, including faith, ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "virtue",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s017_voc_virtue_67",
+                  "ref": "voc_virtue"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", music and visual art.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s018",
+          "audioSegmentKey": "seg018",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Yet surveys show people are most likely to feel this powerful emotion when surrounded by nature.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s019",
+          "audioSegmentKey": "seg019",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Jennifer Stellar is a psychology researcher focusing on positive emotions and well-being.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s020",
+          "audioSegmentKey": "seg020",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "She explains that ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "stunning",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s020_voc_stunning_18",
+                  "ref": "voc_stunning"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " sunset beauty naturally ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "triggers",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s020_voc_trigger_51",
+                  "ref": "voc_trigger"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " people's sense of ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s020_voc_awe_78",
+                  "ref": "voc_awe"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ".",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s021",
+          "audioSegmentKey": "seg021",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "\"Sunsets have a kind of beauty that is incredibly ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "immersive",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s021_voc_immersive_50",
+                  "ref": "voc_immersive"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", large in size and unusual, when you think about what the sky normally looks like.\"",
+              "marks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "id": "p005",
+      "structureRole": "总结倡议：日常落日与利他善意",
+      "content": [
+        {
+          "type": "sentence",
+          "id": "s022",
+          "audioSegmentKey": "seg022",
+          "content": [
+            {
+              "type": "text",
+              "text": "Since sunsets are reliable ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "awe-inducers",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_voc_awe_inducer_27",
+                  "ref": "voc_awe_inducer"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": ", they can give us a daily ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "dose",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_voc_dose_66",
+                  "ref": "voc_dose"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " of the health benefits ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s022_voc_awe_94",
+                  "ref": "voc_awe"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " may provide.",
+              "marks": []
+            }
+          ]
+        },
+        {
+          "type": "sentence",
+          "id": "s023",
+          "audioSegmentKey": "seg023",
+          "content": [
+            {
+              "type": "text",
+              "text": " ",
+              "marks": []
+            },
+            {
+              "type": "text",
+              "text": "Awe",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_awe_0",
+                  "ref": "voc_awe"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " may even make you a kinder person, since feeling small ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "amid",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_amid_59",
+                  "ref": "voc_amid"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " something so ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "magnificent",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_magnificent_77",
+                  "ref": "voc_magnificent"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " has been shown to ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "inspire",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_inspire_107",
+                  "ref": "voc_inspire"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " ",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "altruistic",
+              "marks": [
+                {
+                  "type": "vocab",
+                  "instanceId": "tag_s023_voc_altruistic_115",
+                  "ref": "voc_altruistic"
+                },
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " behaviour.",
+              "marks": [
+                {
+                  "type": "pattern",
+                  "instanceId": "pat_s023_pattern_03",
+                  "ref": "pattern_03"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

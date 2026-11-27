@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rq_01",
+    "questionNumber": 1,
+    "question": "According to Plato's account, why did the gods become angry with Atlantis?",
+    "options": [
+      { "label": "A", "text": "The islanders refused to build temples for the gods." },
+      { "label": "B", "text": "The people grew greedy even though they already owned a lot." },
+      { "label": "C", "text": "Explorers from other lands attacked the big city." },
+      { "label": "D", "text": "Earthquakes and large waves damaged the Greek mainland." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p002",
+    "relatedSentenceId": "s006",
+    "explanation": "第 2 段第 6 句说明：亚特兰蒂斯人原本很富有，但他们变得贪婪（became greedy），拥有许多却还想索取更多，因此激怒了神明。"
+  },
+  {
+    "id": "rq_02",
+    "questionNumber": 2,
+    "question": "What did Robert Sarmast and other scientists eventually conclude about the underwater structures near Cyprus?",
+    "options": [
+      { "label": "A", "text": "They were ancient red and black stone circles built by humans." },
+      { "label": "B", "text": "They proved Plato's story happened in the Mediterranean Sea." },
+      { "label": "C", "text": "They were formed naturally rather than built by people." },
+      { "label": "D", "text": "They were left behind by explorers in the late 1990s." }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p003",
+    "relatedSentenceId": "s012",
+    "explanation": "第 3 段第 12 句明确指出：萨尔马斯特和其他科学家后来意识到，他在海底发现的结构是天然形成的（natural），并非人造（not man-made）。"
+  },
+  {
+    "id": "rq_03",
+    "questionNumber": 3,
+    "question": "Why does Mark Adams think Atlantis might have been located in Morocco?",
+    "options": [
+      { "label": "A", "text": "He discovered underwater remains near Cyprus matching Moroccan maps." },
+      { "label": "B", "text": "He found red and black stones in a Moroccan desert near the Atlantic Ocean." },
+      { "label": "C", "text": "Plato specifically named Morocco in his book over 2,000 years ago." },
+      { "label": "D", "text": "Richard Ellis agreed with his 2016 theory about stone circles." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p003",
+    "relatedSentenceId": "s015",
+    "explanation": "第 3 段提到：柏拉图曾描述城邦周围有红黑石环，而亚当斯在靠近大西洋的摩洛哥沙漠中发现了类似的红黑石块。"
+  },
+  {
+    "id": "rq_04",
+    "questionNumber": 4,
+    "question": "What do skeptics like Richard Ellis believe about Atlantis?",
+    "options": [
+      { "label": "A", "text": "There is solid physical evidence for its location in the Atlantic." },
+      { "label": "B", "text": "It was a real island destroyed by earthquakes in 1999." },
+      { "label": "C", "text": "It is only a fictional tale with no solid evidence behind it." },
+      { "label": "D", "text": "Future explorers will definitely prove the story true soon." }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p004",
+    "relatedSentenceId": "s019",
+    "explanation": "第 4 段指出，大多数人认为亚特兰蒂斯只是个警戒贪婪的故事；理查德·埃利斯也在书中直言没有任何确凿证据证明真实的亚特兰蒂斯存在。"
+  }
+]

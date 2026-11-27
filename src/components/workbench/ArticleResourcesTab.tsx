@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArticleAST,
   ClozeItem,
@@ -13,11 +13,18 @@ import {
   ThemeStyle,
   VocabItem,
 } from '../../types/article';
+import type { SentenceTranslation, SentenceTranslations } from '../../contracts/backend/contentSchema';
+import { validateArticleAST, validateSentenceTranslations } from '../../contracts/backend/contentSchema';
 import { ArticleDetail, CorrectAndPublishInput, ResourceKey } from '../../types/workbench';
 import { teacherArticlesService } from '../../services/teacherArticlesService';
 import { formatEatApiError } from '../../services/apiClient';
 import { themeMap } from '../../utils/themeConfig';
-import { Check, Code2, Copy, Eye, Info, Loader2, Save } from 'lucide-react';
+import {
+  buildSentenceTranslationsFromAst,
+  exportResourceJson,
+  isMethodsOverEffortAst,
+} from '../../utils/workbenchExport';
+import { Check, Code2, Copy, Download, Eye, Info, Languages, Loader2, Save, Sparkles, Upload } from 'lucide-react';
 
 interface ArticleResourcesTabProps {
   theme: ThemeStyle;
@@ -35,6 +42,7 @@ const SUB_RESOURCES: { key: ResourceKey; label: string; short: string }[] = [
   { key: 'clozeExercises', label: '6. 听力完形', short: 'cloze_exercises' },
   { key: 'readingQuiz', label: '7. 阅读测验', short: 'reading_quiz' },
   { key: 'audioTimeline', label: '8. 时间轴 JSON', short: 'audio_timeline' },
+  { key: 'sentenceTranslations', label: '9. 逐句译文', short: 'sentence_translations' },
 ];
 
 export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
@@ -44,6 +52,7 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
   onRefresh,
 }) => {
   const currentTheme = themeMap[theme];
+  const importFileRef = useRef<HTMLInputElement>(null);
   const [activeKey, setActiveKey] = useState<ResourceKey>(initialResourceKey);
   const [viewMode, setViewMode] = useState<'split' | 'raw'>('split');
   const [rawText, setRawText] = useState('');
@@ -69,6 +78,8 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
         return detail.readingQuiz || [];
       case 'audioTimeline':
         return detail.audioTimeline || {};
+      case 'sentenceTranslations':
+        return detail.sentenceTranslations ?? null;
     }
   };
 
@@ -90,19 +101,42 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
     jsonError = e instanceof Error ? e.message : String(e);
   }
 
+  const astValidation = validateArticleAST(detail.articleAst);
+  const translationValidation =
+    activeKey === 'sentenceTranslations' && !jsonError && parsedPreview !== null && astValidation.success
+      ? validateSentenceTranslations(parsedPreview, astValidation.data)
+      : null;
+
   const isPublished = detail.status === 'published';
-  const isDraftAstOrTimeline = activeKey === 'articleAst' || activeKey === 'audioTimeline';
-  const canPersistCurrentKey = isPublished || isDraftAstOrTimeline;
+  const canPersistInDraft =
+    activeKey === 'articleAst' ||
+    activeKey === 'audioTimeline' ||
+    activeKey === 'sentenceTranslations';
+  const canPersistCurrentKey = isPublished || canPersistInDraft;
 
   const handleSave = async () => {
     if (jsonError || saving || !canPersistCurrentKey) return;
     setSaving(true);
     setFeedback(null);
     try {
+      let payloadValue = parsedPreview;
+      if (activeKey === 'sentenceTranslations' && parsedPreview !== null) {
+        if (!astValidation.success) {
+          throw new Error('当前教案缺乏合法正文 AST，无法校验并保存逐句译文。');
+        }
+        const checked = validateSentenceTranslations(parsedPreview, astValidation.data);
+        if (!checked.success) {
+          throw new Error(
+            `逐句译文校验失败：${checked.issues.slice(0, 3).map((i) => `${i.path || 'root'}: ${i.message}`).join('；')}`
+          );
+        }
+        payloadValue = checked.data;
+      }
+
       if (isPublished) {
         const payload: CorrectAndPublishInput = {
           expectedRevision: detail.revision,
-          [activeKey]: parsedPreview,
+          [activeKey]: payloadValue,
         };
         const res = await teacherArticlesService.correctAndPublish(detail.articleId, payload);
         setFeedback({
@@ -112,15 +146,27 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
       } else if (activeKey === 'articleAst') {
         const res = await teacherArticlesService.saveDraft(detail.articleId, {
           expectedRevision: detail.revision,
-          articleAst: parsedPreview as Record<string, unknown>,
+          articleAst: payloadValue as Record<string, unknown>,
         });
         setFeedback({ type: 'ok', text: `正文 AST 草稿已保存 (rev.${res.revision})。` });
       } else if (activeKey === 'audioTimeline') {
         const res = await teacherArticlesService.saveTimeline(detail.articleId, {
           expectedRevision: detail.revision,
-          timeline: parsedPreview as Record<string, unknown>,
+          timeline: payloadValue as Record<string, unknown>,
         });
         setFeedback({ type: 'ok', text: `音频时间轴草稿已保存 (rev.${res.revision})。` });
+      } else if (activeKey === 'sentenceTranslations') {
+        const res = await teacherArticlesService.saveDraft(detail.articleId, {
+          expectedRevision: detail.revision,
+          sentenceTranslations: payloadValue as SentenceTranslations | null,
+        });
+        setFeedback({
+          type: 'ok',
+          text:
+            payloadValue === null
+              ? `逐句中文译文已清空并保存草稿 (rev.${res.revision})。`
+              : `逐句中文译文草稿已保存 (rev.${res.revision})。`,
+        });
       }
       await onRefresh();
     } catch (err) {
@@ -144,6 +190,118 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
     } catch {
       // Ignore clipboard failures
     }
+  };
+
+  const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setFeedback(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      setRawText(JSON.stringify(parsed, null, 2));
+      setFeedback({
+        type: 'ok',
+        text: `已导入文件 ${file.name} 到编辑器，请核对后点击右侧「${isPublished ? '勘误并发布' : '保存更改'}」提交后端。`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: `导入失败（${file.name} 不是合法 JSON）：${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  };
+
+  const handleExportCurrentJson = () => {
+    const activeMeta = SUB_RESOURCES.find((s) => s.key === activeKey);
+    if (jsonError) {
+      setFeedback({ type: 'err', text: '当前编辑器内 JSON 存在语法错误，请先修复后再导出。' });
+      return;
+    }
+    exportResourceJson(detail.articleId, activeMeta?.short || activeKey, parsedPreview);
+    setFeedback({ type: 'ok', text: `已导出 ${detail.articleId}_${activeMeta?.short || activeKey}.json。` });
+  };
+
+  const handleFillMethodsOverEffortTranslations = () => {
+    const template = buildSentenceTranslationsFromAst(detail.articleAst, null, true);
+    if (!template) {
+      setFeedback({ type: 'err', text: '当前教案尚未加载合法的正文 AST，无法匹配《Methods over Effort》译文。' });
+      return;
+    }
+    setRawText(JSON.stringify(template, null, 2));
+    setFeedback({
+      type: 'ok',
+      text: `已按当前 AST (${template.articleId} / ${template.articleVersionId}) 填充 ${template.items.length} 句中文译文，请点击保存提交后端。`,
+    });
+  };
+
+  const handleAlignTranslationsVersion = () => {
+    if (!astValidation.success) return;
+    const existing = !jsonError && parsedPreview && typeof parsedPreview === 'object'
+      ? (parsedPreview as Partial<SentenceTranslations>)
+      : null;
+    const aligned = buildSentenceTranslationsFromAst(
+      astValidation.data,
+      existing?.items
+        ? {
+            schemaVersion: '1.0',
+            articleId: astValidation.data.articleId,
+            articleVersionId: astValidation.data.articleVersionId,
+            language: 'zh-CN',
+            items: existing.items.filter((it) => typeof it?.translation === 'string' && it.translation.trim()),
+          }
+        : null,
+      false
+    );
+    if (!aligned) return;
+    aligned.items = aligned.items.filter((it) => it.translation.trim().length > 0);
+    setRawText(JSON.stringify(aligned, null, 2));
+    setFeedback({
+      type: 'ok',
+      text: `已将 articleId 与 articleVersionId 对齐至当前 AST (${astValidation.data.articleVersionId})。`,
+    });
+  };
+
+  const handleUpdateTranslationRow = (sentenceId: string, nextTranslation: string, nextLiteralNote?: string) => {
+    if (!astValidation.success) return;
+    const ast = astValidation.data;
+    const currentItems: SentenceTranslation[] =
+      !jsonError && parsedPreview && typeof parsedPreview === 'object' && Array.isArray((parsedPreview as SentenceTranslations).items)
+        ? (parsedPreview as SentenceTranslations).items
+        : [];
+    const byId = new Map<string, SentenceTranslation>();
+    for (const item of currentItems) {
+      if (item && typeof item.sentenceId === 'string') {
+        byId.set(item.sentenceId, item);
+      }
+    }
+    if (nextTranslation.trim().length === 0 && !(nextLiteralNote && nextLiteralNote.trim())) {
+      byId.delete(sentenceId);
+    } else {
+      byId.set(sentenceId, {
+        sentenceId,
+        translation: nextTranslation,
+        ...(nextLiteralNote && nextLiteralNote.trim() ? { literalNote: nextLiteralNote } : {}),
+      });
+    }
+
+    const orderedItems: SentenceTranslation[] = [];
+    for (const p of ast.content) {
+      for (const s of p.content) {
+        const entry = byId.get(s.id);
+        if (entry) orderedItems.push(entry);
+      }
+    }
+
+    const nextDoc: SentenceTranslations = {
+      schemaVersion: '1.0',
+      articleId: ast.articleId,
+      articleVersionId: ast.articleVersionId,
+      language: 'zh-CN',
+      items: orderedItems,
+    };
+    setRawText(JSON.stringify(nextDoc, null, 2));
   };
 
   const renderStructuredAudit = () => {
@@ -297,6 +455,98 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
       );
     }
 
+    if (activeKey === 'sentenceTranslations') {
+      if (!astValidation.success) {
+        return (
+          <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200">
+            请先在「1. 正文 AST」中导入合法的正文段落与句子节点，随后即可在此对照英文原文逐句编辑中文译文。
+          </div>
+        );
+      }
+
+      const ast = astValidation.data;
+      const isClearing = parsedPreview === null;
+      const itemMap = new Map<string, SentenceTranslation>();
+      if (!isClearing && parsedPreview && typeof parsedPreview === 'object' && Array.isArray((parsedPreview as SentenceTranslations).items)) {
+        for (const item of (parsedPreview as SentenceTranslations).items) {
+          if (item && typeof item.sentenceId === 'string') {
+            itemMap.set(item.sentenceId, item);
+          }
+        }
+      }
+
+      return (
+        <div className="space-y-3 text-xs">
+          <div className="p-3 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="font-mono text-[11px] text-slate-500">
+              articleVersionId: {ast.articleVersionId} · 已填 {itemMap.size} 句
+            </div>
+            {isClearing ? (
+              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                当前为 null（保存后将清空后端译文）
+              </span>
+            ) : translationValidation?.success ? (
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                schema 校验通过
+              </span>
+            ) : (
+              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                校验异常 ({translationValidation?.issues[0]?.message || '请检查版本或字段'})
+              </span>
+            )}
+          </div>
+
+          {translationValidation && !translationValidation.success && (
+            <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-700 dark:text-rose-300 space-y-1">
+              {translationValidation.issues.slice(0, 4).map((iss, idx) => (
+                <div key={idx}>• {iss.path || 'root'}: {iss.message}</div>
+              ))}
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            {ast.content.map((para) =>
+              para.content.map((sentence) => {
+                const engText = sentence.content.map((c) => c.text).join('').trim();
+                const current = itemMap.get(sentence.id);
+                return (
+                  <div
+                    key={sentence.id}
+                    className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2 bg-white/60 dark:bg-slate-900/40"
+                  >
+                    <div className="flex items-start gap-2">
+                      <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400 shrink-0 pt-0.5">
+                        [{sentence.id}]
+                      </span>
+                      <p className="text-slate-700 dark:text-slate-200 leading-relaxed">{engText}</p>
+                    </div>
+                    <textarea
+                      rows={2}
+                      value={current?.translation ?? ''}
+                      onChange={(e) =>
+                        handleUpdateTranslationRow(sentence.id, e.target.value, current?.literalNote)
+                      }
+                      placeholder={`输入 ${sentence.id} 的中文译文（留空则不写入 items）...`}
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs leading-relaxed outline-none focus:border-indigo-500"
+                    />
+                    <input
+                      type="text"
+                      value={current?.literalNote ?? ''}
+                      onChange={(e) =>
+                        handleUpdateTranslationRow(sentence.id, current?.translation ?? '', e.target.value)
+                      }
+                      placeholder="可选：直译/语法注释 literalNote..."
+                      className="w-full px-2.5 py-1 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-black/[0.02] dark:bg-white/[0.02] text-[11px] outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <pre className="p-3 rounded-xl bg-black/[0.02] dark:bg-white/[0.03] border border-slate-200 dark:border-slate-800 font-mono text-[11px] overflow-auto max-h-[460px] whitespace-pre-wrap">
         {JSON.stringify(parsedPreview, null, 2)}
@@ -329,6 +579,30 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <input
+            ref={importFileRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportJsonFile}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => importFileRef.current?.click()}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>导入 JSON</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportCurrentJson}
+            disabled={Boolean(jsonError)}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-45 flex items-center gap-1 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>导出 JSON</span>
+          </button>
           <button
             type="button"
             onClick={() => setViewMode(viewMode === 'split' ? 'raw' : 'split')}
@@ -356,12 +630,49 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
         </div>
       </div>
 
+      {/* Quick Actions for 9th Resource: sentenceTranslations */}
+      {activeKey === 'sentenceTranslations' && (
+        <div className="p-3 rounded-xl border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-indigo-900 dark:text-indigo-200 font-semibold">
+            <Languages className="w-4 h-4 text-indigo-500" />
+            <span>第 9 类逐句中文译文工具栏（支持左侧逐句编辑、导入/导出 JSON 及保存发布）</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {isMethodsOverEffortAst(detail.articleAst) && (
+              <button
+                type="button"
+                onClick={handleFillMethodsOverEffortTranslations}
+                className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 cursor-pointer"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>填充《Methods over Effort》Mock 译文</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleAlignTranslationsVersion}
+              disabled={!astValidation.success}
+              className="px-2.5 py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 font-semibold disabled:opacity-45 cursor-pointer"
+            >
+              对齐当前 AST 版本号
+            </button>
+            <button
+              type="button"
+              onClick={() => setRawText('null')}
+              className="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 text-slate-600 dark:text-slate-300 font-semibold cursor-pointer"
+            >
+              置空 (null)
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Capability & Persistence Honesty Notice */}
       {!canPersistCurrentKey && (
         <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            接口边界提示：Backend Draft <span className="font-mono">PATCH /draft</span> 当前仅持久化 <span className="font-mono">articleAst</span>（音频时间轴走 <span className="font-mono">/audio-timeline/import</span>），尚未开放 Draft 态对 <span className="font-mono">{activeKey}</span> 的单项在线保存接口。您可先核对/复制原始文本，或通过「1. 概览与 OSS 交付」批量导入 8 份 JSON；若教案已为 Published，可直接点击右侧「勘误并发布」。
+            接口边界提示：Backend Draft <span className="font-mono">PATCH /draft</span> 当前仅持久化 <span className="font-mono">articleAst</span> 与 <span className="font-mono">sentenceTranslations</span>（音频时间轴走 <span className="font-mono">/audio-timeline/import</span>），尚未开放 Draft 态对 <span className="font-mono">{activeKey}</span> 的单项在线保存接口。您可先核对/导出 JSON，或通过「1. 概览与 OSS 交付」批量导入；若教案已为 Published，可直接点击右侧「勘误并发布」。
           </span>
         </div>
       )}
@@ -407,7 +718,7 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
             <span className="text-[11px] font-mono text-slate-500 truncate">
               {isPublished
                 ? '提交入口：POST /correct-and-publish'
-                : activeKey === 'articleAst'
+                : activeKey === 'articleAst' || activeKey === 'sentenceTranslations'
                 ? '提交入口：PATCH /draft'
                 : activeKey === 'audioTimeline'
                 ? '提交入口：POST /audio-timeline/import'
@@ -415,7 +726,12 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
             </span>
             <button
               type="button"
-              disabled={!canPersistCurrentKey || Boolean(jsonError) || saving}
+              disabled={
+                !canPersistCurrentKey ||
+                Boolean(jsonError) ||
+                saving ||
+                Boolean(translationValidation && !translationValidation.success)
+              }
               onClick={handleSave}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${currentTheme.accentBtn}`}
             >

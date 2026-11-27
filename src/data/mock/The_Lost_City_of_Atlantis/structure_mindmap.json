@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0",
+  "resourceId": "structure_atlantis_001",
+  "articleVersionId": "draft-v2.0",
+  "type": "argument_structure",
+  "label": "传说缘起—柏拉图记载—探险争议—怀疑寓言—未解之谜",
+  "root": {
+    "id": "struct_root",
+    "role": "thesis",
+    "label": "亚特兰蒂斯究竟是真实沉没的古城，还是仅存于世的道德寓言？",
+    "children": [
+      {
+        "id": "struct_p1",
+        "role": "thesis",
+        "label": "引出核心悬念：家喻户晓的“失落之城”故事究竟有几分真实？",
+        "paragraphRefs": [
+          "p001"
+        ]
+      },
+      {
+        "id": "struct_p2",
+        "role": "example",
+        "label": "传说溯源：柏拉图笔下富裕却因贪婪惹怒神明、最终沉海的大西洋岛屿",
+        "paragraphRefs": [
+          "p002"
+        ]
+      },
+      {
+        "id": "struct_debate",
+        "role": "evidence_group",
+        "label": "真实性正反交锋：探险家的实地搜寻 vs. 学界怀疑派的寓言解读",
+        "children": [
+          {
+            "id": "struct_p3",
+            "role": "example",
+            "label": "寻踪探索：萨尔马斯特（塞浦路斯海底自然构造）与亚当斯（摩洛哥沙漠红黑石）",
+            "paragraphRefs": [
+              "p003"
+            ]
+          },
+          {
+            "id": "struct_p4",
+            "role": "extension",
+            "label": "质疑声音：多数人与学者埃利斯认为缺乏确凿证据，故事重在警示贪婪",
+            "paragraphRefs": [
+              "p004"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "struct_p5",
+        "role": "conclusion",
+        "label": "开放结语：岛屿真伪未定，亚特兰蒂斯之谜仍将长久伴随人类",
+        "paragraphRefs": [
+          "p005"
+        ]
+      }
+    ]
+  }
+}

@@ -19,10 +19,12 @@ import { themeMap } from '../../utils/themeConfig';
 import {
   exportArticleBundleJson,
   exportArticlePackageJsonGz,
+  exportArticleSentenceTranslationsJson,
   exportArticleTimelineJson,
   exportArticleVtt,
 } from '../../utils/workbenchExport';
 import { CreateArticleModal } from './CreateArticleModal';
+import { GenerateLessonModal } from './GenerateLessonModal';
 import { CourseReferencesPanel } from './CourseReferencesPanel';
 import {
   CheckCircle2,
@@ -37,6 +39,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Sparkles,
 } from 'lucide-react';
 
 interface ArticlesListViewProps {
@@ -74,8 +77,9 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Create modal
+  // Create & Generate modals
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [importing, setImporting] = useState(false);
   const importResources = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.currentTarget.files ?? []);
@@ -183,7 +187,7 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
 
   const handleSingleExport = async (
     articleId: string,
-    format: 'bundle' | 'gzip' | 'timeline' | 'vtt'
+    format: 'bundle' | 'gzip' | 'timeline' | 'vtt' | 'translations'
   ) => {
     setOpenExportId(null);
     setExportingId(articleId);
@@ -194,6 +198,12 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
       else if (format === 'gzip') await exportArticlePackageJsonGz(detail);
       else if (format === 'timeline') exportArticleTimelineJson(detail);
       else if (format === 'vtt') exportArticleVtt(detail);
+      else if (format === 'translations') {
+        const ok = exportArticleSentenceTranslationsJson(detail);
+        if (!ok) {
+          throw new Error('该教案尚无合法正文 AST，无法生成或导出逐句中文译文 JSON。');
+        }
+      }
       setToast({ type: 'ok', text: `已导出教案 ${articleId} (${format})。` });
     } catch (err) {
       setToast({ type: 'err', text: formatEatApiError(err) });
@@ -238,11 +248,22 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
         </div>
       </div>
 
-      <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-indigo-700 dark:border-slate-800 dark:text-indigo-300">
-        {importing ? '正在导入八类资源…' : '导入八类资源为新草稿'}
-        <input aria-label="导入八类教案资源" type="file" multiple accept=".json,application/json"
-          className="sr-only" disabled={importing} onChange={importResources} />
-      </label>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50/60 dark:border-slate-800 dark:text-indigo-300 dark:hover:bg-indigo-950/40 whitespace-nowrap">
+          {importing ? '正在导入教案资源…' : '导入教案资源为新草稿（8+1）'}
+          <input aria-label="导入八类教案资源" type="file" multiple accept=".json,application/json"
+            className="sr-only" disabled={importing} onChange={importResources} />
+        </label>
+
+        <button
+          type="button"
+          onClick={() => setShowGenerateModal(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/80 dark:border-indigo-800/80 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-900/50 whitespace-nowrap"
+        >
+          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>&lt;正文+音频&gt;形成教案资源</span>
+        </button>
+      </div>
 
       {/* 5-Filter Bar */}
       <div className={`p-3.5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-2.5 [&>*]:min-w-0`}>
@@ -518,6 +539,13 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
                               >
                                 字幕 (.vtt)
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleSingleExport(item.articleId, 'translations')}
+                                className="w-full px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left"
+                              >
+                                逐句译文 (.json)
+                              </button>
                             </div>
                           )}
                         </div>
@@ -568,6 +596,17 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
           if (warning) {
             setToast({ type: 'err', text: `已创建 ${newId}，但补充元数据同步提示：${warning}` });
           }
+          onOpenArticle(newId);
+        }}
+      />
+
+      {/* Generate 8+1 + Vocab Audio Modal */}
+      <GenerateLessonModal
+        theme={theme}
+        isOpen={showGenerateModal}
+        onClose={() => setShowGenerateModal(false)}
+        onImportedDraft={(newId) => {
+          setShowGenerateModal(false);
           onOpenArticle(newId);
         }}
       />

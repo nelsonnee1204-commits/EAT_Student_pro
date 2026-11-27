@@ -21,6 +21,7 @@ export function buildDefaultMockBundle(): ActiveArticleBundle {
     source: 'mock',
     audioUrl: '/audio/MethodoverEffort.m4a',
     articleAST: ast,
+    sentenceTranslations: mockRepository.getSentenceTranslations(),
     structureData: mockRepository.getStructure(),
     patterns: mockRepository.getPatterns(),
     difficultSentences: mockRepository.getDifficultSentences(),

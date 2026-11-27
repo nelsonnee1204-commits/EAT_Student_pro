@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rq_01",
+    "questionNumber": 1,
+    "question": "According to the passage, which of the following can sunsets and sunrises help improve?",
+    "options": [
+      { "label": "A", "text": "Only physical strength and athletic speed." },
+      { "label": "B", "text": "Memory, creativity, sleep quality, and willingness to help others." },
+      { "label": "C", "text": "Self-centered thinking and analytical overthinking." },
+      { "label": "D", "text": "Tears and chills caused by everyday stress." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p001",
+    "relatedSentenceId": "s004",
+    "explanation": "第 1 段第 4 句明确指出：日落与日出不仅能缓解焦虑与抑郁，还能提升记忆力、创造力、睡眠质量以及助人意愿（improve memory, creativity, sleep quality and people's willingness to help others）。"
+  },
+  {
+    "id": "rq_02",
+    "questionNumber": 2,
+    "question": "According to Michelle Shiota, why is awe beneficial for mental health?",
+    "options": [
+      { "label": "A", "text": "It encourages people to focus closely on their personal distress." },
+      { "label": "B", "text": "It replaces natural beauty with visual art and music." },
+      { "label": "C", "text": "It makes people feel humble and see personal troubles as minor against the world." },
+      { "label": "D", "text": "It helps people avoid experiencing physical reactions like tears or chills." }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p003",
+    "relatedSentenceId": "s012",
+    "explanation": "第 3 段第 12–13 句说明，Michelle Shiota 指出敬畏感让人感到谦卑，觉得个人烦恼在广阔世界面前微不足道（regard personal troubles as trivial），从而缓解心理困扰。"
+  },
+  {
+    "id": "rq_03",
+    "questionNumber": 3,
+    "question": "What makes sunsets especially effective at triggering awe, according to Jennifer Stellar?",
+    "options": [
+      { "label": "A", "text": "Their beauty is immersive, large in scale, and unusual compared with the normal sky." },
+      { "label": "B", "text": "They appear only once a year and are rare to observe." },
+      { "label": "C", "text": "They completely erase people's memories of negative daily events." },
+      { "label": "D", "text": "They rely on human achievements rather than natural wonders." }
+    ],
+    "correctAnswer": "A",
+    "relatedParagraphId": "p004",
+    "relatedSentenceId": "s021",
+    "explanation": "第 4 段第 21 句引用 Jennifer Stellar 的话指出，落日之美极具沉浸感、尺度宏大且有别于日常天空的寻常模样（incredibly immersive, large in size and unusual），因此能自然触发敬畏感。"
+  },
+  {
+    "id": "rq_04",
+    "questionNumber": 4,
+    "question": "What social effect of experiencing awe is emphasized in the passage?",
+    "options": [
+      { "label": "A", "text": "It makes people avoid volunteering and group activities." },
+      { "label": "B", "text": "It deepens negative thinking cycles during quiet moments." },
+      { "label": "C", "text": "It inspires prosocial and altruistic behaviour, making people kinder." },
+      { "label": "D", "text": "It reduces curiosity about faith, virtue, and visual art." }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p005",
+    "relatedSentenceId": "s023",
+    "explanation": "第 3 段（s016）和第 5 段（s023）均呼应指出，敬畏感引发的视角转换会激发更多亲社会行为与利他善意（prosocial / altruistic behaviour），甚至让人变得更善良。"
+  }
+]

@@ -52,6 +52,31 @@ function normalizeArrayPayload<T = unknown>(val: unknown, nestedKey?: string): T
   return [];
 }
 
+function normalizeVocabArrayPayload(val: unknown): ArticleDetail['vocabDictionary'] {
+  if (Array.isArray(val)) return val as ArticleDetail['vocabDictionary'];
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    if (Array.isArray(obj.items)) return obj.items as ArticleDetail['vocabDictionary'];
+    return Object.entries(obj)
+      .filter(([, entry]) => Boolean(entry && typeof entry === 'object'))
+      .map(([key, entry]) => ({ id: key, ...(entry as Record<string, unknown>) })) as ArticleDetail['vocabDictionary'];
+  }
+  return [];
+}
+
+function toVocabRecordForImport(val: unknown): unknown {
+  if (Array.isArray(val)) {
+    const record: Record<string, unknown> = {};
+    for (const item of val) {
+      if (item && typeof item === 'object' && 'id' in item && typeof (item as { id: unknown }).id === 'string') {
+        record[(item as { id: string }).id] = item;
+      }
+    }
+    return record;
+  }
+  return val;
+}
+
 export function normalizeArticleListItem(raw: Record<string, unknown>): ArticleListItem {
   const articleId = String(raw.articleId ?? raw.article_id ?? raw.id ?? '');
   return {
@@ -75,7 +100,8 @@ export function normalizeArticleDetail(raw: Record<string, unknown>): ArticleDet
     ? ((raw.article_ast ?? raw.articleAst) as Record<string, unknown>)
     : null;
   const ast = validateArticleAST(astRaw);
-  const translations = ast.success ? validateSentenceTranslations(raw.sentenceTranslations, ast.data) : undefined;
+  const rawTranslations = raw.sentenceTranslations ?? raw.sentence_translations;
+  const translations = ast.success ? validateSentenceTranslations(rawTranslations, ast.data) : undefined;
   const timelineRaw = isNonEmptyObject(raw.audio_timeline ?? raw.audioTimeline)
     ? ((raw.audio_timeline ?? raw.audioTimeline) as Record<string, unknown>)
     : null;
@@ -135,7 +161,7 @@ export function normalizeArticleDetail(raw: Record<string, unknown>): ArticleDet
     articleAst: astRaw as unknown as ArticleDetail['articleAst'],
     sentenceTranslations: translations?.success ? translations.data : null,
     structureMindmap: structureRaw as unknown as ArticleDetail['structureMindmap'],
-    vocabDictionary: normalizeArrayPayload(raw.vocab_dictionary ?? raw.vocabDictionary, 'items'),
+    vocabDictionary: normalizeVocabArrayPayload(raw.vocab_dictionary ?? raw.vocabDictionary),
     difficultSentences: normalizeArrayPayload(raw.difficult_sentences ?? raw.difficultSentences, 'items'),
     patterns: normalizeArrayPayload(raw.patterns, 'patterns'),
     clozeExercises: normalizeArrayPayload(raw.cloze_exercises ?? raw.clozeExercises, 'items'),
@@ -247,11 +273,15 @@ export function createTeacherArticlesService(api: EatApiClient = defaultApiClien
   };
 
   const importDraft = async (payload: ImportEightResourcesInput): Promise<{ articleId: string; revision: number }> => {
+    const normalizedPayload: ImportEightResourcesInput = {
+      ...payload,
+      vocabDictionary: toVocabRecordForImport(payload.vocabDictionary),
+    };
     const res = await api.request<{ articleId?: string; article_id?: string; revision?: number | string }>(
       '/api/teacher/articles/import',
       {
         method: 'POST',
-        body: payload,
+        body: normalizedPayload,
       }
     );
     return {

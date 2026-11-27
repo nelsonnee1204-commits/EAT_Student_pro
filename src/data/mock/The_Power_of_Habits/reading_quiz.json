@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rq_01",
+    "questionNumber": 1,
+    "question": "According to the first paragraph, what is true about our daily actions?",
+    "options": [
+      { "label": "A", "text": "Almost all of them are carefully weighed by common sense." },
+      { "label": "B", "text": "Over 40 percent of them are habits rather than deliberate decisions." },
+      { "label": "C", "text": "Only negative behaviors are controlled by our brains." },
+      { "label": "D", "text": "People easily notice every habit that shapes their daily life." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p001",
+    "relatedSentenceId": "s004",
+    "explanation": "第 1 段第 4 句明确指出：每天所做行为中超过 40% 并非真正有意识的决定，而是习惯（aren't actual decisions, but habits）。"
+  },
+  {
+    "id": "rq_02",
+    "questionNumber": 2,
+    "question": "In the habit loop, what serves as the \"reward\"?",
+    "options": [
+      { "label": "A", "text": "A specific location, time of day, or emotional state." },
+      { "label": "B", "text": "Activities such as watching TV or eating chocolate." },
+      { "label": "C", "text": "The release of pleasure chemicals in the brain caused by the routine." },
+      { "label": "D", "text": "The conscious effort to break a loop down into parts." }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p002",
+    "relatedSentenceId": "s009",
+    "explanation": "第 2 段依次拆解了习惯回路三要素：地点/时间/情绪是诱因（trigger），看电视/吃巧克力等行为是惯例动作（routine），而大脑因惯例动作释放愉悦化学物质则是奖赏（reward）。"
+  },
+  {
+    "id": "rq_03",
+    "questionNumber": 3,
+    "question": "Why can habit automatization work to our advantage?",
+    "options": [
+      { "label": "A", "text": "It forces the brain to relearn every basic task from scratch." },
+      { "label": "B", "text": "It saves mental effort and frees up energy for other tasks." },
+      { "label": "C", "text": "It helps the brain tell good habits from bad ones automatically." },
+      { "label": "D", "text": "It prevents neurological cravings from forming." }
+    ],
+    "correctAnswer": "B",
+    "relatedParagraphId": "p004",
+    "relatedSentenceId": "s015",
+    "explanation": "第 4 段指出，习惯写入大脑结构后让我们不必凡事重学（save us a lot of effort），行为自动化能释放出精力（free up energy）用于其他任务，这正是可加利用的优势。"
+  },
+  {
+    "id": "rq_04",
+    "questionNumber": 4,
+    "question": "What does the author advise us to do in order to change a bad habit?",
+    "options": [
+      { "label": "A", "text": "Wait for the brain to distinguish good habits from bad ones." },
+      { "label": "B", "text": "Eliminate all triggers such as locations and emotional states." },
+      { "label": "C", "text": "Intentionally interrupt the bad habit and replace it with new routines." },
+      { "label": "D", "text": "Avoid repeating any desired action too many times." }
+    ],
+    "correctAnswer": "C",
+    "relatedParagraphId": "p005",
+    "relatedSentenceId": "s018",
+    "explanation": "第 5 段强调，大脑无法自行分辨好坏习惯，只有刻意对抗坏习惯、打断旧模式并用新惯例动作取而代之（interrupt it and replace it with new routines），才能实现积极改变。"
+  }
+]

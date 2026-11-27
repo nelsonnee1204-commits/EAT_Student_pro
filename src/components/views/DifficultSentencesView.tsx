@@ -6,10 +6,12 @@
 import React, { useState, useEffect } from 'react';
 import { ThemeStyle, DeviceType } from '../../types/article';
 import { difficultSentenceList } from '../../data/articleData';
+import { mockRepository } from '../../services/mockRepository';
 import { themeMap } from '../../utils/themeConfig';
 import { audioEngine } from '../../services/audioEngine';
 import { speechEngine } from '../../services/vocabService';
-import { Volume2, Layers, BookOpen, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ThreeLayerSentencePlayer } from './ThreeLayerSentencePlayer';
+import { Volume2, Layers } from 'lucide-react';
 
 interface DifficultSentencesViewProps {
   theme: ThemeStyle;
@@ -27,15 +29,30 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
   const currentTheme = themeMap[theme];
   const [selectedTabIndex, setSelectedTabIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [diagramMode, setDiagramMode] = useState<'animated' | 'legacy'>('animated');
 
-  const currentDiff = difficultSentenceList[selectedTabIndex] || difficultSentenceList[0];
+  const rawCurrentDiff = difficultSentenceList[selectedTabIndex] || difficultSentenceList[0];
+  const prototypeMatch =
+    rawCurrentDiff && !rawCurrentDiff.threeLayerAnalysis
+      ? mockRepository
+          .getDifficultSentences()
+          .find(
+            (m) =>
+              m.threeLayerAnalysis &&
+              m.text.trim().toLowerCase() === rawCurrentDiff.text.trim().toLowerCase(),
+          )
+      : undefined;
+  const currentDiff =
+    rawCurrentDiff && !rawCurrentDiff.threeLayerAnalysis && prototypeMatch?.threeLayerAnalysis
+      ? { ...rawCurrentDiff, threeLayerAnalysis: prototypeMatch.threeLayerAnalysis }
+      : rawCurrentDiff;
 
   useEffect(() => {
     if (!currentDiff) {
       setIsPlaying(false);
       return;
     }
-    const unsubscribe = audioEngine.subscribe(state => {
+    const unsubscribe = audioEngine.subscribe((state) => {
       const isTargetSentence = state.activeSentenceId === currentDiff.sentenceId;
       setIsPlaying(state.status === 'playing' && isTargetSentence);
     });
@@ -45,6 +62,11 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
   useEffect(() => {
     return () => {
       audioEngine.clearPlaybackCache();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {}
+      }
     };
   }, []);
 
@@ -56,14 +78,27 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
     );
   }
 
-  const handleSelectTab = (index: number) => {
+  const hasThreeLayer = Boolean(currentDiff.threeLayerAnalysis);
+  const hasLegacyHtml = Boolean(currentDiff.detailHtmlView);
+  const showAnimated = hasThreeLayer && (diagramMode === 'animated' || !hasLegacyHtml);
+
+  const stopAnyVoice = () => {
     speechEngine.stop();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
+  };
+
+  const handleSelectTab = (index: number) => {
+    stopAnyVoice();
     audioEngine.clearPlaybackCache();
     setSelectedTabIndex(index);
   };
 
   const handlePlayAudio = (sentenceId: string) => {
-    speechEngine.stop();
+    stopAnyVoice();
     if (isPlaying) {
       audioEngine.clearPlaybackCache();
       setIsPlaying(false);
@@ -78,36 +113,39 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col overflow-y-auto p-3.5 md:p-6 space-y-4 max-w-5xl mx-auto">
-      {/* Top Header & Page Tabs: 难句1, 难句2, 难句3 */}
+    <div className="w-full flex-1 flex flex-col overflow-y-auto p-3.5 md:p-6 space-y-5 max-w-5xl mx-auto">
+      {/* Top Header & Sentence Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/70 dark:border-slate-800">
         <div>
-          <h2 className={`text-lg md:text-xl font-bold ${currentTheme.textHeading} flex items-center gap-2 font-display`}>
-            <span>🧩</span>
-            <span>难句精解 · 分层结构透析</span>
+          <h2 className={`text-lg md:text-xl font-bold ${currentTheme.textHeading} font-display`}>
+            难句精解 · 三层阅读法动态透视
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            采用三层阅读法剖析主干、修饰线与从句内部构造
+            主干 S-V-O → 修饰连线 → 从句内部主谓宾 → 合拢顺译
           </p>
         </div>
 
-        {/* Dynamic Sentence Tabs: 难句1, 难句2, 难句3 */}
-        <div className="flex items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl shrink-0">
+        {/* Dynamic Sentence Tabs */}
+        <div className="flex items-center gap-1 bg-slate-200/70 dark:bg-slate-800/80 p-1 rounded-xl shrink-0">
           {difficultSentenceList.map((item, index) => {
             const isTabActive = selectedTabIndex === index;
             return (
               <button
                 key={item.id}
                 onClick={() => handleSelectTab(index)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                   isTabActive
-                    ? `${currentTheme.accentBtn} shadow-sm font-bold scale-[1.02]`
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10'
+                    ? `${currentTheme.accentBtn} shadow-xs font-bold`
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-white/10'
                 }`}
                 title={`查看难句 ${index + 1} (${item.sentenceId.toUpperCase()})`}
               >
-                <span>难句{index + 1}</span>
-                <span className={`text-[10px] px-1 py-0.2 rounded font-mono ${isTabActive ? 'bg-white/20 text-white' : 'opacity-60'}`}>
+                <span>难句 {index + 1}</span>
+                <span
+                  className={`text-[10px] font-mono tabular-nums ${
+                    isTabActive ? 'opacity-90' : 'opacity-60'
+                  }`}
+                >
                   {item.sentenceId.toUpperCase()}
                 </span>
               </button>
@@ -116,65 +154,98 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
         </div>
       </div>
 
-      {/* 1. 先显示：原文即 text */}
-      <div className={`p-4 md:p-5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} space-y-3`}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/50">
-              难句 0{selectedTabIndex + 1} 原文
+      {/* 1. 原文卡片 */}
+      <div
+        className={`p-4 md:p-5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} space-y-3`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span className="font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums">
+              难句 0{selectedTabIndex + 1}
             </span>
-            <span className="text-[11px] font-mono text-slate-400">
-              对应文章句段 {currentDiff.sentenceId.toUpperCase()}
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">
+              句段 {currentDiff.sentenceId.toUpperCase()}
             </span>
+            {device === 'pad' && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>点按片段可钻取从句结构</span>
+              </>
+            )}
           </div>
 
-          {/* Audio Player Button */}
           <button
             onClick={() => handlePlayAudio(currentDiff.sentenceId)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all shadow-xs cursor-pointer ${
               isPlaying
                 ? 'bg-emerald-600 text-white ring-2 ring-emerald-400/40'
                 : `${currentTheme.accentBtn}`
             }`}
-            title="播放本句标准原声音频"
+            title="播放本句标准英文原声"
           >
-            <Volume2 className={`w-3.5 h-3.5 ${isPlaying ? 'animate-pulse' : ''}`} />
+            <Volume2 className="w-3.5 h-3.5" />
             <span>{isPlaying ? '正在播放原声...' : '播放原声'}</span>
           </button>
         </div>
 
-        {/* English Sentence Text */}
-        <blockquote className="text-base md:text-lg font-medium text-slate-900 dark:text-slate-50 leading-relaxed font-display border-l-3 border-indigo-500 pl-3 py-0.5">
-          "{currentDiff.text}"
+        <blockquote className="text-base md:text-lg font-medium text-slate-900 dark:text-slate-50 leading-relaxed font-display bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 rounded-xl px-4 py-3">
+          “{currentDiff.text}”
         </blockquote>
-
-        {/* Translation and Key Grammar Hint */}
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-          <div className="text-slate-600 dark:text-slate-300">
-            <strong className="text-slate-900 dark:text-white">中文意译：</strong>
-            <span>{currentDiff.translation}</span>
-          </div>
-          <div className="text-slate-600 dark:text-slate-300">
-            <strong className="text-indigo-600 dark:text-indigo-400">语法亮点：</strong>
-            <span>{currentDiff.highlight}</span>
-          </div>
-        </div>
       </div>
 
-      {/* 2. 然后在显示 detailHtmlView */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
-          <span className="flex items-center gap-1.5">
+      {/* 2. 三层阅读法动画播放器（优先）或兼容静态图解 */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
             <Layers className="w-3.5 h-3.5 text-indigo-500" />
-            <span>定语从句分层结构与三层阅读解析图</span>
+            <span>
+              {showAnimated
+                ? 'V2.0 结构化动态精讲舞台（可逐步点击或自动语音同步演示）'
+                : 'V1.0 静态分层结构图解（兼容模式）'}
+            </span>
           </span>
-          <span className="text-[11px] opacity-75">
-            支持横向拖拽与手势平移查看完整逻辑链
-          </span>
+
+          {hasThreeLayer && hasLegacyHtml && (
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-xs">
+              <button
+                type="button"
+                onClick={() => setDiagramMode('animated')}
+                className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  showAnimated
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                动态三层精讲
+              </button>
+              <button
+                type="button"
+                onClick={() => setDiagramMode('legacy')}
+                className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  !showAnimated
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300'
+                }`}
+              >
+                静态全景图
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Render HTML / SVG diagram inside isolated iframe with tab switch transition */}
-        {currentDiff.detailHtmlView ? (
+        {showAnimated ? (
+          <ThreeLayerSentencePlayer
+            key={`three-layer-${currentDiff.id}`}
+            sentence={currentDiff}
+            theme={theme}
+            reducedMotion={reducedMotion}
+            onStopExternalAudio={() => {
+              audioEngine.clearPlaybackCache();
+              speechEngine.stop();
+            }}
+          />
+        ) : hasLegacyHtml ? (
           <div
             key={`detail-view-${currentDiff.id}`}
             className={`w-full rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-md bg-white ${

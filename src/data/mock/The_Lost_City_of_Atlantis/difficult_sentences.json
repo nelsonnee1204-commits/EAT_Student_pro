@@ -1,0 +1,430 @@
+[
+  {
+    "id": "diff_01",
+    "sentenceId": "s011",
+    "text": "In 2004, explorer Robert Sarmast reported finding the remains of a city under the sea near Cyprus.",
+    "translation": "2004 年，探险家罗伯特·萨尔马斯特报告称，在塞浦路斯附近的海底发现了一座城市的遗迹。",
+    "highlight": "report doing 动名词宾语 + 句首时间状语 + 句尾双层地点状语/后置定语叠加。",
+    "notes": "先抓住主干 explorer Robert Sarmast reported finding the remains of a city，再看句首时间与句尾由大到小的海底位置信息。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "In 2004," },
+        { "id": "seg2", "text": "explorer Robert Sarmast" },
+        { "id": "seg3", "text": "reported" },
+        { "id": "seg4", "text": "finding the remains of a city" },
+        { "id": "seg5", "text": "under the sea" },
+        { "id": "seg6", "text": "near Cyprus." }
+      ],
+      "backbone": {
+        "formula": "explorer Robert Sarmast (S) + reported (V) + finding the remains of a city (O·动名词短语)",
+        "summary": "探险家萨尔马斯特报告发现了古城遗迹",
+        "nodes": [
+          { "segmentId": "seg2", "role": "S", "label": "主语（头衔+人名）" },
+          { "segmentId": "seg3", "role": "V", "label": "谓语 V（报告称）" },
+          { "segmentId": "seg4", "role": "O", "label": "动名词宾语" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg1"],
+          "kind": "adverbial",
+          "label": "时间状语（可删） · 在 2004 年",
+          "targetSegmentId": "seg3",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg5", "seg6"],
+          "kind": "attributive",
+          "label": "地点叠置修饰 · 塞浦路斯附近的海底",
+          "targetSegmentId": "seg4",
+          "deletable": true,
+          "detailId": "cl_02"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "句首时间状语 In 2004",
+          "connectorNote": "年份前用介词 In，置于句首交代发现的时间背景",
+          "innerTokens": [
+            { "text": "In", "role": "CONN", "label": "时间介词" },
+            { "text": "2004", "role": "ADV", "label": "具体年份" }
+          ],
+          "grammarSummary": "先跨过年份状语直接找人名主语和谓语 reported。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "双层地点介词短语（under the sea + near Cyprus）",
+          "connectorNote": "两个介词短语连续接在 city/finding 后，英语先小地点（海底）后大范围（塞浦路斯附近）",
+          "innerTokens": [
+            { "text": "under the sea", "role": "ADV", "label": "垂直位置（海底）" },
+            { "text": "near Cyprus", "role": "ADV", "label": "地理区域（塞浦路斯附近）" }
+          ],
+          "grammarSummary": "翻译时按照中文习惯倒序整合：塞浦路斯附近的海底。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "a11_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "先剥离时间与地点，锁定主谓宾",
+          "focusSegmentIds": ["seg2", "seg3", "seg4"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4500,
+          "narrationText": "抓主干：Robert Sarmast reported finding the remains，萨尔马斯特报告发现了城市遗迹。"
+        },
+        {
+          "stepId": "a11_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "时间状语修饰谓语，双层地点限定遗址位置",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "highlightModifierIds": ["mod1", "mod2"],
+          "startMs": 4500,
+          "endMs": 9200,
+          "narrationText": "看连线：句首 In 2004 说明时间，句尾两个介词短语逐层定位遗址。"
+        },
+        {
+          "stepId": "a11_step3a",
+          "stage": 3,
+          "badge": "3 · 片段①",
+          "title": "确认时间背景 In 2004",
+          "focusSegmentIds": ["seg1"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 9200,
+          "endMs": 13000,
+          "narrationText": "看句首片段：In 2004 交代了事件发生的年份。"
+        },
+        {
+          "stepId": "a11_step3b",
+          "stage": 3,
+          "badge": "3 · 片段⑤⑥",
+          "title": "合并地点叠置 under the sea near Cyprus",
+          "focusSegmentIds": ["seg5", "seg6"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 13000,
+          "endMs": 17500,
+          "narrationText": "看句尾片段：under the sea 和 near Cyprus 连用，意为塞浦路斯附近海底。"
+        },
+        {
+          "stepId": "a11_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "showTranslation": true,
+          "startMs": 17500,
+          "endMs": 22000,
+          "narrationText": "整句顺译：2004 年，探险家萨尔马斯特报告在塞浦路斯附近海底发现了古城遗迹。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 22000,
+        "cues": [
+          { "stepId": "a11_step1", "startMs": 0, "endMs": 4500 },
+          { "stepId": "a11_step2", "startMs": 4500, "endMs": 9200 },
+          { "stepId": "a11_step3a", "startMs": 9200, "endMs": 13000 },
+          { "stepId": "a11_step3b", "startMs": 13000, "endMs": 17500 },
+          { "stepId": "a11_step4", "startMs": 17500, "endMs": 22000 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff_02",
+    "sentenceId": "s012",
+    "text": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+    "translation": "然而，萨尔马斯特与其他科学家后来意识到，他在海底发现的那些构造是天然形成的，而非人造的。",
+    "highlight": "realize (that) 宾语从句中套嵌省略关系词的定语从句 he found under the sea + A, not B 对比表语。",
+    "notes": "宾语从句省略了 that，定语从句也省略了 that/which；认清 the structures ... were natural 才能不迷失。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "However," },
+        { "id": "seg2", "text": "Sarmast and other scientists later" },
+        { "id": "seg3", "text": "realized" },
+        { "id": "seg4", "text": "the structures" },
+        { "id": "seg5", "text": "he found under the sea" },
+        { "id": "seg6", "text": "were natural, not man-made." }
+      ],
+      "backbone": {
+        "formula": "Sarmast and other scientists (S) + realized (V) + [the structures ... were natural, not man-made] (O·宾语从句)",
+        "summary": "科学家们后来意识到这些构造是天然的",
+        "nodes": [
+          { "segmentId": "seg2", "role": "S", "label": "并列主语 S" },
+          { "segmentId": "seg3", "role": "V", "label": "主句谓语 V" },
+          { "segmentId": "seg4", "role": "O", "label": "从句主语" },
+          { "segmentId": "seg6", "role": "C", "label": "从句系表结构" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg1"],
+          "kind": "adverbial",
+          "label": "转折连接副词（可删） · 然而",
+          "targetSegmentId": null,
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg5"],
+          "kind": "attributive",
+          "label": "定语从句（省关系词） · 他在海底发现的",
+          "targetSegmentId": "seg4",
+          "deletable": true,
+          "detailId": "cl_02"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "句首转折词 However",
+          "connectorNote": "However 后接逗号，表示与前文“发现城市遗迹”形成事实反转",
+          "innerTokens": [
+            { "text": "However", "role": "CONN", "label": "转折副词" }
+          ],
+          "grammarSummary": "阅读时看到 However 要预期后文推翻或修正前句观点。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "嵌套定语从句 (that) he found under the sea",
+          "connectorNote": "the structures 与 he found 相连且无连词，因关系代词 that/which 在从句中作 found 的宾语而省略",
+          "innerTokens": [
+            { "text": "(that/which)", "role": "CONN", "label": "省略关系代词" },
+            { "text": "he", "role": "S", "label": "定从主语" },
+            { "text": "found", "role": "V", "label": "定从谓语" },
+            { "text": "under the sea", "role": "ADV", "label": "地点状语" }
+          ],
+          "grammarSummary": "跳过这段定语修饰，即可把 the structures 和后面的 were natural 顺畅接通。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "a12_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "跳过定语从句，锁定主句与宾从主干",
+          "focusSegmentIds": ["seg2", "seg3", "seg4", "seg6"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4800,
+          "narrationText": "抓主干：scientists realized the structures were natural, not man-made，科学家意识到构造是天然而非人造的。"
+        },
+        {
+          "stepId": "a12_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "转折副词引出反转，定语从句挂载到 structures",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "highlightModifierIds": ["mod1", "mod2"],
+          "startMs": 4800,
+          "endMs": 9200,
+          "narrationText": "看连线：However 提示反转，中间短句回指修饰前面的 structures。"
+        },
+        {
+          "stepId": "a12_step3a",
+          "stage": 3,
+          "badge": "3 · 片段①",
+          "title": "识别转折信号词 However",
+          "focusSegmentIds": ["seg1"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 9200,
+          "endMs": 12800,
+          "narrationText": "看句首片段：However 引出认知反转，推翻此前“发现古城”的判断。"
+        },
+        {
+          "stepId": "a12_step3b",
+          "stage": 3,
+          "badge": "3 · 片段⑤",
+          "title": "拆解省略关系词的定语从句 he found under the sea",
+          "focusSegmentIds": ["seg5"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 12800,
+          "endMs": 17600,
+          "narrationText": "看片段五：he found under the sea 省去了关系代词 that，修饰哪些海底构造。"
+        },
+        {
+          "stepId": "a12_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
+          "showTranslation": true,
+          "startMs": 17600,
+          "endMs": 22400,
+          "narrationText": "整句顺译：然而，萨尔马斯特和其他科学家后来意识到，他在海底发现的构造是天然的，并非人造。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 22400,
+        "cues": [
+          { "stepId": "a12_step1", "startMs": 0, "endMs": 4800 },
+          { "stepId": "a12_step2", "startMs": 4800, "endMs": 9200 },
+          { "stepId": "a12_step3a", "startMs": 9200, "endMs": 12800 },
+          { "stepId": "a12_step3b", "startMs": 12800, "endMs": 17600 },
+          { "stepId": "a12_step4", "startMs": 17600, "endMs": 22400 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff_03",
+    "sentenceId": "s013",
+    "text": "Mark Adams, author of the 2016 book Meet Me in Atlantis believes the city was in Morocco.",
+    "translation": "2016 年出版的《在亚特兰蒂斯遇见我》一书的作者马克·亚当斯认为，这座城市当时位于摩洛哥。",
+    "highlight": "人名后插入较长同位语（内含书名）隔开主谓 + believes (that) 宾语从句。",
+    "notes": "长同位语 author of the 2016 book Meet Me in Atlantis 隔开了主语 Mark Adams 与谓语 believes，先跳过同位语直取主谓。",
+    "threeLayerAnalysis": {
+      "schemaVersion": "2.0",
+      "segments": [
+        { "id": "seg1", "text": "Mark Adams," },
+        { "id": "seg2", "text": "author of the 2016 book Meet Me in Atlantis" },
+        { "id": "seg3", "text": "believes" },
+        { "id": "seg4", "text": "the city" },
+        { "id": "seg5", "text": "was in Morocco." }
+      ],
+      "backbone": {
+        "formula": "Mark Adams (S) + believes (V) + [the city was in Morocco] (O·宾语从句)",
+        "summary": "马克·亚当斯认为这座城市位于摩洛哥",
+        "nodes": [
+          { "segmentId": "seg1", "role": "S", "label": "主句主语（人名）" },
+          { "segmentId": "seg3", "role": "V", "label": "主句谓语 V（单数第三人称）" },
+          { "segmentId": "seg4", "role": "O", "label": "宾从主语" },
+          { "segmentId": "seg5", "role": "C", "label": "宾从系表" }
+        ]
+      },
+      "modifiers": [
+        {
+          "id": "mod1",
+          "segmentIds": ["seg2"],
+          "kind": "appositive",
+          "label": "同位语（可删） · 补充介绍 Mark Adams 的身份与著作",
+          "targetSegmentId": "seg1",
+          "deletable": true,
+          "detailId": "cl_01"
+        },
+        {
+          "id": "mod2",
+          "segmentIds": ["seg4", "seg5"],
+          "kind": "complement",
+          "label": "宾语从句（省 that） · 说明亚当斯的具体观点",
+          "targetSegmentId": "seg3",
+          "deletable": false,
+          "detailId": "cl_02"
+        }
+      ],
+      "clauseDetails": [
+        {
+          "id": "cl_01",
+          "modifierId": "mod1",
+          "title": "名词短语同位语 author of the 2016 book ...",
+          "connectorNote": "紧跟人名 Mark Adams 之后，解释“他是谁”，内部还包含书名 Meet Me in Atlantis",
+          "innerTokens": [
+            { "text": "author", "role": "S", "label": "中心名词（作者）" },
+            { "text": "of the 2016 book", "role": "ATT", "label": "所属介词短语" },
+            { "text": "Meet Me in Atlantis", "role": "ATT", "label": "书名（作同位语）" }
+          ],
+          "grammarSummary": "遇人名后出现头衔短语时，先跳过直接找动词 believes（注意单三与主语一致）。"
+        },
+        {
+          "id": "cl_02",
+          "modifierId": "mod2",
+          "title": "省略 that 的宾语从句（the city was in Morocco）",
+          "connectorNote": "谓语 believes 后直接跟完整小句作宾语，省去引导词 that",
+          "innerTokens": [
+            { "text": "(that)", "role": "CONN", "label": "省略引导词" },
+            { "text": "the city", "role": "S", "label": "从句主语" },
+            { "text": "was", "role": "V", "label": "从句系动词" },
+            { "text": "in Morocco", "role": "C", "label": "地点表语" }
+          ],
+          "grammarSummary": "交代假说核心内容：摩洛哥位置说。"
+        }
+      ],
+      "walkthroughSteps": [
+        {
+          "stepId": "a13_step1",
+          "stage": 1,
+          "badge": "1 · 主干",
+          "title": "跨越长同位语，把主语与谓语 believes 接通",
+          "focusSegmentIds": ["seg1", "seg3", "seg4", "seg5"],
+          "dimDeletable": true,
+          "startMs": 0,
+          "endMs": 4500,
+          "narrationText": "抓主干：Mark Adams believes the city was in Morocco，亚当斯认为这座城在摩洛哥。"
+        },
+        {
+          "stepId": "a13_step2",
+          "stage": 2,
+          "badge": "2 · 连线",
+          "title": "同位语回指人名，宾语从句挂载到 believes",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
+          "highlightModifierIds": ["mod1", "mod2"],
+          "startMs": 4500,
+          "endMs": 9000,
+          "narrationText": "看连线：中间书名同位语补充亚当斯身份，后面从句说明他相信的内容。"
+        },
+        {
+          "stepId": "a13_step3a",
+          "stage": 3,
+          "badge": "3 · 片段②",
+          "title": "拆解同位语 author of the 2016 book Meet Me in Atlantis",
+          "focusSegmentIds": ["seg2"],
+          "highlightModifierIds": ["mod1"],
+          "focusClauseId": "cl_01",
+          "startMs": 9000,
+          "endMs": 13600,
+          "narrationText": "看片段二：author 紧跟人名作同位语，说明他是 2016 年那本书的作者。"
+        },
+        {
+          "stepId": "a13_step3b",
+          "stage": 3,
+          "badge": "3 · 片段④⑤",
+          "title": "拆解宾语从句 the city was in Morocco",
+          "focusSegmentIds": ["seg4", "seg5"],
+          "highlightModifierIds": ["mod2"],
+          "focusClauseId": "cl_02",
+          "startMs": 13600,
+          "endMs": 17600,
+          "narrationText": "看句尾片段：省去了引导词 that，the city 主语，was in Morocco 系表位置。"
+        },
+        {
+          "stepId": "a13_step4",
+          "stage": 4,
+          "badge": "4 · 顺译",
+          "title": "合拢全句自然顺译",
+          "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
+          "showTranslation": true,
+          "startMs": 17600,
+          "endMs": 22200,
+          "narrationText": "整句顺译：2016 年《在亚特兰蒂斯遇见我》的作者马克·亚当斯认为，这座城当时就在摩洛哥。"
+        }
+      ],
+      "narrationAudio": {
+        "durationMs": 22200,
+        "cues": [
+          { "stepId": "a13_step1", "startMs": 0, "endMs": 4500 },
+          { "stepId": "a13_step2", "startMs": 4500, "endMs": 9000 },
+          { "stepId": "a13_step3a", "startMs": 9000, "endMs": 13600 },
+          { "stepId": "a13_step3b", "startMs": 13600, "endMs": 17600 },
+          { "stepId": "a13_step4", "startMs": 17600, "endMs": 22200 }
+        ]
+      }
+    }
+  }
+]

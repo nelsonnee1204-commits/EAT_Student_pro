@@ -14,6 +14,7 @@ import {
   ReadingQuizItem,
 } from '../types/article';
 import { ActiveArticleBundle } from '../types/console';
+import type { SentenceTranslation, SentenceTranslations } from '../contracts/backend/contentSchema';
 import { mockRepository } from '../services/mockRepository';
 
 /**
@@ -49,6 +50,10 @@ export let clozeExerciseList: ClozeItem[] = mockRepository.getClozeExercises();
 // 9. 阅读理解测验题目
 export let readingQuizList: ReadingQuizItem[] = mockRepository.getReadingQuiz();
 
+// 10. 第 9 类独立资源：基于 sentenceId 的逐句中文译文
+export let sentenceTranslationsData: SentenceTranslations | null =
+  mockRepository.getSentenceTranslations();
+
 export function setActiveArticleData(bundle: ActiveArticleBundle): void {
   articleASTData = bundle.articleAST;
   structureData = bundle.structureData;
@@ -58,6 +63,7 @@ export function setActiveArticleData(bundle: ActiveArticleBundle): void {
   audioTimelineApproved = bundle.audioTimeline;
   clozeExerciseList = bundle.clozeExercises;
   readingQuizList = bundle.readingQuiz;
+  sentenceTranslationsData = bundle.sentenceTranslations ?? null;
 }
 
 export function resetActiveArticleDataToMock(): void {
@@ -69,6 +75,12 @@ export function resetActiveArticleDataToMock(): void {
   audioTimelineApproved = mockRepository.getAudioTimeline(true);
   clozeExerciseList = mockRepository.getClozeExercises();
   readingQuizList = mockRepository.getReadingQuiz();
+  sentenceTranslationsData = mockRepository.getSentenceTranslations();
+}
+
+export function getSentenceTranslation(sentenceId: string | null): SentenceTranslation | null {
+  if (!sentenceId || !sentenceTranslationsData?.items) return null;
+  return sentenceTranslationsData.items.find((item) => item.sentenceId === sentenceId) ?? null;
 }
 
 // Helper to extract full sentence plain text by sentenceId

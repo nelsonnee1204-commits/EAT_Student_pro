@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "1.0",
+  "resourceId": "structure_habits_001",
+  "articleVersionId": "draft-v2.0",
+  "type": "argument_structure",
+  "label": "现象揭示—回路拆解—机制深挖—重塑行动",
+  "root": {
+    "id": "struct_root",
+    "role": "thesis",
+    "label": "习惯塑造人生，理解并重塑“习惯回路”即可掌控改变",
+    "children": [
+      {
+        "id": "struct_p1",
+        "role": "thesis",
+        "label": "提出核心论点：日常 40% 以上行为由强大的习惯主导",
+        "paragraphRefs": [
+          "p001"
+        ]
+      },
+      {
+        "id": "struct_mechanism",
+        "role": "evidence_group",
+        "label": "剖析“习惯回路”运行与大脑节能机制",
+        "children": [
+          {
+            "id": "struct_p2",
+            "role": "example",
+            "label": "三要素回路：触发物 → 惯例动作 → 奖赏",
+            "paragraphRefs": [
+              "p002"
+            ]
+          },
+          {
+            "id": "struct_p3",
+            "role": "extension",
+            "label": "拆解回路逻辑：让“掌控与改写习惯”成为可能",
+            "paragraphRefs": [
+              "p003"
+            ]
+          },
+          {
+            "id": "struct_p4",
+            "role": "example",
+            "label": "神经节能优势：动作自动化释放大脑精力",
+            "paragraphRefs": [
+              "p004"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "struct_p5",
+        "role": "extension",
+        "label": "改变坏习惯法则：打断旧模式并替换新常规动作",
+        "paragraphRefs": [
+          "p005"
+        ]
+      },
+      {
+        "id": "struct_p6",
+        "role": "conclusion",
+        "label": "总结警示：大脑不辨好坏，必须主动塑造好习惯",
+        "paragraphRefs": [
+          "p006"
+        ]
+      }
+    ]
+  }
+}

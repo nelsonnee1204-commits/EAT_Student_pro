@@ -5,6 +5,20 @@
 
 export type ThemeStyle = 'minimal' | 'playful' | 'adventure' | 'modern';
 export type DeviceType = 'pad' | 'phone' | 'responsive';
+
+import type {
+  ThreeLayerBackboneRole,
+  ThreeLayerModifierKind,
+  ThreeLayerClauseTokenRole,
+  ThreeLayerSegment,
+  ThreeLayerBackboneNode,
+  ThreeLayerModifier,
+  ThreeLayerClauseToken,
+  ThreeLayerClauseDetail,
+  ThreeLayerWalkthroughStep,
+  ThreeLayerNarrationAudio,
+  ThreeLayerAnalysis,
+} from '../contracts/backend/contentSchema';
 export type ActiveView = 'reading' | 'vocabulary' | 'listening' | 'structure' | 'patterns' | 'writing' | 'workbench' | 'review';
 export type ReadingSubView = 'article' | 'difficult' | 'structure' | 'quiz'; // 文章听读 (article) | 难句精解 (difficult) | 结构导读 (structure) | 阅读测验 (quiz)
 export type VocabSubView = 'learn' | 'autoFlash' | 'spaced' | 'quiz' | 'expansion';
@@ -77,6 +91,20 @@ export interface PatternItem {
   practicePrompt: string;
 }
 
+export type {
+  ThreeLayerBackboneRole,
+  ThreeLayerModifierKind,
+  ThreeLayerClauseTokenRole,
+  ThreeLayerSegment,
+  ThreeLayerBackboneNode,
+  ThreeLayerModifier,
+  ThreeLayerClauseToken,
+  ThreeLayerClauseDetail,
+  ThreeLayerWalkthroughStep,
+  ThreeLayerNarrationAudio,
+  ThreeLayerAnalysis,
+};
+
 export interface DifficultSentence {
   id: string;
   sentenceId: string;
@@ -85,6 +113,7 @@ export interface DifficultSentence {
   highlight: string;
   notes: string;
   detailHtmlView?: string;
+  threeLayerAnalysis?: ThreeLayerAnalysis;
 }
 
 export interface SimilarWord {

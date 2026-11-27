@@ -28,6 +28,7 @@ const RESOURCE_OPTIONS: { key: ResourceKey; label: string }[] = [
   { key: 'clozeExercises', label: 'clozeExercises (听力完形)' },
   { key: 'readingQuiz', label: 'readingQuiz (阅读测验)' },
   { key: 'audioTimeline', label: 'audioTimeline (音频时间轴)' },
+  { key: 'sentenceTranslations', label: 'sentenceTranslations (逐句中文译文)' },
 ];
 
 export const CorrectAndPublishModal: React.FC<CorrectAndPublishModalProps> = ({
@@ -65,6 +66,8 @@ export const CorrectAndPublishModal: React.FC<CorrectAndPublishModalProps> = ({
         return detail.readingQuiz || [];
       case 'audioTimeline':
         return detail.audioTimeline || {};
+      case 'sentenceTranslations':
+        return detail.sentenceTranslations ?? null;
     }
   };
 

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "the-lost-city-of-atlantis",
+  "articleVersionId": "draft-v2.0",
+  "patterns": [
+    {
+      "id": "pattern_01",
+      "sourceSentenceId": "s011",
+      "sourceText": "In 2004, explorer Robert Sarmast reported finding the remains of a city under the sea near Cyprus.",
+      "chineseTranslation": "2004 年，探险家罗伯特·萨尔马斯特报告称在塞浦路斯附近的海底发现了一座城市的遗迹。",
+      "grammarHighlight": "report doing sth.（报告做过某事）后接动名词短语；the remains of a city 后叠加两层地点介词短语 under the sea + near Cyprus。",
+      "template": "In [Year], [Role/Person] reported finding X under/near Y.",
+      "example": "In 2012, marine researchers reported finding the remains of an ancient port beneath the Mediterranean Sea.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：用 “In [年份], [身份+人名] reported finding ...” 描述一项考古或科学发现"
+    },
+    {
+      "id": "pattern_02",
+      "sourceSentenceId": "s012",
+      "sourceText": "However, Sarmast and other scientists later realized the structures he found under the sea were natural, not man-made.",
+      "chineseTranslation": "然而，萨尔马斯特与其他科学家后来意识到，他在海底发现的那些构造是天然形成的，而非人造的。",
+      "grammarHighlight": "realize (that) 引导宾语从句；从句主语 the structures 后接省略关系代词 that 的定语从句 he found under the sea；句尾用 natural, not man-made 形成鲜明对照。",
+      "template": "However, scientists later realized the X they found were A, not B.",
+      "example": "However, historians later realized the markings they found on the stone were natural, not carved by humans.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：套用 “However, ... later realized the ... were A, not B.” 表达科研或调查中的认知反转"
+    },
+    {
+      "id": "pattern_03",
+      "sourceSentenceId": "s017",
+      "sourceText": "The purpose of the story may be to teach people not to be greedy.",
+      "chineseTranslation": "这个故事的用意，或许就是告诫人们不要贪婪。",
+      "grammarHighlight": "The purpose of ... may be to do sth.（……的目的可能是……），不定式作表语；teach sb. not to do sth.（告诫某人不要做某事）中 not 置于 to 之前。",
+      "template": "The purpose of X may be to teach people not to be Y.",
+      "example": "The purpose of this fable may be to teach people not to be overly proud.",
+      "reviewStatus": "AI_DRAFT",
+      "practicePrompt": "仿写任务：用 “The purpose of ... may be to teach people not to ...” 总结一个寓言或历史故事的警示意义"
+    }
+  ]
+}

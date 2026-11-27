@@ -1,0 +1,1046 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  ArrowRight,
+  Download,
+  CheckCircle2,
+} from 'lucide-react';
+import {
+  DifficultSentence,
+  ThemeStyle,
+  ThreeLayerBackboneNode,
+  ThreeLayerBackboneRole,
+  ThreeLayerModifier,
+  ThreeLayerModifierKind,
+  ThreeLayerClauseTokenRole,
+} from '../../types/article';
+import { themeMap } from '../../utils/themeConfig';
+import { triggerBlobDownload } from '../../utils/workbenchExport';
+
+interface ThreeLayerSentencePlayerProps {
+  sentence: DifficultSentence;
+  theme: ThemeStyle;
+  reducedMotion?: boolean;
+  onStopExternalAudio?: () => void;
+}
+
+interface SegmentArc {
+  id: string;
+  d: string;
+  color: string;
+  dashed: boolean;
+  labelX: number;
+  labelY: number;
+  label: string;
+}
+
+const BACKBONE_REST_STYLE: Record<
+  ThreeLayerBackboneRole,
+  { badge: string; box: string; deepBox: string; text: string }
+> = {
+  S: {
+    badge: 'S 主语',
+    box: 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400/80 text-emerald-950 dark:text-emerald-100',
+    deepBox: 'bg-emerald-700 dark:bg-emerald-600 border-emerald-800 dark:border-emerald-400 text-white shadow-lg',
+    text: 'text-emerald-700 dark:text-emerald-300',
+  },
+  V: {
+    badge: 'V 谓语',
+    box: 'bg-sky-50 dark:bg-sky-950/50 border-sky-400/80 text-sky-950 dark:text-sky-100',
+    deepBox: 'bg-sky-700 dark:bg-sky-600 border-sky-800 dark:border-sky-400 text-white shadow-lg',
+    text: 'text-sky-700 dark:text-sky-300',
+  },
+  O: {
+    badge: 'O 宾语',
+    box: 'bg-rose-50 dark:bg-rose-950/50 border-rose-400/80 text-rose-950 dark:text-rose-100',
+    deepBox: 'bg-rose-700 dark:bg-rose-600 border-rose-800 dark:border-rose-400 text-white shadow-lg',
+    text: 'text-rose-700 dark:text-rose-300',
+  },
+  C: {
+    badge: 'C 表/补语',
+    box: 'bg-teal-50 dark:bg-teal-950/50 border-teal-400/80 text-teal-950 dark:text-teal-100',
+    deepBox: 'bg-teal-700 dark:bg-teal-600 border-teal-800 dark:border-teal-400 text-white shadow-lg',
+    text: 'text-teal-700 dark:text-teal-300',
+  },
+  LINK: {
+    badge: '比较/连系',
+    box: 'bg-slate-100 dark:bg-slate-800 border-slate-400 text-slate-900 dark:text-slate-100',
+    deepBox: 'bg-slate-800 dark:bg-slate-600 border-slate-900 dark:border-slate-400 text-white shadow-lg',
+    text: 'text-slate-600 dark:text-slate-300',
+  },
+};
+
+const MODIFIER_STYLE: Record<
+  ThreeLayerModifierKind,
+  { short: string; stroke: string; lightBox: string; deepBox: string; badge: string }
+> = {
+  attributive: {
+    short: '定语',
+    stroke: '#d97706',
+    lightBox: 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-400/80 text-amber-950 dark:text-amber-100',
+    deepBox: 'bg-amber-700 dark:bg-amber-600 border-amber-900 dark:border-amber-300 text-white shadow-xl',
+    badge: 'text-amber-700 dark:text-amber-300',
+  },
+  adverbial: {
+    short: '状语',
+    stroke: '#4f46e5',
+    lightBox: 'bg-indigo-50/90 dark:bg-indigo-950/40 border-indigo-400/80 text-indigo-950 dark:text-indigo-100',
+    deepBox: 'bg-indigo-700 dark:bg-indigo-600 border-indigo-900 dark:border-indigo-300 text-white shadow-xl',
+    badge: 'text-indigo-700 dark:text-indigo-300',
+  },
+  complement: {
+    short: '补语',
+    stroke: '#0d9488',
+    lightBox: 'bg-teal-50/90 dark:bg-teal-950/40 border-teal-400/80 text-teal-950 dark:text-teal-100',
+    deepBox: 'bg-teal-700 dark:bg-teal-600 border-teal-900 dark:border-teal-300 text-white shadow-xl',
+    badge: 'text-teal-700 dark:text-teal-300',
+  },
+  appositive: {
+    short: '同位语',
+    stroke: '#0284c7',
+    lightBox: 'bg-sky-50/90 dark:bg-sky-950/40 border-sky-400/80 text-sky-950 dark:text-sky-100',
+    deepBox: 'bg-sky-700 dark:bg-sky-600 border-sky-900 dark:border-sky-300 text-white shadow-xl',
+    badge: 'text-sky-700 dark:text-sky-300',
+  },
+  parenthetical: {
+    short: '插入状语',
+    stroke: '#9333ea',
+    lightBox: 'bg-purple-50/90 dark:bg-purple-950/40 border-purple-400/80 text-purple-950 dark:text-purple-100',
+    deepBox: 'bg-purple-700 dark:bg-purple-600 border-purple-900 dark:border-purple-300 text-white shadow-xl',
+    badge: 'text-purple-700 dark:text-purple-300',
+  },
+  discourse: {
+    short: '转折连接',
+    stroke: '#64748b',
+    lightBox: 'bg-slate-100 dark:bg-slate-800 border-slate-400 text-slate-900 dark:text-slate-100',
+    deepBox: 'bg-slate-700 dark:bg-slate-600 border-slate-900 dark:border-slate-300 text-white shadow-xl',
+    badge: 'text-slate-600 dark:text-slate-300',
+  },
+};
+
+const CLAUSE_TOKEN_STYLE: Record<ThreeLayerClauseTokenRole, { tag: string; box: string }> = {
+  CONN: {
+    tag: '引导词',
+    box: 'bg-purple-50 dark:bg-purple-950/60 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-100',
+  },
+  S: {
+    tag: 'S 主语',
+    box: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100',
+  },
+  V: {
+    tag: 'V 谓语',
+    box: 'bg-sky-50 dark:bg-sky-950/60 border-sky-300 dark:border-sky-700 text-sky-900 dark:text-sky-100',
+  },
+  O: {
+    tag: 'O 宾语',
+    box: 'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100',
+  },
+  C: {
+    tag: 'C 表/补',
+    box: 'bg-teal-50 dark:bg-teal-950/60 border-teal-300 dark:border-teal-700 text-teal-900 dark:text-teal-100',
+  },
+  ADV: {
+    tag: '状语',
+    box: 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100',
+  },
+  ATTR: {
+    tag: '定语',
+    box: 'bg-orange-50 dark:bg-orange-950/60 border-orange-300 dark:border-orange-700 text-orange-900 dark:text-orange-100',
+  },
+};
+
+const MACRO_STAGES: { stage: 1 | 2 | 3 | 4; label: string }[] = [
+  { stage: 1, label: '1. 抓主干' },
+  { stage: 2, label: '2. 挂修饰' },
+  { stage: 3, label: '3. 逐段拆解' },
+  { stage: 4, label: '4. 合拢顺译' },
+];
+
+function formatSecShort(ms: number): string {
+  const clamped = Math.max(0, ms);
+  const secs = Math.floor(clamped / 1000);
+  const tenths = Math.floor((clamped % 1000) / 100);
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${tenths}`;
+}
+
+function formatSrtTime(ms: number): string {
+  const clamped = Math.max(0, Math.round(ms));
+  const h = Math.floor(clamped / 3600000);
+  const m = Math.floor((clamped % 3600000) / 60000);
+  const s = Math.floor((clamped % 60000) / 1000);
+  const rem = clamped % 1000;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(rem).padStart(3, '0')}`;
+}
+
+export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> = ({
+  sentence,
+  theme,
+  reducedMotion = false,
+  onStopExternalAudio,
+}) => {
+  const analysis = sentence.threeLayerAnalysis;
+  const currentTheme = themeMap[theme];
+
+  const steps = analysis?.walkthroughSteps || [];
+  const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
+  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
+  const [hoveredSegmentId, setHoveredSegmentId] = useState<string | null>(null);
+  const [stepProgress, setStepProgress] = useState<number>(0);
+
+  // Refs for measuring segment-to-segment SVG connector arcs
+  const stripAreaRef = useRef<HTMLDivElement | null>(null);
+  const segmentRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [segmentArcs, setSegmentArcs] = useState<SegmentArc[]>([]);
+
+  // Audio / timeline refs
+  const narrationAudioRef = useRef<HTMLAudioElement | null>(null);
+  const playSessionRef = useRef<number>(0);
+  const timerRef = useRef<number | null>(null);
+  const progressRafRef = useRef<number | null>(null);
+
+  const currentStep = steps[activeStepIndex] || steps[0];
+  const currentStage = currentStep?.stage || 1;
+
+  const backboneBySegment = useMemo(() => {
+    const map = new Map<string, ThreeLayerBackboneNode>();
+    analysis?.backbone.nodes.forEach((n) => map.set(n.segmentId, n));
+    return map;
+  }, [analysis]);
+
+  const modifierBySegment = useMemo(() => {
+    const map = new Map<string, ThreeLayerModifier>();
+    analysis?.modifiers.forEach((m) => {
+      m.segmentIds.forEach((segId) => map.set(segId, m));
+    });
+    return map;
+  }, [analysis]);
+
+  // Precompute calibrated [startMs, endMs] windows for every step
+  const calibratedWindows = useMemo(() => {
+    let cursor = 0;
+    return steps.map((st) => {
+      const hasExplicit =
+        typeof st.startMs === 'number' && typeof st.endMs === 'number' && st.endMs > st.startMs;
+      const duration = hasExplicit
+        ? (st.endMs as number) - (st.startMs as number)
+        : Math.max(3600, Math.min(8500, Math.round(st.narrationText.length * 145 + 900)));
+      const startMs = hasExplicit ? (st.startMs as number) : cursor;
+      const endMs = hasExplicit ? (st.endMs as number) : cursor + duration;
+      cursor = endMs;
+      return { startMs, endMs, duration };
+    });
+  }, [steps]);
+
+  const totalDurationMs =
+    calibratedWindows.length > 0 ? calibratedWindows[calibratedWindows.length - 1].endMs : 0;
+
+  const activeClauseDetail = useMemo(() => {
+    if (!analysis || currentStage !== 3) return null;
+    if (currentStep?.focusClauseId) {
+      return analysis.clauseDetails.find((c) => c.id === currentStep.focusClauseId) || null;
+    }
+    return null;
+  }, [analysis, currentStage, currentStep]);
+
+  const stopNarration = useCallback(() => {
+    playSessionRef.current += 1;
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (progressRafRef.current !== null) {
+      window.cancelAnimationFrame(progressRafRef.current);
+      progressRafRef.current = null;
+    }
+    if (narrationAudioRef.current) {
+      try {
+        narrationAudioRef.current.pause();
+      } catch {}
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {}
+    }
+    setStepProgress(0);
+  }, []);
+
+  // Reset when switching sentence tab
+  useEffect(() => {
+    stopNarration();
+    setIsAutoPlaying(false);
+    setActiveStepIndex(0);
+    setHoveredSegmentId(null);
+    return () => {
+      stopNarration();
+    };
+  }, [sentence.id, stopNarration]);
+
+  // Draw clean curved arcs directly between modifier segments and their target anchor segment in Stage 2
+  const recomputeSegmentArcs = useCallback(() => {
+    if (!analysis || !stripAreaRef.current || currentStage !== 2) {
+      setSegmentArcs([]);
+      return;
+    }
+    const containerRect = stripAreaRef.current.getBoundingClientRect();
+    const arcs: SegmentArc[] = [];
+    let arcOrder = 0;
+
+    analysis.modifiers.forEach((mod) => {
+      if (!mod.targetSegmentId) return;
+      const sourceSegId = mod.segmentIds[0];
+      const sourceEl = sourceSegId ? segmentRefs.current[sourceSegId] : null;
+      const targetEl = segmentRefs.current[mod.targetSegmentId];
+      if (!sourceEl || !targetEl) return;
+
+      const sRect = sourceEl.getBoundingClientRect();
+      const tRect = targetEl.getBoundingClientRect();
+
+      const startX = sRect.left - containerRect.left + sRect.width / 2;
+      const startY = sRect.bottom - containerRect.top + 3;
+      const endX = tRect.left - containerRect.left + tRect.width / 2;
+      const endY = tRect.bottom - containerRect.top + 5;
+
+      const laneOffset = 28 + (arcOrder % 3) * 20;
+      const baseLineY = Math.max(startY, endY) + laneOffset;
+      const spanX = Math.abs(endX - startX);
+      const c1x = startX + (endX - startX) * 0.25;
+      const c2x = startX + (endX - startX) * 0.75;
+      const curveY = baseLineY + Math.min(18, spanX * 0.04);
+
+      const st = MODIFIER_STYLE[mod.kind];
+      const targetText =
+        analysis.segments.find((s) => s.id === mod.targetSegmentId)?.text || '';
+      const shortTarget =
+        targetText.length > 18 ? `${targetText.slice(0, 16)}…` : targetText;
+
+      arcs.push({
+        id: mod.id,
+        d: `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${c1x.toFixed(1)} ${curveY.toFixed(1)}, ${c2x.toFixed(1)} ${curveY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`,
+        color: st.stroke,
+        dashed: mod.deletable && mod.kind === 'parenthetical',
+        labelX: (startX + endX) / 2,
+        labelY: Math.max(startY, endY) + laneOffset - 3,
+        label: `${st.short} → ${shortTarget}`,
+      });
+      arcOrder += 1;
+    });
+
+    setSegmentArcs(arcs);
+  }, [analysis, currentStage]);
+
+  useLayoutEffect(() => {
+    const raf = window.requestAnimationFrame(() => recomputeSegmentArcs());
+    const delayed = window.setTimeout(recomputeSegmentArcs, 260);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(delayed);
+    };
+  }, [recomputeSegmentArcs, activeStepIndex, sentence.id]);
+
+  useEffect(() => {
+    if (!stripAreaRef.current || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => recomputeSegmentArcs());
+    observer.observe(stripAreaRef.current);
+    return () => observer.disconnect();
+  }, [recomputeSegmentArcs]);
+
+  // Chronological auto-play + narration sync (real .m4a if present, else calibrated timeline + Web SpeechSynthesis)
+  useEffect(() => {
+    if (!isAutoPlaying || steps.length === 0) return;
+    const step = steps[activeStepIndex];
+    const windowInfo = calibratedWindows[activeStepIndex];
+    if (!step || !windowInfo) {
+      setIsAutoPlaying(false);
+      return;
+    }
+
+    const sessionId = ++playSessionRef.current;
+    const stepDurationMs = windowInfo.duration;
+    const startTs = performance.now();
+    let advanced = false;
+
+    const advanceToNext = () => {
+      if (advanced || playSessionRef.current !== sessionId) return;
+      advanced = true;
+      if (activeStepIndex < steps.length - 1) {
+        setActiveStepIndex((prev) => prev + 1);
+      } else {
+        setIsAutoPlaying(false);
+        setStepProgress(100);
+      }
+    };
+
+    // Real pre-baked .m4a audio synchronization if configured
+    const audioMeta = analysis?.narrationAudio;
+    if (voiceEnabled && audioMeta?.url) {
+      if (!narrationAudioRef.current || narrationAudioRef.current.src !== audioMeta.url) {
+        narrationAudioRef.current = new Audio(audioMeta.url);
+      }
+      const audio = narrationAudioRef.current;
+      const cue = audioMeta.cues.find((c) => c.stepId === step.stepId);
+      const cueStart = cue ? cue.startMs : windowInfo.startMs;
+      const cueEnd = cue ? cue.endMs : windowInfo.endMs;
+
+      audio.currentTime = cueStart / 1000;
+      audio.play().catch(() => {});
+
+      const syncAudioLoop = () => {
+        if (playSessionRef.current !== sessionId) return;
+        const nowMs = audio.currentTime * 1000;
+        const pct = Math.min(100, Math.max(0, ((nowMs - cueStart) / Math.max(1, cueEnd - cueStart)) * 100));
+        setStepProgress(pct);
+        if (nowMs >= cueEnd || audio.ended) {
+          advanceToNext();
+          return;
+        }
+        progressRafRef.current = window.requestAnimationFrame(syncAudioLoop);
+      };
+      progressRafRef.current = window.requestAnimationFrame(syncAudioLoop);
+
+      return () => {
+        if (progressRafRef.current !== null) window.cancelAnimationFrame(progressRafRef.current);
+      };
+    }
+
+    // Visual progress ticker matched to calibrated window
+    const tickProgress = (now: number) => {
+      if (playSessionRef.current !== sessionId) return;
+      const pct = Math.min(100, ((now - startTs) / stepDurationMs) * 100);
+      setStepProgress(pct);
+      if (pct < 100) {
+        progressRafRef.current = window.requestAnimationFrame(tickProgress);
+      }
+    };
+    progressRafRef.current = window.requestAnimationFrame(tickProgress);
+
+    // Optional browser TTS voiceover synced alongside visual timer
+    let speechStarted = false;
+    if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(step.narrationText);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 1.08;
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice =
+          voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+        if (zhVoice) utterance.voice = zhVoice;
+
+        utterance.onend = () => {
+          if (playSessionRef.current !== sessionId) return;
+          timerRef.current = window.setTimeout(advanceToNext, 450);
+        };
+        window.speechSynthesis.speak(utterance);
+        speechStarted = true;
+      } catch {
+        speechStarted = false;
+      }
+    }
+
+    const fallbackDelay = speechStarted ? Math.max(stepDurationMs + 1200, 5200) : stepDurationMs;
+    timerRef.current = window.setTimeout(advanceToNext, fallbackDelay);
+
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (progressRafRef.current !== null) {
+        window.cancelAnimationFrame(progressRafRef.current);
+        progressRafRef.current = null;
+      }
+    };
+  }, [isAutoPlaying, activeStepIndex, steps, calibratedWindows, voiceEnabled, analysis]);
+
+  if (!analysis) return null;
+
+  const handleTogglePlay = () => {
+    onStopExternalAudio?.();
+    if (isAutoPlaying) {
+      stopNarration();
+      setIsAutoPlaying(false);
+    } else {
+      if (activeStepIndex >= steps.length - 1 && stepProgress >= 98) {
+        setActiveStepIndex(0);
+      }
+      setIsAutoPlaying(true);
+    }
+  };
+
+  const handleSelectMacroStage = (stage: 1 | 2 | 3 | 4) => {
+    onStopExternalAudio?.();
+    stopNarration();
+    setIsAutoPlaying(false);
+    const targetIdx = steps.findIndex((s) => s.stage === stage);
+    if (targetIdx >= 0) {
+      setActiveStepIndex(targetIdx);
+    }
+  };
+
+  const handleJumpToStep = (idx: number) => {
+    onStopExternalAudio?.();
+    stopNarration();
+    setIsAutoPlaying(false);
+    setActiveStepIndex(idx);
+  };
+
+  const handleSegmentClick = (segId: string) => {
+    // Jump to the step that spotlights this segment in Stage 3 (or Stage 1 if backbone)
+    const stage3Match = steps.findIndex(
+      (s) => s.stage === 3 && s.focusSegmentIds.includes(segId),
+    );
+    if (stage3Match >= 0) {
+      handleJumpToStep(stage3Match);
+      return;
+    }
+    const stage1Match = steps.findIndex(
+      (s) => s.stage === 1 && s.focusSegmentIds.includes(segId),
+    );
+    if (stage1Match >= 0) {
+      handleJumpToStep(stage1Match);
+    }
+  };
+
+  const handleReset = () => {
+    stopNarration();
+    setIsAutoPlaying(false);
+    setActiveStepIndex(0);
+    setHoveredSegmentId(null);
+  };
+
+  const handleExportTtsScript = () => {
+    const lines: string[] = [
+      `# 难句讲解 TTS 配音脚本（带时间标定）`,
+      `- 句段 ID：${sentence.sentenceId.toUpperCase()} (${sentence.id})`,
+      `- 英文原句：${sentence.text}`,
+      `- 总预设时长：${(totalDurationMs / 1000).toFixed(1)} 秒`,
+      '',
+      '## 分段配音时间表',
+      '',
+    ];
+
+    steps.forEach((st, idx) => {
+      const win = calibratedWindows[idx];
+      lines.push(
+        `### ${idx + 1}. [${formatSrtTime(win.startMs)} --> ${formatSrtTime(win.endMs)}] (${st.stepId})`,
+        `- 视觉焦点：${st.title}（片段：${st.focusSegmentIds.join(', ')}）`,
+        `- 配音台词：${st.narrationText}`,
+        '',
+      );
+    });
+
+    lines.push(
+      '## 回填用 narrationAudio JSON 模板',
+      '',
+      '```json',
+      JSON.stringify(
+        {
+          url: `/audio/${sentence.id}_explain.m4a`,
+          durationMs: totalDurationMs,
+          cues: steps.map((st, idx) => ({
+            stepId: st.stepId,
+            startMs: calibratedWindows[idx].startMs,
+            endMs: calibratedWindows[idx].endMs,
+          })),
+        },
+        null,
+        2,
+      ),
+      '```',
+      '',
+    );
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    triggerBlobDownload(blob, `${sentence.id}_${sentence.sentenceId}_tts_script.md`);
+  };
+
+  const focusSet = new Set(currentStep?.focusSegmentIds || []);
+
+  return (
+    <div
+      className={`rounded-2xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} ${currentTheme.cardShadow} overflow-hidden`}
+    >
+      {/* Top Toolbar */}
+      <div className="px-4 py-3 md:px-5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        {/* 4 Macro Stage Tabs */}
+        <div
+          role="tablist"
+          aria-label="三层阅读法阶段"
+          className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 overflow-x-auto"
+        >
+          {MACRO_STAGES.map((item) => {
+            const isActive = currentStage === item.stage;
+            return (
+              <button
+                key={item.stage}
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleSelectMacroStage(item.stage)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Action Controls */}
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <button
+            onClick={handleTogglePlay}
+            className={`px-4 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              isAutoPlaying
+                ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-xs'
+                : `${currentTheme.accentBtn} shadow-xs`
+            }`}
+          >
+            {isAutoPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            <span>{isAutoPlaying ? '暂停讲解' : '播放动画讲解'}</span>
+          </button>
+
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            title="回到起点"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>重置</span>
+          </button>
+
+          <button
+            onClick={() => {
+              if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                try {
+                  window.speechSynthesis.cancel();
+                } catch {}
+              }
+              setVoiceEnabled((v) => !v);
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              voiceEnabled
+                ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+            }`}
+            title="切换中文语音解说"
+          >
+            {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>{voiceEnabled ? '解说音开启' : '静音动画'}</span>
+          </button>
+
+          <button
+            onClick={handleExportTtsScript}
+            className="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            title="导出带毫秒时间标定的 AI TTS 配音脚本"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>配音脚本</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Central Focal Stage: Anchored 100% on the Sentence Segments */}
+      <div className="p-4 md:p-6 space-y-5 bg-slate-50/40 dark:bg-slate-950/30">
+        {/* Header Metadata Line (Zero-Pill Unboxed Text) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-slate-800 dark:text-slate-100">
+              {currentStep?.title}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>点击任意意群片段可直接跳转对应讲解</span>
+          </div>
+          <span className="font-mono tabular-nums text-[11px] text-slate-400">
+            {analysis.segments.length} 个意群片段
+          </span>
+        </div>
+
+        {/* Segment Strip + Direct Segment-to-Segment SVG Arc Layer */}
+        <div
+          ref={stripAreaRef}
+          className={`relative transition-[padding] duration-200 ${
+            currentStage === 2 ? 'pb-20 pt-2' : 'py-2'
+          }`}
+        >
+          {currentStage === 2 && segmentArcs.length > 0 && (
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 w-full h-full z-10 overflow-visible"
+            >
+              <defs>
+                {segmentArcs.map((arc) => (
+                  <marker
+                    key={`marker-${arc.id}`}
+                    id={`eat-seg-arc-${arc.id}`}
+                    markerWidth="8"
+                    markerHeight="8"
+                    refX="6"
+                    refY="4"
+                    orient="auto"
+                  >
+                    <path d="M 0 1 L 7 4 L 0 7 z" fill={arc.color} />
+                  </marker>
+                ))}
+              </defs>
+              {segmentArcs.map((arc, idx) => (
+                <g key={arc.id}>
+                  <motion.path
+                    d={arc.d}
+                    fill="none"
+                    stroke={arc.color}
+                    strokeWidth={2}
+                    strokeDasharray={arc.dashed ? '5 4' : undefined}
+                    markerEnd={`url(#eat-seg-arc-${arc.id})`}
+                    initial={reducedMotion ? { opacity: 0.92 } : { pathLength: 0, opacity: 0.25 }}
+                    animate={{ pathLength: 1, opacity: 0.92 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.45,
+                      delay: reducedMotion ? 0 : idx * 0.14,
+                    }}
+                  />
+                  <motion.text
+                    x={arc.labelX}
+                    y={arc.labelY + 12}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontWeight="600"
+                    fill={arc.color}
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{
+                      duration: reducedMotion ? 0 : 0.25,
+                      delay: reducedMotion ? 0 : idx * 0.14 + 0.18,
+                    }}
+                  >
+                    {arc.label}
+                  </motion.text>
+                </g>
+              ))}
+            </svg>
+          )}
+
+          <div className="relative z-20 flex flex-wrap items-center gap-2.5 md:gap-3">
+            {analysis.segments.map((seg, segIdx) => {
+              const backboneNode = backboneBySegment.get(seg.id);
+              const modifierNode = modifierBySegment.get(seg.id);
+              const isFocused = focusSet.has(seg.id);
+              const isHovered = hoveredSegmentId === seg.id;
+
+              let targetOpacity = 1;
+              let targetScale = 1;
+              let zClass = 'z-20';
+              let boxClass =
+                'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200';
+              let topLabel = `片段 ${segIdx + 1}`;
+              let topLabelClass = 'text-slate-400 dark:text-slate-400';
+
+              if (currentStage === 1) {
+                if (backboneNode && isFocused) {
+                  const st = BACKBONE_REST_STYLE[backboneNode.role];
+                  boxClass = `${st.deepBox} border-2`;
+                  topLabel = st.badge;
+                  topLabelClass = 'text-white/90';
+                  targetScale = 1.07;
+                  targetOpacity = 1;
+                  zClass = 'z-30';
+                } else {
+                  boxClass = `bg-white/70 dark:bg-slate-900/50 border ${
+                    modifierNode?.deletable
+                      ? 'border-dashed border-slate-300 dark:border-slate-700'
+                      : 'border-slate-200 dark:border-slate-700'
+                  } text-slate-500 dark:text-slate-400`;
+                  topLabel = modifierNode ? `${MODIFIER_STYLE[modifierNode.kind].short} · 可略读` : topLabel;
+                  targetOpacity = 0.28;
+                  targetScale = 0.94;
+                }
+              } else if (currentStage === 2) {
+                if (backboneNode) {
+                  const st = BACKBONE_REST_STYLE[backboneNode.role];
+                  boxClass = `${st.box} border-2`;
+                  topLabel = st.badge;
+                  topLabelClass = st.text;
+                  targetOpacity = 1;
+                  targetScale = 1.0;
+                } else if (modifierNode) {
+                  const st = MODIFIER_STYLE[modifierNode.kind];
+                  boxClass = `${st.lightBox} border-2`;
+                  topLabel = st.short;
+                  topLabelClass = st.badge;
+                  targetOpacity = 1;
+                  targetScale = 1.02;
+                }
+              } else if (currentStage === 3) {
+                if (isFocused && modifierNode) {
+                  const st = MODIFIER_STYLE[modifierNode.kind];
+                  boxClass = `${st.deepBox} border-2`;
+                  topLabel = `当前拆解 · ${modifierNode.label}`;
+                  topLabelClass = 'text-white/95';
+                  targetScale = 1.08;
+                  targetOpacity = 1;
+                  zClass = 'z-30';
+                } else if (backboneNode) {
+                  const st = BACKBONE_REST_STYLE[backboneNode.role];
+                  boxClass = `${st.box} border`;
+                  topLabel = st.badge;
+                  topLabelClass = st.text;
+                  targetOpacity = 0.48;
+                  targetScale = 0.96;
+                } else if (modifierNode) {
+                  const st = MODIFIER_STYLE[modifierNode.kind];
+                  boxClass = `${st.lightBox} border`;
+                  topLabel = st.short;
+                  topLabelClass = st.badge;
+                  targetOpacity = 0.30;
+                  targetScale = 0.94;
+                }
+              } else {
+                // Stage 4: Balanced harmonious overview
+                if (backboneNode) {
+                  const st = BACKBONE_REST_STYLE[backboneNode.role];
+                  boxClass = `${st.box} border`;
+                  topLabel = st.badge;
+                  topLabelClass = st.text;
+                } else if (modifierNode) {
+                  const st = MODIFIER_STYLE[modifierNode.kind];
+                  boxClass = `${st.lightBox} border`;
+                  topLabel = st.short;
+                  topLabelClass = st.badge;
+                }
+              }
+
+              if (isHovered && !isFocused) {
+                targetOpacity = Math.max(targetOpacity, 0.88);
+              }
+
+              return (
+                <motion.button
+                  key={seg.id}
+                  ref={(el) => {
+                    segmentRefs.current[seg.id] = el;
+                  }}
+                  type="button"
+                  onMouseEnter={() => setHoveredSegmentId(seg.id)}
+                  onMouseLeave={() => setHoveredSegmentId(null)}
+                  onClick={() => handleSegmentClick(seg.id)}
+                  animate={
+                    reducedMotion
+                      ? { opacity: targetOpacity }
+                      : { opacity: targetOpacity, scale: targetScale }
+                  }
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className={`relative ${zClass} text-left px-3.5 py-2.5 rounded-xl cursor-pointer transition-shadow flex flex-col justify-between gap-1 ${boxClass}`}
+                >
+                  <span className={`text-[11px] font-semibold tracking-tight ${topLabelClass}`}>
+                    {topLabel}
+                  </span>
+                  <span className="text-sm md:text-base font-semibold leading-snug font-display">
+                    {seg.text}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Compact Focal Detail Bar Anchored Directly Below the 6 Segments */}
+        <AnimatePresence mode="wait">
+          {currentStage === 1 && (
+            <motion.div
+              key="detail-stage-1"
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-white dark:bg-slate-900 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
+              <div>
+                <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  主干提纯公式
+                </div>
+                <div className="text-base font-bold text-slate-900 dark:text-white font-display mt-0.5">
+                  {analysis.backbone.formula}
+                </div>
+              </div>
+              <div className="text-sm text-slate-600 dark:text-slate-300 sm:text-right">
+                {analysis.backbone.summary}
+              </div>
+            </motion.div>
+          )}
+
+          {currentStage === 2 && (
+            <motion.div
+              key="detail-stage-2"
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600 dark:text-slate-300"
+            >
+              {analysis.modifiers.map((mod) => {
+                const st = MODIFIER_STYLE[mod.kind];
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    onClick={() => {
+                      if (mod.segmentIds[0]) handleSegmentClick(mod.segmentIds[0]);
+                    }}
+                    className="flex items-center gap-1.5 hover:underline cursor-pointer"
+                  >
+                    <span className={`font-semibold ${st.badge}`}>{st.short}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{mod.label}</span>
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+
+          {currentStage === 3 && activeClauseDetail && (
+            <motion.div
+              key={`detail-stage-3-${activeClauseDetail.id}`}
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.22 }}
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-white">
+                  {activeClauseDetail.title}
+                </div>
+                {activeClauseDetail.connectorNote && (
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {activeClauseDetail.connectorNote}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {activeClauseDetail.innerTokens.map((tok, i) => {
+                  const st = CLAUSE_TOKEN_STYLE[tok.role];
+                  return (
+                    <React.Fragment key={`${tok.text}-${i}`}>
+                      <motion.div
+                        initial={reducedMotion ? false : { opacity: 0, x: -5 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.18, delay: reducedMotion ? 0 : i * 0.07 }}
+                        className={`px-3 py-1.5 rounded-lg border ${st.box}`}
+                      >
+                        <div className="text-[11px] font-semibold opacity-80">
+                          {st.tag} · {tok.label}
+                        </div>
+                        <div className="text-sm font-bold font-display">{tok.text}</div>
+                      </motion.div>
+                      {i < activeClauseDetail.innerTokens.length - 1 && (
+                        <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              <div className="text-xs text-slate-600 dark:text-slate-300">
+                <strong className="text-slate-900 dark:text-white">拆解要点：</strong>
+                <span>{activeClauseDetail.grammarSummary}</span>
+              </div>
+            </motion.div>
+          )}
+
+          {currentStage === 4 && (
+            <motion.div
+              key="detail-stage-4"
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.22 }}
+              className="rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-white dark:bg-slate-900 p-4 space-y-2.5"
+            >
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>整句顺译与句法记忆</span>
+              </div>
+              <div className="text-base md:text-lg font-semibold text-slate-900 dark:text-white leading-relaxed">
+                {sentence.translation}
+              </div>
+              <div className="text-xs text-slate-600 dark:text-slate-300 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                <strong className="text-slate-900 dark:text-white">语法亮点：</strong>
+                <span>{sentence.highlight}</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Synchronized Timeline Markers & Ultra-Crisp Narration Script */}
+      {currentStep && (
+        <div className="px-4 py-3.5 md:px-5 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+          {/* Chronological Timeline Stepper (with calibrated timestamps) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {steps.map((st, idx) => {
+              const win = calibratedWindows[idx];
+              const isCur = idx === activeStepIndex;
+              const isPast = idx < activeStepIndex;
+              return (
+                <button
+                  key={st.stepId}
+                  type="button"
+                  onClick={() => handleJumpToStep(idx)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
+                    isCur
+                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white font-semibold'
+                      : isPast
+                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                      : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span className="font-mono tabular-nums opacity-75">
+                    {formatSecShort(win.startMs)}
+                  </span>
+                  <span>{st.badge}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-slate-800 dark:text-slate-100 font-medium leading-relaxed">
+              {currentStep.narrationText}
+            </p>
+            <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
+              {formatSecShort(calibratedWindows[activeStepIndex]?.startMs || 0)} –{' '}
+              {formatSecShort(calibratedWindows[activeStepIndex]?.endMs || 0)}
+            </span>
+          </div>
+
+          <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-indigo-600 dark:bg-indigo-400 transition-[width] duration-100 ease-linear"
+              style={{
+                width: `${isAutoPlaying ? stepProgress : ((activeStepIndex + 1) / steps.length) * 100}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

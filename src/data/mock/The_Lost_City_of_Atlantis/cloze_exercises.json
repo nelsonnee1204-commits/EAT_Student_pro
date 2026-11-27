@@ -1,0 +1,58 @@
+[
+  {
+    "sentenceId": "s001",
+    "word": "lost",
+    "blankIndex": 1,
+    "hint": "adj. 失落的；消失不见的 (/lɒst/)",
+    "options": ["lost", "last", "cost", "fast"]
+  },
+  {
+    "sentenceId": "s006",
+    "word": "greedy",
+    "blankIndex": 2,
+    "hint": "adj. 贪婪的；不知足的 (/ˈɡriːdi/)",
+    "options": ["greedy", "needy", "speedy", "cloudy"]
+  },
+  {
+    "sentenceId": "s008",
+    "word": "strike",
+    "blankIndex": 3,
+    "hint": "v. 袭击；侵袭 (/straɪk/)",
+    "options": ["strike", "strict", "string", "stroke"]
+  },
+  {
+    "sentenceId": "s009",
+    "word": "sank",
+    "blankIndex": 4,
+    "hint": "v. 沉没（sink 的过去式）(/sæŋk/)",
+    "options": ["sank", "sang", "sand", "rank"]
+  },
+  {
+    "sentenceId": "s011",
+    "word": "remains",
+    "blankIndex": 5,
+    "hint": "n. 遗址；遗迹（复数）(/rɪˈmeɪnz/)",
+    "options": ["remains", "repairs", "retains", "remarks"]
+  },
+  {
+    "sentenceId": "s012",
+    "word": "natural",
+    "blankIndex": 6,
+    "hint": "adj. 天然的；非人造的 (/ˈnætʃrəl/)",
+    "options": ["natural", "neutral", "national", "cultural"]
+  },
+  {
+    "sentenceId": "s015",
+    "word": "similar",
+    "blankIndex": 7,
+    "hint": "adj. 相似的；类似的 (/ˈsɪmɪlər/)",
+    "options": ["similar", "familiar", "simple", "single"]
+  },
+  {
+    "sentenceId": "s019",
+    "word": "evidence",
+    "blankIndex": 8,
+    "hint": "n. 证据；依据（不可数）(/ˈevɪdəns/)",
+    "options": ["evidence", "incident", "audience", "patience"]
+  }
+]

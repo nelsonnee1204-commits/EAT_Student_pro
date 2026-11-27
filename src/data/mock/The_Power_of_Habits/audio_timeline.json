@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0",
+  "articleId": "the-power-of-habits",
+  "articleVersionId": "draft-v2.0",
+  "audioAssetId": "audio-the-power-of-habits-v1",
+  "audioSha256": "3a324cb698a2d32253fe5f46df2a63188724273b9735586ecffe0e0180f25b53",
+  "sourceFile": "audio.m4a",
+  "durationMs": 251307,
+  "status": "APPROVED",
+  "method": "m4a-acoustic-5ms-vad-aligned-verified",
+  "cues": [
+    {
+      "sentenceId": "s001",
+      "segmentKey": "seg001",
+      "text": "Habits shape your life far more than you probably realize.",
+      "startMs": 3655,
+      "endMs": 9850
+    },
+    {
+      "sentenceId": "s002",
+      "segmentKey": "seg002",
+      "text": "Habits are very strong.",
+      "startMs": 11950,
+      "endMs": 14420
+    },
+    {
+      "sentenceId": "s003",
+      "segmentKey": "seg003",
+      "text": "In fact, our brains cling to them at the exclusion of all else - including common sense.",
+      "startMs": 16485,
+      "endMs": 25740
+    },
+    {
+      "sentenceId": "s004",
+      "segmentKey": "seg004",
+      "text": "More than 40 percent of the actions you perform each day aren't actual decisions, but habits.",
+      "startMs": 27845,
+      "endMs": 36895
+    },
+    {
+      "sentenceId": "s005",
+      "segmentKey": "seg005",
+      "text": "Habits work through the habit loop.",
+      "startMs": 38940,
+      "endMs": 41735
+    },
+    {
+      "sentenceId": "s006",
+      "segmentKey": "seg006",
+      "text": "It consists of trigger, routine, and reward.",
+      "startMs": 43815,
+      "endMs": 48245
+    },
+    {
+      "sentenceId": "s007",
+      "segmentKey": "seg007",
+      "text": "A trigger is a location, a time of day, certain people, an emotional state.",
+      "startMs": 50320,
+      "endMs": 57965
+    },
+    {
+      "sentenceId": "s008",
+      "segmentKey": "seg008",
+      "text": "Watching TV, smoking a cigarette, eating chocolate, or biting your nails could all be your routine.",
+      "startMs": 60030,
+      "endMs": 69840
+    },
+    {
+      "sentenceId": "s009",
+      "segmentKey": "seg009",
+      "text": "The pleasure chemicals are released in the brain because of the routine is reward.",
+      "startMs": 71820,
+      "endMs": 79475
+    },
+    {
+      "sentenceId": "s010",
+      "segmentKey": "seg010",
+      "text": "The loop is a self-reinforcing mechanism that over time becomes automatic.",
+      "startMs": 81550,
+      "endMs": 89300
+    },
+    {
+      "sentenceId": "s011",
+      "segmentKey": "seg011",
+      "text": "When a habit emerges, the brain stops fully participating in decision-making.",
+      "startMs": 91330,
+      "endMs": 98595
+    },
+    {
+      "sentenceId": "s012",
+      "segmentKey": "seg012",
+      "text": "Understanding how habits work through the habit loop makes it easier to take control over them.",
+      "startMs": 100740,
+      "endMs": 109270
+    },
+    {
+      "sentenceId": "s013",
+      "segmentKey": "seg013",
+      "text": "Breaking a habit down into its components makes it possible to change the \"logic of the loop\" so to speak.",
+      "startMs": 111345,
+      "endMs": 121140
+    },
+    {
+      "sentenceId": "s014",
+      "segmentKey": "seg014",
+      "text": "Habits are encoded in the structures of our brain and save us a lot of effort because we don't have to relearn everything.",
+      "startMs": 123305,
+      "endMs": 134315
+    },
+    {
+      "sentenceId": "s015",
+      "segmentKey": "seg015",
+      "text": "The automatization of your actions free up energy that can be used for other tasks.",
+      "startMs": 136335,
+      "endMs": 144470
+    },
+    {
+      "sentenceId": "s016",
+      "segmentKey": "seg016",
+      "text": "This can work to your advantage!",
+      "startMs": 146555,
+      "endMs": 149560
+    },
+    {
+      "sentenceId": "s017",
+      "segmentKey": "seg017",
+      "text": "But if a bad habit is created you need to change it - to interrupt it and \"install\" a new one.",
+      "startMs": 151665,
+      "endMs": 162210
+    },
+    {
+      "sentenceId": "s018",
+      "segmentKey": "seg018",
+      "text": "Unless you intentionally fight a bad habit and replace it with new routines, the pattern will unfold automatically over and over again every time the habit is activated by the trigger.",
+      "startMs": 164285,
+      "endMs": 182800
+    },
+    {
+      "sentenceId": "s019",
+      "segmentKey": "seg019",
+      "text": "The key to creating positive change for yourself is to make your desired actions into habits.",
+      "startMs": 184825,
+      "endMs": 193720
+    },
+    {
+      "sentenceId": "s020",
+      "segmentKey": "seg020",
+      "text": "Not only are habits important.",
+      "startMs": 195770,
+      "endMs": 198590
+    },
+    {
+      "sentenceId": "s021",
+      "segmentKey": "seg021",
+      "text": "They grow stronger and stronger over time and become more and more automatic.",
+      "startMs": 199140,
+      "endMs": 206090
+    },
+    {
+      "sentenceId": "s022",
+      "segmentKey": "seg022",
+      "text": "So make sure you have the right ones!",
+      "startMs": 208170,
+      "endMs": 211830
+    },
+    {
+      "sentenceId": "s023",
+      "segmentKey": "seg023",
+      "text": "Habits are so powerful because they create neurological cravings:",
+      "startMs": 213905,
+      "endMs": 220615
+    },
+    {
+      "sentenceId": "s024",
+      "segmentKey": "seg024",
+      "text": "A certain behavior is rewarded by the release of \"pleasure\" chemicals in the brain.",
+      "startMs": 221345,
+      "endMs": 228530
+    },
+    {
+      "sentenceId": "s025",
+      "segmentKey": "seg025",
+      "text": "Your brain can't tell the difference between bad and good habits.",
+      "startMs": 230590,
+      "endMs": 236580
+    },
+    {
+      "sentenceId": "s026",
+      "segmentKey": "seg026",
+      "text": "You have to do that.",
+      "startMs": 238720,
+      "endMs": 240845
+    }
+  ]
+}

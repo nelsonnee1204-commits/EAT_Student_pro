@@ -4,7 +4,10 @@
  */
 
 import { AudioCue } from '../types/article';
+import type { ArticleAST, SentenceTranslation, SentenceTranslations } from '../contracts/backend/contentSchema';
+import { validateArticleAST } from '../contracts/backend/contentSchema';
 import { ArticleDetail, ImportEightResourcesInput } from '../types/workbench';
+import { mockRepository } from '../services/mockRepository';
 
 /**
  * Compute lowercase hex SHA-256 of an ArrayBuffer / Uint8Array using Web Crypto API.
@@ -110,13 +113,14 @@ export function buildEightResourceBundleObject(detail: ArticleDetail): Record<st
     cloze_exercises: detail.clozeExercises || [],
     reading_quiz: detail.readingQuiz || [],
     audio_timeline: detail.audioTimeline || {},
+    ...(detail.sentenceTranslations ? { sentence_translations: detail.sentenceTranslations } : {}),
   };
 }
 
 export function exportArticleBundleJson(detail: ArticleDetail): void {
   const payload = buildEightResourceBundleObject(detail);
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-  triggerBlobDownload(blob, `${detail.articleId}_8resources_bundle.json`);
+  triggerBlobDownload(blob, `${detail.articleId}_${detail.sentenceTranslations ? '9resources' : '8resources'}_bundle.json`);
 }
 
 export async function exportArticlePackageJsonGz(detail: ArticleDetail): Promise<void> {
@@ -143,6 +147,76 @@ export function exportArticleTimelineJson(detail: ArticleDetail): void {
   triggerBlobDownload(blob, `${detail.articleId}_audio_timeline.json`);
 }
 
+export function exportResourceJson(articleId: string, filenameSuffix: string, data: unknown): void {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+  triggerBlobDownload(blob, `${articleId}_${filenameSuffix}.json`);
+}
+
+export function buildSentenceTranslationsFromAst(
+  astInput: unknown,
+  existing?: SentenceTranslations | null,
+  preferMockForMethodsOverEffort = false
+): SentenceTranslations | null {
+  const astCheck = validateArticleAST(astInput);
+  if (!astCheck.success) return null;
+  const ast: ArticleAST = astCheck.data;
+
+  const existingMap = new Map<string, SentenceTranslation>();
+  if (existing?.items) {
+    for (const item of existing.items) {
+      existingMap.set(item.sentenceId, item);
+    }
+  }
+
+  const mockMap = new Map<string, SentenceTranslation>();
+  if (preferMockForMethodsOverEffort) {
+    for (const item of mockRepository.getSentenceTranslations().items) {
+      mockMap.set(item.sentenceId, item);
+    }
+  }
+
+  const items: SentenceTranslation[] = [];
+  for (const para of ast.content) {
+    for (const sentence of para.content) {
+      const matched = existingMap.get(sentence.id) ?? mockMap.get(sentence.id);
+      items.push({
+        sentenceId: sentence.id,
+        translation: matched?.translation ?? '',
+        ...(matched?.literalNote ? { literalNote: matched.literalNote } : {}),
+      });
+    }
+  }
+
+  return {
+    schemaVersion: '1.0',
+    articleId: ast.articleId,
+    articleVersionId: ast.articleVersionId,
+    language: 'zh-CN',
+    items,
+  };
+}
+
+export function isMethodsOverEffortAst(astInput: unknown): boolean {
+  const astCheck = validateArticleAST(astInput);
+  if (!astCheck.success) return false;
+  const ast = astCheck.data;
+  if (ast.articleId === 'methods-over-effort') return true;
+  if (ast.title.toLowerCase().includes('methods over effort')) return true;
+  const firstSentenceText = ast.content[0]?.content[0]?.content.map((c) => c.text).join('').trim() || '';
+  return firstSentenceText.startsWith('In the pursuit of success');
+}
+
+export function exportArticleSentenceTranslationsJson(detail: ArticleDetail): boolean {
+  const data =
+    detail.sentenceTranslations ??
+    (isMethodsOverEffortAst(detail.articleAst)
+      ? buildSentenceTranslationsFromAst(detail.articleAst, null, true)
+      : buildSentenceTranslationsFromAst(detail.articleAst, null, false));
+  if (!data) return false;
+  exportResourceJson(detail.articleId, 'sentence_translations', data);
+  return true;
+}
+
 export function exportArticleVtt(detail: ArticleDetail): void {
   const timeline = detail.audioTimeline as { cues?: AudioCue[] } | null;
   const cues = Array.isArray(timeline?.cues) ? timeline.cues : [];
@@ -159,7 +233,7 @@ export function exportArticleVtt(detail: ArticleDetail): void {
   triggerBlobDownload(blob, `${detail.articleId}.vtt`);
 }
 
-const FILE_ROLE_PATTERNS: { key: keyof ImportEightResourcesInput; label: string; patterns: RegExp[] }[] = [
+const FILE_ROLE_PATTERNS: { key: keyof ImportEightResourcesInput; label: string; patterns: RegExp[]; optional?: boolean }[] = [
   { key: 'articleAst', label: 'article_ast.json', patterns: [/article[_-]?ast/i, /ast\.json$/i] },
   { key: 'audioTimeline', label: 'audio_timeline.json', patterns: [/audio[_-]?timeline/i, /timeline\.json$/i] },
   { key: 'structure', label: 'structure_mindmap.json', patterns: [/structure/i, /mindmap/i] },
@@ -168,6 +242,7 @@ const FILE_ROLE_PATTERNS: { key: keyof ImportEightResourcesInput; label: string;
   { key: 'difficultSentences', label: 'difficult_sentences.json', patterns: [/difficult/i] },
   { key: 'clozeExercises', label: 'cloze_exercises.json', patterns: [/cloze/i] },
   { key: 'readingQuiz', label: 'reading_quiz.json', patterns: [/reading[_-]?quiz/i, /quiz/i] },
+  { key: 'sentenceTranslations', label: 'sentence_translations.json', patterns: [/sentence[_-]?translations?/i, /translations?[_-]?mock/i], optional: true },
 ];
 
 export interface ParsedDirectoryImport {
@@ -234,10 +309,15 @@ export async function parseEightResourceFiles(fileList: FileList | File[]): Prom
         payload.readingQuiz = bundle.reading_quiz ?? bundle.readingQuiz;
         matchedKeys.push('readingQuiz');
       }
+      if (bundle.sentence_translations !== undefined || bundle.sentenceTranslations !== undefined) {
+        payload.sentenceTranslations = (bundle.sentence_translations ??
+          bundle.sentenceTranslations) as ImportEightResourcesInput['sentenceTranslations'];
+        matchedKeys.push('sentenceTranslations');
+      }
       continue;
     }
 
-    // Match individual file roles by filename
+    // Match individual file roles by filename (check sentence_translations before generic patterns)
     for (const rule of FILE_ROLE_PATTERNS) {
       if (rule.patterns.some((re) => re.test(file.name))) {
         (payload as Record<string, unknown>)[rule.key] = parsed;
@@ -249,6 +329,6 @@ export async function parseEightResourceFiles(fileList: FileList | File[]): Prom
     }
   }
 
-  const missingLabels = FILE_ROLE_PATTERNS.filter((r) => !matchedKeys.includes(r.key)).map((r) => r.label);
+  const missingLabels = FILE_ROLE_PATTERNS.filter((r) => !r.optional && !matchedKeys.includes(r.key)).map((r) => r.label);
   return { matchedKeys, missingLabels, payload, warnings };
 }

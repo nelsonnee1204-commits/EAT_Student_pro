@@ -281,7 +281,11 @@ export default function App() {
       <DeviceFrame
         device={device}
         theme={theme}
-        fitViewport={shellMode === 'article' && activeView === 'reading' && readingSubView === 'article'}
+        fitViewport={
+          shellMode === 'article' &&
+          ((activeView === 'reading' && (readingSubView === 'article' || readingSubView === 'structure')) ||
+            activeView === 'structure')
+        }
       >
         {/* Layer 1: Auth Login Gate */}
         {shellMode === 'login' || !session ? (
@@ -427,7 +431,10 @@ export default function App() {
                       onSentenceClick={handleSentenceClick}
                       onNavigateView={handleNavigateView}
                       subView="structure"
-                      onSubViewChange={setReadingSubView}
+                      onSubViewChange={(nextSub) => {
+                        setActiveView('reading');
+                        setReadingSubView(nextSub);
+                      }}
                     />
                   )}
 

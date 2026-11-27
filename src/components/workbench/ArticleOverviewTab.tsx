@@ -19,6 +19,7 @@ import {
   computeSha256Hex,
   exportArticleBundleJson,
   exportArticlePackageJsonGz,
+  exportArticleSentenceTranslationsJson,
   exportArticleTimelineJson,
   exportArticleVtt,
   formatMs,
@@ -26,6 +27,7 @@ import {
   parseEightResourceFiles,
   probeAudioDurationMs,
 } from '../../utils/workbenchExport';
+import { validateArticleAST, validateSentenceTranslations } from '../../contracts/backend/contentSchema';
 import {
   AlertTriangle,
   ArrowRight,
@@ -143,11 +145,20 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
         ready: cues.length > 0 && validCuesCount === cues.length,
         summary: cues.length > 0 ? `${validCuesCount}/${cues.length} 句已对齐` : '尚未对齐时间轴',
       },
+      {
+        key: 'sentenceTranslations' as ResourceKey,
+        name: '9. sentence_translations (逐句中文译文 · 可选)',
+        ready: Boolean(detail.sentenceTranslations && detail.sentenceTranslations.items.length > 0),
+        summary:
+          detail.sentenceTranslations && detail.sentenceTranslations.items.length > 0
+            ? `已配置 ${detail.sentenceTranslations.items.length} 句`
+            : '未配置（可选第 9 类）',
+      },
     ],
     [paragraphCount, sentenceCount, detail, cues.length, validCuesCount]
   );
 
-  const readyCount = auditMatrix.filter((m) => m.ready).length;
+  const readyCount = auditMatrix.slice(0, 8).filter((m) => m.ready).length;
 
   const handleSelectEightFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -173,6 +184,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
         difficultSentences: p.difficultSentences!,
         clozeExercises: p.clozeExercises!,
         readingQuiz: p.readingQuiz!,
+        ...(p.sentenceTranslations !== undefined ? { sentenceTranslations: p.sentenceTranslations } : {}),
       });
       setParsedImport(null);
       if (res.articleId && res.articleId !== detail.articleId && onSwitchArticle) {
@@ -184,10 +196,54 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
       } else {
         setImportMsg({
           type: 'ok',
-          text: `8 类资源导入成功 (articleId=${res.articleId}, revision=${res.revision})。`,
+          text: `${p.sentenceTranslations ? '8+1' : '8'} 类资源导入成功 (articleId=${res.articleId}, revision=${res.revision})。`,
         });
         await onRefresh();
       }
+    } catch (err) {
+      setImportMsg({ type: 'err', text: formatEatApiError(err) });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleConfirmImportTranslationsOnly = async () => {
+    const rawTranslations = parsedImport?.payload.sentenceTranslations;
+    if (rawTranslations === undefined) return;
+    setImporting(true);
+    setImportMsg(null);
+    try {
+      const astCheck = validateArticleAST(detail.articleAst);
+      if (!astCheck.success) {
+        throw new Error('当前教案缺少合法的正文 AST，无法校验并写入逐句中文译文。');
+      }
+      const checked = validateSentenceTranslations(rawTranslations, astCheck.data);
+      if (!checked.success) {
+        throw new Error(
+          `逐句译文校验未通过：${checked.issues.slice(0, 3).map((i) => `${i.path || 'root'}: ${i.message}`).join('；')}`
+        );
+      }
+      if (detail.status === 'published') {
+        const res = await teacherArticlesService.correctAndPublish(detail.articleId, {
+          expectedRevision: detail.revision,
+          sentenceTranslations: checked.data,
+        });
+        setImportMsg({
+          type: 'ok',
+          text: `逐句中文译文已勘误并发布 (rev.${res.revision}, v${res.publishVersion ?? '—'})。`,
+        });
+      } else {
+        const res = await teacherArticlesService.saveDraft(detail.articleId, {
+          expectedRevision: detail.revision,
+          sentenceTranslations: checked.data,
+        });
+        setImportMsg({
+          type: 'ok',
+          text: `逐句中文译文已导入草稿 (rev.${res.revision})。`,
+        });
+      }
+      setParsedImport(null);
+      await onRefresh();
     } catch (err) {
       setImportMsg({ type: 'err', text: formatEatApiError(err) });
     } finally {
@@ -267,10 +323,10 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-indigo-500" />
-            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>A. 8 类教学资源自检矩阵</h3>
+            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>A. 8+1 教学资源自检矩阵</h3>
           </div>
           <span className="text-xs font-mono font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
-            {readyCount} / 8 就绪
+            {readyCount} / 8 必选就绪
           </span>
         </div>
 
@@ -280,7 +336,9 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
               key={row.key}
               type="button"
               onClick={() => onJumpTab(row.key === 'audioTimeline' ? 'audio' : 'resources', row.key)}
-              className="text-left p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 bg-black/[0.015] dark:bg-white/[0.02] transition-colors flex items-start justify-between gap-2 cursor-pointer group"
+              className={`text-left p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 bg-black/[0.015] dark:bg-white/[0.02] transition-colors flex items-start justify-between gap-2 cursor-pointer group ${
+                row.key === 'sentenceTranslations' ? 'sm:col-span-2' : ''
+              }`}
             >
               <div className="min-w-0">
                 <div className={`text-xs font-semibold truncate ${currentTheme.textHeading}`}>{row.name}</div>
@@ -289,7 +347,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
               {row.ready ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               ) : (
-                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${row.key === 'sentenceTranslations' ? 'text-slate-400' : 'text-amber-500'}`} />
               )}
             </button>
           ))}
@@ -313,7 +371,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <FolderUp className="w-4 h-4 text-indigo-500" />
-            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>B. 单篇 8 资源目录导入 & 导出</h3>
+            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>B. 单篇 8+1 资源目录导入 & 导出</h3>
           </div>
           <span className="text-[11px] font-mono text-slate-500">POST /articles/import</span>
         </div>
@@ -335,17 +393,18 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${currentTheme.accentBtn}`}
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>选择 8 份 JSON 文件或 Bundle</span>
+              <span>选择 8+1 份 JSON / 译文 / Bundle</span>
             </button>
             <span className="text-[11px] text-slate-500">
-              自动按文件名识别 `article_ast`、`vocab_dictionary`、`audio_timeline` 等 8 项
+              支持 8 类必选 JSON + 可选 `sentence_translations.json`，也支持单独选择 `sentence_translations.json` 写入当前教案
             </span>
           </div>
 
           {parsedImport && (
             <div className="p-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/30 space-y-2 text-xs">
               <div className="font-semibold text-indigo-900 dark:text-indigo-200">
-                已匹配 {parsedImport.matchedKeys.length} / 8 项资源
+                已匹配 {parsedImport.matchedKeys.filter((k) => k !== 'sentenceTranslations').length} / 8 必选资源
+                {parsedImport.matchedKeys.includes('sentenceTranslations') ? ' + 第9类逐句译文' : ''}
               </div>
               {parsedImport.warnings.map((w, i) => (
                 <div key={i} className="text-rose-600 dark:text-rose-400">
@@ -353,13 +412,30 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
                 </div>
               ))}
               {parsedImport.missingLabels.length > 0 ? (
-                <div className="text-amber-700 dark:text-amber-300">
-                  缺少文件：{parsedImport.missingLabels.join('、')}
-                </div>
+                parsedImport.matchedKeys.length === 1 && parsedImport.matchedKeys[0] === 'sentenceTranslations' ? (
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <span className="text-indigo-700 dark:text-indigo-300 font-medium">
+                      检测到单独的 `sentence_translations.json`，可直接写入当前教案（{detail.status === 'published' ? '勘误并发布' : '保存至草稿'}）。
+                    </span>
+                    <button
+                      type="button"
+                      disabled={importing}
+                      onClick={handleConfirmImportTranslationsOnly}
+                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-1 cursor-pointer shrink-0 disabled:opacity-50"
+                    >
+                      {importing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>写入当前教案</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-amber-700 dark:text-amber-300">
+                    缺少文件：{parsedImport.missingLabels.join('、')}
+                  </div>
+                )
               ) : (
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <span className="text-emerald-700 dark:text-emerald-300 font-medium">
-                    8 项 JSON 齐备，注意导入目标 ID 由 article_ast.articleId 决定。
+                    必选 8 项 JSON 齐备{parsedImport.matchedKeys.includes('sentenceTranslations') ? '（含第 9 类逐句中文译文）' : ''}，导入目标 ID 由 article_ast.articleId 决定。
                   </span>
                   <button
                     type="button"
@@ -422,6 +498,19 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
             >
               <Download className="w-3.5 h-3.5" />
               <span>字幕 (.vtt)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const ok = exportArticleSentenceTranslationsJson(detail);
+                if (!ok) {
+                  setImportMsg({ type: 'err', text: '当前教案尚无合法正文 AST，无法生成或导出逐句译文 JSON。' });
+                }
+              }}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>sentence_translations.json</span>
             </button>
           </div>
         </div>

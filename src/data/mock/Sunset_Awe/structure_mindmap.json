@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0",
+  "resourceId": "structure_sunset_awe_001",
+  "articleVersionId": "draft-v2.0",
+  "type": "argument_structure",
+  "label": "现象切入—概念界定—心理机制—自然美学—日常收益",
+  "root": {
+    "id": "struct_root",
+    "role": "thesis",
+    "label": "欣赏日落唤起的敬畏感（Awe）能有效疗愈心理焦虑并激发亲社会善意",
+    "children": [
+      {
+        "id": "struct_p1",
+        "role": "thesis",
+        "label": "核心发现：观赏日落与日出通过唤起敬畏感，多维度有益大脑与身心健康",
+        "paragraphRefs": [
+          "p001"
+        ]
+      },
+      {
+        "id": "struct_p2",
+        "role": "extension",
+        "label": "概念界定：面对宏大深邃之物时的“敬畏感”会改变认知并引发生理反应",
+        "paragraphRefs": [
+          "p002"
+        ]
+      },
+      {
+        "id": "struct_science",
+        "role": "evidence_group",
+        "label": "心理学实证：敬畏感如何重塑心态与联结自然",
+        "children": [
+          {
+            "id": "struct_p3",
+            "role": "example",
+            "label": "机制解析（Michelle Shiota）：让人谦卑看淡个人烦恼、打断反刍并促进助人行为",
+            "paragraphRefs": [
+              "p003"
+            ]
+          },
+          {
+            "id": "struct_p4",
+            "role": "example",
+            "label": "最佳触发源（Jennifer Stellar）：自然界尤以日落的沉浸式宏大之美最易触发敬畏",
+            "paragraphRefs": [
+              "p004"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "struct_p5",
+        "role": "conclusion",
+        "label": "总结倡议：日常仰望落日既收获身心益处，也让我们成为更善良利他的人",
+        "paragraphRefs": [
+          "p005"
+        ]
+      }
+    ]
+  }
+}
