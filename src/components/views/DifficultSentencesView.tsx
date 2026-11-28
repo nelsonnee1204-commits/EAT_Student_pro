@@ -10,6 +10,7 @@ import { mockRepository } from '../../services/mockRepository';
 import { themeMap } from '../../utils/themeConfig';
 import { audioEngine } from '../../services/audioEngine';
 import { speechEngine } from '../../services/vocabService';
+import { cancelBrowserSpeech } from '../../services/platform';
 import { ThreeLayerSentencePlayer } from './ThreeLayerSentencePlayer';
 import { Volume2, Layers } from 'lucide-react';
 
@@ -62,11 +63,7 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
   useEffect(() => {
     return () => {
       audioEngine.clearPlaybackCache();
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {}
-      }
+      cancelBrowserSpeech();
     };
   }, []);
 
@@ -84,11 +81,7 @@ export const DifficultSentencesView: React.FC<DifficultSentencesViewProps> = ({
 
   const stopAnyVoice = () => {
     speechEngine.stop();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {}
-    }
+    cancelBrowserSpeech();
   };
 
   const handleSelectTab = (index: number) => {

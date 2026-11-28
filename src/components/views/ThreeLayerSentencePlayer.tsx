@@ -25,6 +25,7 @@ import {
   ThreeLayerClauseTokenRole,
 } from '../../types/article';
 import { themeMap } from '../../utils/themeConfig';
+import { allowsBrowserSpeechSynthesis, cancelBrowserSpeech, getBrowserSpeechSynthesis } from '../../services/platform';
 import { triggerBlobDownload } from '../../utils/workbenchExport';
 
 interface ThreeLayerSentencePlayerProps {
@@ -193,10 +194,11 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
   const analysis = sentence.threeLayerAnalysis;
   const currentTheme = themeMap[theme];
 
+  const hasNarration = Boolean(analysis?.narrationAudio?.url) || allowsBrowserSpeechSynthesis();
   const steps = analysis?.walkthroughSteps || [];
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
-  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(hasNarration);
   const [hoveredSegmentId, setHoveredSegmentId] = useState<string | null>(null);
   const [stepProgress, setStepProgress] = useState<number>(0);
 
@@ -270,11 +272,7 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
         narrationAudioRef.current.pause();
       } catch {}
     }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {}
-    }
+    cancelBrowserSpeech();
     setStepProgress(0);
   }, []);
 
@@ -429,24 +427,27 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
 
     // Optional browser TTS voiceover synced alongside visual timer
     let speechStarted = false;
-    if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    if (voiceEnabled) {
       try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(step.narrationText);
-        utterance.lang = 'zh-CN';
-        utterance.rate = 1.08;
-        const voices = window.speechSynthesis.getVoices();
-        const zhVoice =
-          voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
-          voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
-        if (zhVoice) utterance.voice = zhVoice;
+        const synth = getBrowserSpeechSynthesis();
+        if (synth) {
+          synth.cancel();
+          const utterance = new SpeechSynthesisUtterance(step.narrationText);
+          utterance.lang = 'zh-CN';
+          utterance.rate = 1.08;
+          const voices = synth.getVoices();
+          const zhVoice =
+            voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
+            voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+          if (zhVoice) utterance.voice = zhVoice;
 
-        utterance.onend = () => {
-          if (playSessionRef.current !== sessionId) return;
-          timerRef.current = window.setTimeout(advanceToNext, 450);
-        };
-        window.speechSynthesis.speak(utterance);
-        speechStarted = true;
+          utterance.onend = () => {
+            if (playSessionRef.current !== sessionId) return;
+            timerRef.current = window.setTimeout(advanceToNext, 450);
+          };
+          synth.speak(utterance);
+          speechStarted = true;
+        }
       } catch {
         speechStarted = false;
       }
@@ -628,11 +629,7 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
 
           <button
             onClick={() => {
-              if (voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                try {
-                  window.speechSynthesis.cancel();
-                } catch {}
-              }
+              if (voiceEnabled) cancelBrowserSpeech();
               setVoiceEnabled((v) => !v);
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
@@ -640,7 +637,8 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
                 ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300'
                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400'
             }`}
-            title="切换中文语音解说"
+            disabled={!hasNarration}
+            title={hasNarration ? '切换中文语音解说' : '当前难句没有讲解录音'}
           >
             {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             <span>{voiceEnabled ? '解说音开启' : '静音动画'}</span>

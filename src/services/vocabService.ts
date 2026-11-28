@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { getBrowserSpeechSynthesis } from './platform';
 import vocabMockRaw from '../data/mock/vocab_mock.json';
 import {
   VocabItem,
@@ -515,7 +516,7 @@ class AudioPronounceEngine {
       }
 
       try {
-        this.synth ??= window.speechSynthesis ?? null;
+        this.synth ??= getBrowserSpeechSynthesis() ?? null;
         if (!this.synth) {
           resolve(false);
           return;

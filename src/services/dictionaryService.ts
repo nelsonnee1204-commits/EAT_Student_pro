@@ -4,6 +4,7 @@
  */
 
 import { DictionaryResult, DictionaryDefinition } from '../types/dictionary';
+import { getBrowserSpeechSynthesis } from './platform';
 import { vocabDictionary } from '../data/articleData';
 
 // In-memory cache for fast lookup during user session
@@ -219,19 +220,20 @@ export class DictionaryService {
 
   private speakWithSpeechSynthesis(word: string): Promise<boolean> {
     return new Promise((resolve) => {
-      if (typeof window === 'undefined' || !window.speechSynthesis) {
+      const synth = getBrowserSpeechSynthesis();
+      if (!synth) {
         resolve(false);
         return;
       }
 
-      window.speechSynthesis.cancel();
+      synth.cancel();
       const utterance = new SpeechSynthesisUtterance(word);
       utterance.lang = 'en-US';
       utterance.rate = 0.9;
       utterance.onend = () => resolve(true);
       utterance.onerror = () => resolve(false);
 
-      window.speechSynthesis.speak(utterance);
+      synth.speak(utterance);
     });
   }
 }
