@@ -17,6 +17,7 @@ import {
 import { AppShellMode, AuthActorSession, ConsoleChannel, ActiveArticleBundle } from './types/console';
 import { themeMap } from './utils/themeConfig';
 import { DeviceFrame } from './components/common/DeviceFrame';
+import { isNativeStudentBuild } from './services/platform';
 import { HeaderNav } from './components/common/HeaderNav';
 import { AudioPlayerBar } from './components/audio/AudioPlayerBar';
 import { ReadingView } from './components/views/ReadingView';
@@ -67,7 +68,7 @@ function loadStoredSession(): AuthActorSession | null {
 }
 
 function canManageLessons(session: AuthActorSession | null): boolean {
-  return session?.role === 'teacher' || session?.role === 'admin';
+  return !isNativeStudentBuild && (session?.role === 'teacher' || session?.role === 'admin');
 }
 
 export default function App() {
@@ -94,13 +95,16 @@ export default function App() {
 
   // Theme / Device / Accessibility states
   const [theme, setTheme] = useState<ThemeStyle>('minimal');
-  const [device, setDevice] = useState<DeviceType>('pad');
+  const [device, setDevice] = useState<DeviceType>(isNativeStudentBuild ? 'responsive' : 'pad');
+  const changeDevice = (next: DeviceType) => {
+    if (!isNativeStudentBuild) setDevice(next);
+  };
   const [textSize, setTextSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [reducedMotion, setReducedMotion] = useState(false);
   const [hasLessonEditPermission, setHasLessonEditPermission] = useState<boolean>(() => {
     const s = loadStoredSession();
-    if (s) return s.role === 'teacher' || s.role === 'admin';
-    return true;
+    if (s) return canManageLessons(s);
+    return !isNativeStudentBuild;
   });
   const [isComparisonOpen, setIsComparisonOpen] = useState(false);
 
@@ -179,7 +183,7 @@ export default function App() {
       // Ignore storage errors
     }
     setSession(nextSession);
-    setHasLessonEditPermission(nextSession.role === 'teacher' || nextSession.role === 'admin');
+    setHasLessonEditPermission(canManageLessons(nextSession));
     setConsoleChannel('courses');
     setShellMode('console');
   };
@@ -309,10 +313,10 @@ export default function App() {
             onEnterWorkbench={handleEnterWorkbench}
             onLogout={handleLogout}
             onThemeChange={setTheme}
-            onDeviceChange={setDevice}
+            onDeviceChange={changeDevice}
             onTextSizeChange={setTextSize}
             onToggleReducedMotion={() => setReducedMotion(!reducedMotion)}
-            onToggleLessonEditPermission={() => setHasLessonEditPermission(!hasLessonEditPermission)}
+            onToggleLessonEditPermission={() => !isNativeStudentBuild && setHasLessonEditPermission(!hasLessonEditPermission)}
             onOpenComparison={() => setIsComparisonOpen(true)}
           />
         ) : (
@@ -326,11 +330,11 @@ export default function App() {
               reducedMotion={reducedMotion}
               hasLessonEditPermission={hasLessonEditPermission}
               onThemeChange={setTheme}
-              onDeviceChange={setDevice}
+              onDeviceChange={changeDevice}
               onViewChange={handleNavigateView}
               onTextSizeChange={setTextSize}
               onToggleReducedMotion={() => setReducedMotion(!reducedMotion)}
-              onToggleLessonEditPermission={() => setHasLessonEditPermission(!hasLessonEditPermission)}
+              onToggleLessonEditPermission={() => !isNativeStudentBuild && setHasLessonEditPermission(!hasLessonEditPermission)}
               onOpenComparison={() => setIsComparisonOpen(true)}
               readingSubView={readingSubView}
               onReadingSubViewChange={setReadingSubView}

@@ -26,6 +26,8 @@ import {
   UserCheck,
 } from 'lucide-react';
 
+import { isNativeStudentBuild } from '../../services/platform';
+
 interface LoginGateViewProps {
   theme: ThemeStyle;
   onLoginSuccess: (session: AuthActorSession) => void;
@@ -36,7 +38,7 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
   const initialCfg = getStoredApiConfig();
 
   const [baseUrl, setBaseUrl] = useState(initialCfg.baseUrl);
-  const [authUid, setAuthUid] = useState(initialCfg.authUid || 'teacher.local');
+  const [authUid, setAuthUid] = useState(initialCfg.authUid || (isNativeStudentBuild ? 'student.local' : 'teacher.local'));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showAdvancedApi, setShowAdvancedApi] = useState(false);
@@ -45,7 +47,7 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
     e.preventDefault();
     const cleanUid = authUid.trim();
     if (!cleanUid) {
-      setError('请输入登录账号 UID（如 student.local 或 teacher.local）。');
+      setError(isNativeStudentBuild ? '请输入学生 UID。' : '请输入登录账号 UID（如 student.local 或 teacher.local）。');
       return;
     }
 
@@ -58,6 +60,9 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
       const actor = resp?.actor as Record<string, unknown> | undefined;
       if (!actor || !['student', 'teacher', 'admin'].includes(String(actor.role))) {
         throw new Error('Backend 返回了无效的登录身份。');
+      }
+      if (isNativeStudentBuild && actor.role !== 'student') {
+        throw new Error('请使用学生账号登录此应用。');
       }
       const uid = String(actor.authUid ?? actor.auth_uid ?? cleanUid);
       saveStoredApiConfig(config.baseUrl, uid);
@@ -124,7 +129,7 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
               </div>
             </button>
 
-            <button
+            {!isNativeStudentBuild && <button
               type="button"
               onClick={() => setAuthUid('teacher.local')}
               className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
@@ -138,7 +143,7 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
                 <div>teacher.local</div>
                 <div className="text-[10px] opacity-70 font-normal">教师端 (含工作台)</div>
               </div>
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -153,7 +158,7 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
                 type="text"
                 value={authUid}
                 onChange={(e) => setAuthUid(e.target.value)}
-                placeholder="student.local 或 teacher.local"
+                placeholder={isNativeStudentBuild ? 'student.local' : 'student.local 或 teacher.local'}
                 className={`w-full bg-transparent outline-none font-mono text-xs ${currentTheme.textHeading}`}
               />
             </div>
@@ -218,14 +223,14 @@ export const LoginGateView: React.FC<LoginGateViewProps> = ({ theme, onLoginSucc
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
               <span>学生离线示例</span>
             </button>
-            <button
+            {!isNativeStudentBuild && <button
               type="button"
               onClick={() => handleOfflineDemoEnter('teacher')}
               className="py-2 px-3 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               <span>教师离线示例</span>
-            </button>
+            </button>}
           </div>
         </div>
       </div>

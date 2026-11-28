@@ -358,12 +358,6 @@ class AudioPronounceEngine {
   private pendingTimers: Set<number> = new Set();
   private abortActiveUrlPlayback: (() => void) | null = null;
 
-  constructor() {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      this.synth = window.speechSynthesis;
-    }
-  }
-
   private scheduleTimer(fn: () => void, delayMs: number): number {
     const id = window.setTimeout(() => {
       this.pendingTimers.delete(id);
@@ -515,12 +509,17 @@ class AudioPronounceEngine {
    */
   private speakWithSpeechSynthesis(text: string, rate: number, gen: number): Promise<boolean> {
     return new Promise((resolve) => {
-      if (!this.synth || typeof window === 'undefined' || gen !== this.activeGeneration) {
+      if (typeof window === 'undefined' || gen !== this.activeGeneration) {
         resolve(false);
         return;
       }
 
       try {
+        this.synth ??= window.speechSynthesis ?? null;
+        if (!this.synth) {
+          resolve(false);
+          return;
+        }
         // Fix Chrome stalled speech synthesis state
         if (this.synth.paused) {
           this.synth.resume();
