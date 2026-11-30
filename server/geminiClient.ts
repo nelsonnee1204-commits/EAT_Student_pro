@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 export class GeminiConfigError extends Error {
   status: number;
@@ -44,10 +44,26 @@ export function requireGeminiClient(): GoogleGenAI {
   });
 }
 
+async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`[${label}] Gemini request timed out after ${ms}ms`));
+        }, ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function callWithRetry<T>(
   fn: () => Promise<T>,
   label: string,
-  maxRetries = 3
+  maxRetries = 2
 ): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -57,14 +73,14 @@ export async function callWithRetry<T>(
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
       const isTransient =
-        /429|503|500|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|ECONNRESET|ETIMEDOUT|fetch failed/i.test(
+        /429|503|500|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|ECONNRESET|ETIMEDOUT|fetch failed|timed out/i.test(
           msg
         );
       if (!isTransient || attempt === maxRetries) {
         break;
       }
       const jitter = Math.floor(Math.random() * 400);
-      const delayMs = 1500 * Math.pow(2, attempt) + jitter;
+      const delayMs = 1200 * Math.pow(2, attempt) + jitter;
       console.warn(
         `[${label}] transient error (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delayMs}ms:`,
         msg
@@ -81,35 +97,59 @@ export async function generateContentResilient(
   ai: GoogleGenAI,
   params: Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], 'model'> & {
     model?: string;
+    timeoutMs?: number;
   },
   label: string
 ) {
-  const models = params.model
-    ? [params.model, ...FALLBACK_MODEL_CHAIN.filter((m) => m !== params.model)]
+  const { timeoutMs = 55_000, model: explicitModel, ...restParams } = params;
+  const models = explicitModel
+    ? [explicitModel, ...FALLBACK_MODEL_CHAIN.filter((m) => m !== explicitModel)]
     : [...FALLBACK_MODEL_CHAIN];
+
+  const hasAudioOrImageModality = Array.isArray(restParams.config?.responseModalities)
+    && restParams.config.responseModalities.some((m) => m === 'AUDIO' || m === 'IMAGE');
+
+  const configWithLowLatency =
+    hasAudioOrImageModality || restParams.config?.thinkingConfig
+      ? restParams.config
+      : {
+          ...restParams.config,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        };
 
   let lastError: unknown;
   for (let i = 0; i < models.length; i++) {
     const model = models[i];
-    const retries = i === 0 ? 2 : 1;
+    const retries = i === 0 ? 1 : 1;
+    const t0 = Date.now();
     try {
-      return await callWithRetry(
+      const resp = await callWithRetry(
         () =>
-          ai.models.generateContent({
-            ...params,
-            model,
-          }),
+          withTimeout(
+            ai.models.generateContent({
+              ...restParams,
+              config: configWithLowLatency,
+              model,
+            }),
+            timeoutMs,
+            `${label}.${model}`
+          ),
         `${label}.${model}`,
         retries
       );
+      console.log(`[${label}] ${model} completed in ${Date.now() - t0}ms`);
+      return resp;
     } catch (err) {
       lastError = err;
       const msg = err instanceof Error ? err.message : String(err);
-      const isOverloaded = /429|503|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|NOT_FOUND/i.test(msg);
+      const isOverloaded =
+        /429|503|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|NOT_FOUND|timed out/i.test(msg);
       if (!isOverloaded || i === models.length - 1) {
         throw err;
       }
-      console.warn(`[${label}] ${model} unavailable/congested, falling back to ${models[i + 1]}...`);
+      console.warn(
+        `[${label}] ${model} unavailable/slow (${Date.now() - t0}ms), falling back to ${models[i + 1]}...`
+      );
     }
   }
   throw lastError;

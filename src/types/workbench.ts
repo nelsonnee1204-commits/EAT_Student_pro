@@ -140,7 +140,7 @@ export interface CorrectAndPublishInput extends TeacherArticleTranslationFields 
   audioTimeline?: Record<string, unknown>;
   difficultSentences?: unknown[];
   patterns?: unknown[];
-  vocabDictionary?: unknown[];
+  vocabDictionary?: unknown;
   clozeExercises?: unknown[];
   readingQuiz?: unknown[];
 }

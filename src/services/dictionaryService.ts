@@ -6,6 +6,7 @@
 import { DictionaryResult, DictionaryDefinition } from '../types/dictionary';
 import { getBrowserSpeechSynthesis } from './platform';
 import { vocabDictionary } from '../data/articleData';
+import { resolveVocabEntry } from '../utils/vocabLookup';
 
 // In-memory cache for fast lookup during user session
 const memoryCache = new Map<string, DictionaryResult>();
@@ -32,17 +33,10 @@ export class DictionaryService {
   }
 
   /**
-   * Find matching local article vocab by word string
+   * Find matching local article vocab by word string (supports inflected/plural forms)
    */
   private findLocalVocab(word: string) {
-    const lower = word.toLowerCase();
-    for (const key of Object.keys(vocabDictionary)) {
-      const item = vocabDictionary[key];
-      if (item.word.toLowerCase() === lower || item.id.toLowerCase() === `voc_${lower}`) {
-        return item;
-      }
-    }
-    return null;
+    return resolveVocabEntry(vocabDictionary, { surfaceText: word })?.item || null;
   }
 
   /**

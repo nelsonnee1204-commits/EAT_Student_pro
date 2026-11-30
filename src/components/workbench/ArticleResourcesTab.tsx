@@ -23,8 +23,14 @@ import {
   buildSentenceTranslationsFromAst,
   exportResourceJson,
   isMethodsOverEffortAst,
+  probeAudioDurationMs,
+  triggerBlobDownload,
 } from '../../utils/workbenchExport';
-import { Check, Code2, Copy, Download, Eye, Info, Languages, Loader2, Save, Sparkles, Upload } from 'lucide-react';
+import {
+  buildDifficultSentencesNarrationScript,
+  calibrateDifficultSentenceWithAudio,
+} from '../../utils/difficultNarrationScript';
+import { Check, Code2, Copy, Download, Eye, FileAudio, FileText, Info, Languages, Loader2, Save, Sparkles, Upload } from 'lucide-react';
 
 interface ArticleResourcesTabProps {
   theme: ThemeStyle;
@@ -53,10 +59,12 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
 }) => {
   const currentTheme = themeMap[theme];
   const importFileRef = useRef<HTMLInputElement>(null);
+  const diffAudioCalibrateRef = useRef<HTMLInputElement>(null);
   const [activeKey, setActiveKey] = useState<ResourceKey>(initialResourceKey);
   const [viewMode, setViewMode] = useState<'split' | 'raw'>('split');
   const [rawText, setRawText] = useState('');
   const [saving, setSaving] = useState(false);
+  const [calibratingAudio, setCalibratingAudio] = useState(false);
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -223,6 +231,91 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
     setFeedback({ type: 'ok', text: `已导出 ${detail.articleId}_${activeMeta?.short || activeKey}.json。` });
   };
 
+  const handleExportDifficultNarrationScript = () => {
+    if (jsonError || !Array.isArray(parsedPreview)) {
+      setFeedback({ type: 'err', text: '当前难句精解 JSON 格式有误或不是数组，无法生成配音脚本。' });
+      return;
+    }
+    const script = buildDifficultSentencesNarrationScript({
+      articleId: detail.articleId,
+      title: detail.title,
+      sentences: parsedPreview as DifficultSentence[],
+    });
+    const filename = `${detail.articleId}_difficult_narration_script.md`;
+    triggerBlobDownload(new Blob([script], { type: 'text/markdown;charset=utf-8' }), filename);
+    setFeedback({ type: 'ok', text: `已导出标准配音脚本 ${filename}。` });
+  };
+
+  const handleCalibrateDifficultAudios = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+
+    if (jsonError || !Array.isArray(parsedPreview)) {
+      setFeedback({ type: 'err', text: '请先确保右侧难句精解 JSON 合法，再导入外部 .m4a 自动校准。' });
+      return;
+    }
+
+    setCalibratingAudio(true);
+    setFeedback(null);
+    try {
+      const list = [...(parsedPreview as DifficultSentence[])];
+      const matchedLogs: string[] = [];
+
+      for (const file of files) {
+        const durationMs = await probeAudioDurationMs(file);
+        if (!durationMs || durationMs <= 0) {
+          matchedLogs.push(`${file.name}（无法读取音频时长）`);
+          continue;
+        }
+
+        const lowerName = file.name.toLowerCase();
+        let targetIdx = list.findIndex((item) => {
+          const cleanId = (item.id || '').toLowerCase();
+          return (
+            lowerName.includes(`${cleanId}_`) ||
+            lowerName.includes(`${cleanId}.`) ||
+            lowerName.startsWith(cleanId) ||
+            (item.sentenceId && lowerName.includes(item.sentenceId.toLowerCase()))
+          );
+        });
+
+        if (targetIdx < 0 && files.length === 1 && list.length === 1) {
+          targetIdx = 0;
+        }
+        if (targetIdx < 0) {
+          matchedLogs.push(`${file.name}（文件名未匹配到 diff_01/02/03）`);
+          continue;
+        }
+
+        const prevUrl = list[targetIdx].threeLayerAnalysis?.narrationAudio?.url || '';
+        const hasPrefix = prevUrl.includes('/');
+        const baseDir = hasPrefix ? prevUrl.slice(0, prevUrl.lastIndexOf('/') + 1) : `./audio/`;
+        const nextUrl = `${baseDir}${file.name}`;
+
+        list[targetIdx] = calibrateDifficultSentenceWithAudio({
+          sentence: list[targetIdx],
+          totalAudioMs: durationMs,
+          audioUrl: nextUrl,
+        });
+        matchedLogs.push(`${list[targetIdx].id}: ${(durationMs / 1000).toFixed(2)}s`);
+      }
+
+      setRawText(JSON.stringify(list, null, 2));
+      setFeedback({
+        type: 'ok',
+        text: `已按外部音频实测时长完成时间轴自动校准（${matchedLogs.join('；')}）。请核对后导出 JSON 或提交保存。`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: `校准失败：${err instanceof Error ? err.message : String(err)}`,
+      });
+    } finally {
+      setCalibratingAudio(false);
+    }
+  };
+
   const handleFillMethodsOverEffortTranslations = () => {
     const template = buildSentenceTranslationsFromAst(detail.articleAst, null, true);
     if (!template) {
@@ -361,7 +454,15 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
     }
 
     if (activeKey === 'vocabDictionary') {
-      const list = Array.isArray(parsedPreview) ? (parsedPreview as VocabItem[]) : [];
+      const list = Array.isArray(parsedPreview)
+        ? (parsedPreview as VocabItem[])
+        : parsedPreview && typeof parsedPreview === 'object'
+        ? Array.isArray((parsedPreview as Record<string, unknown>).items)
+          ? ((parsedPreview as Record<string, unknown>).items as VocabItem[])
+          : Object.entries(parsedPreview as Record<string, unknown>)
+              .filter(([, entry]) => Boolean(entry && typeof entry === 'object'))
+              .map(([key, entry]) => ({ id: key, ...(entry as Record<string, unknown>) }) as VocabItem)
+        : [];
       return (
         <div className="space-y-2 text-xs">
           {list.length === 0 ? (
@@ -404,7 +505,13 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
     }
 
     if (activeKey === 'patterns') {
-      const list = Array.isArray(parsedPreview) ? (parsedPreview as PatternItem[]) : [];
+      const list = Array.isArray(parsedPreview)
+        ? (parsedPreview as PatternItem[])
+        : parsedPreview &&
+          typeof parsedPreview === 'object' &&
+          Array.isArray((parsedPreview as Record<string, unknown>).patterns)
+        ? ((parsedPreview as Record<string, unknown>).patterns as PatternItem[])
+        : [];
       return (
         <div className="space-y-2 text-xs">
           {list.map((p, i) => (
@@ -629,6 +736,44 @@ export const ArticleResourcesTab: React.FC<ArticleResourcesTabProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Quick Actions for 4th Resource: difficultSentences */}
+      {activeKey === 'difficultSentences' && (
+        <div className="p-3 rounded-xl border border-indigo-200/80 dark:border-indigo-800/60 bg-indigo-50/50 dark:bg-indigo-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-1.5 text-indigo-900 dark:text-indigo-200 font-semibold">
+            <FileAudio className="w-4 h-4 text-indigo-500" />
+            <span>难句配音解耦联调（导出脚本交外部 TTS → 导入成品 .m4a 自动重算 cues[] 时间轴）</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input
+              ref={diffAudioCalibrateRef}
+              type="file"
+              multiple
+              accept=".m4a,.mp3,audio/mp4,audio/mpeg,audio/*"
+              onChange={(e) => void handleCalibrateDifficultAudios(e)}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={handleExportDifficultNarrationScript}
+              disabled={Boolean(jsonError)}
+              className="px-2.5 py-1 rounded-lg border border-indigo-300 dark:border-indigo-700 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-45"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>导出配音脚本 (.md)</span>
+            </button>
+            <button
+              type="button"
+              disabled={Boolean(jsonError) || calibratingAudio}
+              onClick={() => diffAudioCalibrateRef.current?.click()}
+              className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-45"
+            >
+              {calibratingAudio ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileAudio className="w-3.5 h-3.5" />}
+              <span>导入外部 .m4a 校准时间轴</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Quick Actions for 9th Resource: sentenceTranslations */}
       {activeKey === 'sentenceTranslations' && (

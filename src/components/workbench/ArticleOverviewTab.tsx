@@ -196,7 +196,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
       } else {
         setImportMsg({
           type: 'ok',
-          text: `${p.sentenceTranslations ? '8+1' : '8'} 类资源导入成功 (articleId=${res.articleId}, revision=${res.revision})。`,
+          text: `教案资源导入成功 (articleId=${res.articleId}, revision=${res.revision})。`,
         });
         await onRefresh();
       }
@@ -323,7 +323,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-indigo-500" />
-            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>A. 8+1 教学资源自检矩阵</h3>
+            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>A. 教学资源自检矩阵</h3>
           </div>
           <span className="text-xs font-mono font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
             {readyCount} / 8 必选就绪
@@ -371,7 +371,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
         <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <FolderUp className="w-4 h-4 text-indigo-500" />
-            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>B. 单篇 8+1 资源目录导入 & 导出</h3>
+            <h3 className={`text-sm font-bold ${currentTheme.textHeading}`}>B. 单篇教案资源目录导入 & 导出</h3>
           </div>
           <span className="text-[11px] font-mono text-slate-500">POST /articles/import</span>
         </div>
@@ -393,10 +393,10 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${currentTheme.accentBtn}`}
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>选择 8+1 份 JSON / 译文 / Bundle</span>
+              <span>选择教案 JSON / 译文 / Bundle</span>
             </button>
             <span className="text-[11px] text-slate-500">
-              支持 8 类必选 JSON + 可选 `sentence_translations.json`，也支持单独选择 `sentence_translations.json` 写入当前教案
+              支持全套教案资源 JSON、逐句译文 `sentence_translations.json` 或 Bundle，也支持单独选择译文写入当前教案
             </span>
           </div>
 
@@ -473,7 +473,7 @@ export const ArticleOverviewTab: React.FC<ArticleOverviewTabProps> = ({
               className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>8资源 Bundle (.json)</span>
+              <span>完整资源 Bundle (.json)</span>
             </button>
             <button
               type="button"

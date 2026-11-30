@@ -102,8 +102,8 @@
           "focusSegmentIds": ["seg1", "seg2", "seg3"],
           "dimDeletable": true,
           "startMs": 0,
-          "endMs": 4200,
-          "narrationText": "抓主干：Awe is the feeling，敬畏感就是那种感受。"
+          "endMs": 7400,
+          "narrationText": "抓主干：—— Awe is the feeling。—— 意思是，敬畏感就是那种感受。"
         },
         {
           "stepId": "sa07_step2",
@@ -112,9 +112,9 @@
           "title": "三层修饰链条逐级挂载",
           "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
           "highlightModifierIds": ["mod1", "mod2", "mod3"],
-          "startMs": 4200,
-          "endMs": 8800,
-          "narrationText": "看连线：we get 修饰 feeling，when 从句说明何时产生，句尾 that 从句回指 something。"
+          "startMs": 7400,
+          "endMs": 17000,
+          "narrationText": "看连线：—— we get，修饰 feeling；—— when 从句，说明何时产生；—— 句尾 that 从句，回指 something。"
         },
         {
           "stepId": "sa07_step3a",
@@ -124,9 +124,9 @@
           "focusSegmentIds": ["seg4"],
           "highlightModifierIds": ["mod1"],
           "focusClauseId": "cl_01",
-          "startMs": 8800,
-          "endMs": 12400,
-          "narrationText": "看片段四：we get 紧跟 the feeling 后省去 that，表示我们感受到的那种情绪。"
+          "startMs": 17000,
+          "endMs": 23800,
+          "narrationText": "看片段四：—— we get，紧跟在 the feeling 后面，省去了 that；—— 表示我们感受到的那种情绪。"
         },
         {
           "stepId": "sa07_step3b",
@@ -136,9 +136,9 @@
           "focusSegmentIds": ["seg5"],
           "highlightModifierIds": ["mod2"],
           "focusClauseId": "cl_02",
-          "startMs": 12400,
-          "endMs": 17000,
-          "narrationText": "看片段五：when 引出见证场景，immense and profound 后置修饰 something。"
+          "startMs": 23800,
+          "endMs": 31800,
+          "narrationText": "看片段五：—— when 引出见证场景；—— immense and profound，后置修饰 something。"
         },
         {
           "stepId": "sa07_step3c",
@@ -148,9 +148,9 @@
           "focusSegmentIds": ["seg6"],
           "highlightModifierIds": ["mod3"],
           "focusClauseId": "cl_03",
-          "startMs": 17000,
-          "endMs": 21200,
-          "narrationText": "看片段六：that 必须用在这里指代 something，我们一时无法完全参透。"
+          "startMs": 31800,
+          "endMs": 38800,
+          "narrationText": "看片段六：—— that 用来指代 something；—— 表示我们一时无法完全参透。"
         },
         {
           "stepId": "sa07_step4",
@@ -159,20 +159,20 @@
           "title": "合拢全句自然顺译",
           "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
           "showTranslation": true,
-          "startMs": 21200,
-          "endMs": 26000,
-          "narrationText": "整句顺译：敬畏感，正是当我们目睹某种宏大、深邃且难以完全理解的事物时涌起的感觉。"
+          "startMs": 38800,
+          "endMs": 46800,
+          "narrationText": "整句顺译：—— 敬畏感，正是当我们目睹某种宏大、深邃，且难以完全理解的事物时，内心涌起的感觉。"
         }
       ],
       "narrationAudio": {
-        "durationMs": 26000,
+        "durationMs": 46800,
         "cues": [
-          { "stepId": "sa07_step1", "startMs": 0, "endMs": 4200 },
-          { "stepId": "sa07_step2", "startMs": 4200, "endMs": 8800 },
-          { "stepId": "sa07_step3a", "startMs": 8800, "endMs": 12400 },
-          { "stepId": "sa07_step3b", "startMs": 12400, "endMs": 17000 },
-          { "stepId": "sa07_step3c", "startMs": 17000, "endMs": 21200 },
-          { "stepId": "sa07_step4", "startMs": 21200, "endMs": 26000 }
+          { "stepId": "sa07_step1", "startMs": 0, "endMs": 7400 },
+          { "stepId": "sa07_step2", "startMs": 7400, "endMs": 17000 },
+          { "stepId": "sa07_step3a", "startMs": 17000, "endMs": 23800 },
+          { "stepId": "sa07_step3b", "startMs": 23800, "endMs": 31800 },
+          { "stepId": "sa07_step3c", "startMs": 31800, "endMs": 38800 },
+          { "stepId": "sa07_step4", "startMs": 38800, "endMs": 46800 }
         ]
       }
     }
@@ -277,8 +277,8 @@
           "focusSegmentIds": ["seg1"],
           "dimDeletable": true,
           "startMs": 0,
-          "endMs": 4200,
-          "narrationText": "抓主干：This is great for mental health，这非常有益于心理健康。"
+          "endMs": 7600,
+          "narrationText": "抓主干：—— This is great for mental health。—— 意思是，这对心理健康非常有益。"
         },
         {
           "stepId": "sa13_step2",
@@ -287,9 +287,9 @@
           "title": "理清“原因从句 → 宾语从句 → 分词定语”三层嵌套",
           "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
           "highlightModifierIds": ["mod1", "mod2", "mod3"],
-          "startMs": 4200,
-          "endMs": 8800,
-          "narrationText": "看连线：because 说明原因，realise 后接宾语从句，中间分词短语修饰 things。"
+          "startMs": 7600,
+          "endMs": 16800,
+          "narrationText": "看连线：—— because 说明原因；—— realise 后接宾语从句；—— 中间分词短语，修饰 things。"
         },
         {
           "stepId": "sa13_step3a",
@@ -299,9 +299,9 @@
           "focusSegmentIds": ["seg2"],
           "highlightModifierIds": ["mod1"],
           "focusClauseId": "cl_01",
-          "startMs": 8800,
-          "endMs": 12400,
-          "narrationText": "看片段二：because 引导原因状语从句，我们意识到后面的内容。"
+          "startMs": 16800,
+          "endMs": 23200,
+          "narrationText": "看片段二：—— because 引导原因状语从句；—— 表示我们意识到了后面的内容。"
         },
         {
           "stepId": "sa13_step3b",
@@ -311,9 +311,9 @@
           "focusSegmentIds": ["seg4"],
           "highlightModifierIds": ["mod3"],
           "focusClauseId": "cl_03",
-          "startMs": 12400,
-          "endMs": 16800,
-          "narrationText": "看片段四：causing 短语作后置定语，说明是“给我们带来苦恼的那些事”。"
+          "startMs": 23200,
+          "endMs": 30400,
+          "narrationText": "看片段四：—— causing 短语，作后置定语；—— 用来说明，给我们带来苦恼的那些事。"
         },
         {
           "stepId": "sa13_step3c",
@@ -323,9 +323,9 @@
           "focusSegmentIds": ["seg3", "seg5"],
           "highlightModifierIds": ["mod2"],
           "focusClauseId": "cl_02",
-          "startMs": 16800,
-          "endMs": 21400,
-          "narrationText": "看片段三和五：跨过定语接上系表，那些事归根结底没那么重要。"
+          "startMs": 30400,
+          "endMs": 37800,
+          "narrationText": "看片段三和五：—— 跨过定语，接上系表结构；—— 意思是，那些事归根结底并没有那么重要。"
         },
         {
           "stepId": "sa13_step4",
@@ -334,20 +334,20 @@
           "title": "合拢全句自然顺译",
           "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5"],
           "showTranslation": true,
-          "startMs": 21400,
-          "endMs": 26200,
-          "narrationText": "整句顺译：这对心理健康非常有益，因为我们会意识到那些苦恼归根结底并没有那么重要。"
+          "startMs": 37800,
+          "endMs": 45600,
+          "narrationText": "整句顺译：—— 这对心理健康非常有益，因为我们会意识到，那些曾带来苦恼的事情，归根结底并没有那么重要。"
         }
       ],
       "narrationAudio": {
-        "durationMs": 26200,
+        "durationMs": 45600,
         "cues": [
-          { "stepId": "sa13_step1", "startMs": 0, "endMs": 4200 },
-          { "stepId": "sa13_step2", "startMs": 4200, "endMs": 8800 },
-          { "stepId": "sa13_step3a", "startMs": 8800, "endMs": 12400 },
-          { "stepId": "sa13_step3b", "startMs": 12400, "endMs": 16800 },
-          { "stepId": "sa13_step3c", "startMs": 16800, "endMs": 21400 },
-          { "stepId": "sa13_step4", "startMs": 21400, "endMs": 26200 }
+          { "stepId": "sa13_step1", "startMs": 0, "endMs": 7600 },
+          { "stepId": "sa13_step2", "startMs": 7600, "endMs": 16800 },
+          { "stepId": "sa13_step3a", "startMs": 16800, "endMs": 23200 },
+          { "stepId": "sa13_step3b", "startMs": 23200, "endMs": 30400 },
+          { "stepId": "sa13_step3c", "startMs": 30400, "endMs": 37800 },
+          { "stepId": "sa13_step4", "startMs": 37800, "endMs": 45600 }
         ]
       }
     }
@@ -453,8 +453,8 @@
           "focusSegmentIds": ["seg1", "seg2"],
           "dimDeletable": true,
           "startMs": 0,
-          "endMs": 4200,
-          "narrationText": "抓主干：Awe may even make you a kinder person，敬畏感甚至能让你更善良。"
+          "endMs": 7800,
+          "narrationText": "抓主干：—— Awe may even make you a kinder person。—— 敬畏感，甚至能让你成为更善良的人。"
         },
         {
           "stepId": "sa23_step2",
@@ -463,9 +463,9 @@
           "title": "since 原因从句解释“为何敬畏让人行善”",
           "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
           "highlightModifierIds": ["mod1"],
-          "startMs": 4200,
-          "endMs": 8600,
-          "narrationText": "看连线：since 引导原因从句，用研究发现支撑主句的判断。"
+          "startMs": 7800,
+          "endMs": 15400,
+          "narrationText": "看连线：—— since 引导原因从句；—— 用心理学研究发现，来支撑主句的判断。"
         },
         {
           "stepId": "sa23_step3a",
@@ -475,9 +475,9 @@
           "focusSegmentIds": ["seg4"],
           "highlightModifierIds": ["mod2"],
           "focusClauseId": "cl_02",
-          "startMs": 8600,
-          "endMs": 13400,
-          "narrationText": "看片段四：feeling small 整段作主语，so magnificent 后置修饰 something。"
+          "startMs": 15400,
+          "endMs": 23400,
+          "narrationText": "看片段四：—— feeling small，整段作主语；—— so magnificent，后置修饰 something。"
         },
         {
           "stepId": "sa23_step3b",
@@ -487,9 +487,9 @@
           "focusSegmentIds": ["seg5", "seg6"],
           "highlightModifierIds": ["mod3"],
           "focusClauseId": "cl_03",
-          "startMs": 13400,
-          "endMs": 17800,
-          "narrationText": "看句尾片段：动名词主语用单数 has been shown，已被证明能激发利他行为。"
+          "startMs": 23400,
+          "endMs": 31000,
+          "narrationText": "看句尾片段：—— 动名词长主语，搭配单数谓语 has been shown；—— 意思是，已被证明能够激发利他行为。"
         },
         {
           "stepId": "sa23_step4",
@@ -498,19 +498,19 @@
           "title": "合拢全句自然顺译",
           "focusSegmentIds": ["seg1", "seg2", "seg3", "seg4", "seg5", "seg6"],
           "showTranslation": true,
-          "startMs": 17800,
-          "endMs": 22800,
-          "narrationText": "整句顺译：敬畏感甚至可能让你更善良，因为置身壮丽之中感到渺小已被证实能激发利他行为。"
+          "startMs": 31000,
+          "endMs": 39200,
+          "narrationText": "整句顺译：—— 敬畏感甚至可能让你更善良，因为置身壮丽之中感到自身渺小，已被证实能够激发利他行为。"
         }
       ],
       "narrationAudio": {
-        "durationMs": 22800,
+        "durationMs": 39200,
         "cues": [
-          { "stepId": "sa23_step1", "startMs": 0, "endMs": 4200 },
-          { "stepId": "sa23_step2", "startMs": 4200, "endMs": 8600 },
-          { "stepId": "sa23_step3a", "startMs": 8600, "endMs": 13400 },
-          { "stepId": "sa23_step3b", "startMs": 13400, "endMs": 17800 },
-          { "stepId": "sa23_step4", "startMs": 17800, "endMs": 22800 }
+          { "stepId": "sa23_step1", "startMs": 0, "endMs": 7800 },
+          { "stepId": "sa23_step2", "startMs": 7800, "endMs": 15400 },
+          { "stepId": "sa23_step3a", "startMs": 15400, "endMs": 23400 },
+          { "stepId": "sa23_step3b", "startMs": 23400, "endMs": 31000 },
+          { "stepId": "sa23_step4", "startMs": 31000, "endMs": 39200 }
         ]
       }
     }

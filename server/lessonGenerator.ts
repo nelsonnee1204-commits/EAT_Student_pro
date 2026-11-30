@@ -39,6 +39,7 @@ import {
   requireGeminiClient,
 } from './geminiClient.ts';
 import { fetchVocabAudioFiles, type VocabAudioAsset } from './vocabAudioFetcher.ts';
+import { buildDifficultSentencesNarrationScript } from '../src/utils/difficultNarrationScript.ts';
 
 export interface GenerateLessonRequest {
   englishText: string;
@@ -75,6 +76,8 @@ export interface GeneratedLessonResponse {
     sentence_translations: SentenceTranslations;
   };
   vocabAudioFiles: VocabAudioAsset[];
+  difficultNarrationScript: string;
+  difficultNarrationScriptFilename: string;
   stats: {
     paragraphCount: number;
     sentenceCount: number;
@@ -109,10 +112,26 @@ interface Pass2BDifficultOutput {
   difficultSentences: DifficultSentence[];
 }
 
+export type LessonGenerationStage =
+  | 'pass1'
+  | 'pass2a_audio'
+  | 'pass2b'
+  | 'pass3_ast'
+  | 'pass4_vocab_audio'
+  | 'completed';
+
+export interface GenerateLessonOptions {
+  onProgress?: (stage: LessonGenerationStage, message: string) => void;
+}
+
 export async function generateLessonResourcesFromTextAndAudio(
   input: GenerateLessonRequest,
-  projectRoot: string
+  projectRoot: string,
+  options: GenerateLessonOptions = {}
 ): Promise<GeneratedLessonResponse> {
+  const reportProgress = (stage: LessonGenerationStage, message: string) => {
+    options.onProgress?.(stage, message);
+  };
   const ai = requireGeminiClient();
   const articleVersionId = 'draft-v2.0';
   const cleanEnglish = input.englishText.replace(/\r\n/g, '\n').trim();
@@ -125,6 +144,8 @@ export async function generateLessonResourcesFromTextAndAudio(
   if (audioBuffer.length < 512) {
     throw new Error('音频文件内容无效或过小。');
   }
+
+  reportProgress('pass1', '步骤 1/4：正在切分段落句子、构建思维导图与提取词典…');
 
   // =========================================================================
   // Pass 1: Text Cleaning, Authoritative Paragraph/Sentence Split, Structure,
@@ -416,11 +437,15 @@ STRICT SCHEMA & ANIMATION RULES:
      * Stage 2 (badge "2 · 连线"): focusSegmentIds = all segment IDs, highlightModifierIds
      * Stage 3 (badge "3 · 拆解"): create ONE independent step per modifier/clause detail focusing strictly on its specific segmentIds & focusClauseId!
      * Stage 4 (badge "4 · 顺译"): focusSegmentIds = all segment IDs, showTranslation = true
-     * Keep narrationText crisp & direct (18–38 Chinese chars, no filler transitions), with strictly progressive startMs/endMs (e.g. 0..4500, 4500..9000...).
+     * Follow EAT-难句精解TTS配音生成规范 strictly for narrationText:
+       - Separate every Chinese explanation and English phrase using explicit pause markers ("：——", "。——", "；——", and Chinese commas "，" around English snippets, e.g. "抓主干：—— Awe is the feeling。—— 意思是，敬畏感就是那种感受。" / "看连线：—— we get，修饰 feeling；—— when 从句，说明何时产生。").
+       - NEVER use decorative quotes or brackets (“”, "", 「」, （）, 【】) inside narrationText so TTS never reads "引号/括号" aloud.
+     * Use calm 0.72x slow pedagogical startMs/endMs windows (6400 to 9600 ms per step, e.g. 0..7400, 7400..17000...) matching the 1.5x slower bilingual pause rhythm.
 
 Article Sentences:
 ${numberedTextContext}`;
 
+  reportProgress('pass2a_audio', '步骤 2/4：正在生成逐句译文、句型/练习并对齐音频时间轴…');
   // Run Pass 2A + Audio Alignment first, then Pass 2B to avoid 3x concurrent burst spikes on Gemini
   const [pass2AResp, alignedAudio] = await Promise.all([
     generateContentResilient(
@@ -536,6 +561,7 @@ ${numberedTextContext}`;
     }),
   ]);
 
+  reportProgress('pass2b', '步骤 3/4：正在生成难句三层阅读法拆解与配音脚本…');
   const pass2BResp = await generateContentResilient(
     ai,
     {
@@ -710,6 +736,7 @@ ${numberedTextContext}`;
   // =========================================================================
   // Pass 3: Deterministic AST Compilation & Full Cross-Reference Validation
   // =========================================================================
+  reportProgress('pass3_ast', '步骤 4/4：正在编译 article_ast.json 并下载生词发音…');
   const articleAst = compileArticleAST({
     articleId,
     articleVersionId,
@@ -727,16 +754,23 @@ ${numberedTextContext}`;
   });
 
   // =========================================================================
-  // Pass 4: Download & Persist Vocabulary Pronunciation Audio Files
+  // Pass 4: Download Vocab Audio + Build Difficult Sentence TTS Script
   // =========================================================================
+  reportProgress('pass4_vocab_audio', '步骤 4/4：正在批量下载生词发音音频与生成配音脚本…');
   const vocabAudioFiles = await fetchVocabAudioFiles({
     ai,
     vocabRecord,
-    publicVocabDir: path.resolve(projectRoot, 'public', 'audio', 'vocab'),
+    publicVocabDir: path.resolve(projectRoot, '.generated-audio', 'vocab'),
     saveLocalCopy: true,
   });
 
+  const difficultNarrationScript = buildDifficultSentencesNarrationScript({
+    articleId,
+    title: finalTitle,
+    sentences: difficultSentences,
+  });
   const vocabAudioOkCount = vocabAudioFiles.filter((f) => f.source !== 'failed').length;
+
   const warnings = [...validation.warnings];
   const failedAudioWords = vocabAudioFiles.filter((f) => f.source === 'failed').map((f) => f.word);
   if (failedAudioWords.length > 0) {
@@ -769,6 +803,8 @@ ${numberedTextContext}`;
       sentence_translations: sentenceTranslations,
     },
     vocabAudioFiles,
+    difficultNarrationScript,
+    difficultNarrationScriptFilename: 'difficult_narration_script.md',
     stats: {
       paragraphCount: canonicalParagraphs.length,
       sentenceCount: sentenceListFlat.length,

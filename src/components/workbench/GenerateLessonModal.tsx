@@ -9,6 +9,7 @@ import { themeMap } from '../../utils/themeConfig';
 import {
   checkLessonGeneratorHealth,
   downloadCompleteLessonZip,
+  downloadDifficultNarrationScript,
   downloadVocabAudioOnlyZip,
   GeneratedLessonClientResult,
   requestGenerateLessonResources,
@@ -78,9 +79,17 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [generated, setGenerated] = useState<GeneratedLessonClientResult | null>(null);
   const [playingVocabId, setPlayingVocabId] = useState<string | null>(null);
+  const previewAudioRef = React.useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      if (previewAudioRef.current) {
+        previewAudioRef.current.pause();
+        previewAudioRef.current = null;
+      }
+      setPlayingVocabId(null);
+      return;
+    }
     setError(null);
     void checkLessonGeneratorHealth()
       .then((res) => setGeminiConfigured(res.geminiConfigured))
@@ -140,7 +149,7 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
     setGenerating(true);
     setError(null);
     setStatusNote(
-      '正在调用服务端 Gemini 生成 9 类结构化资源、对齐音频时间轴并下载生词表音频…'
+      '正在调用服务端 Gemini 生成 9 类结构化资源、对齐正文时间轴，并生成生词音频与难句精解标准配音脚本…'
     );
 
     try {
@@ -150,12 +159,18 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
         articleTitle,
         audioFile,
         clientDurationMs: audioDurationMs,
+        onProgress: ({ progressMessage, elapsedMs }) => {
+          const sec = Math.max(0, Math.round(elapsedMs / 1000));
+          setStatusNote(sec > 0 ? `${progressMessage}（已耗时 ${sec}s）` : progressMessage);
+        },
       });
       setGenerated(result);
 
       const zipFilename = await downloadCompleteLessonZip(result, audioFile);
+      const diffCount = result.stats?.difficultCount ?? 0;
+      const vocabAudioCount = result.stats?.vocabAudioOkCount ?? 0;
       setStatusNote(
-        `已完成生成并自动下载资源包「${zipFilename}」（含 9 份标准 JSON、audio.m4a 及 ${result.stats.vocabAudioOkCount} 个生词音频）。`
+        `已完成生成并自动下载资源包「${zipFilename}」（含 9 份标准 JSON、audio.m4a、${diffCount} 条难句配音脚本 difficult_narration_script.md 及 ${vocabAudioCount} 个生词音频）。`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -180,6 +195,16 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
     try {
       const zipName = await downloadVocabAudioOnlyZip(generated);
       setStatusNote(`已下载生词音频包：${zipName}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleDownloadNarrationScriptOnly = () => {
+    if (!generated) return;
+    try {
+      const scriptName = downloadDifficultNarrationScript(generated);
+      setStatusNote(`已导出难句精解标准配音脚本：${scriptName}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -219,11 +244,25 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
 
   const playVocabPreview = (id: string, mimeType: string, base64: string) => {
     if (!base64) return;
+    if (previewAudioRef.current) {
+      previewAudioRef.current.pause();
+      previewAudioRef.current = null;
+    }
     setPlayingVocabId(id);
     const audio = new Audio(`data:${mimeType};base64,${base64}`);
-    audio.onended = () => setPlayingVocabId(null);
-    audio.onerror = () => setPlayingVocabId(null);
-    void audio.play().catch(() => setPlayingVocabId(null));
+    previewAudioRef.current = audio;
+    audio.onended = () => {
+      if (previewAudioRef.current === audio) previewAudioRef.current = null;
+      setPlayingVocabId(null);
+    };
+    audio.onerror = () => {
+      if (previewAudioRef.current === audio) previewAudioRef.current = null;
+      setPlayingVocabId(null);
+    };
+    void audio.play().catch(() => {
+      if (previewAudioRef.current === audio) previewAudioRef.current = null;
+      setPlayingVocabId(null);
+    });
   };
 
   return (
@@ -247,7 +286,7 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
               <span>&lt;正文+音频&gt; 形成教案资源</span>
             </h3>
             <p className={`text-xs mt-0.5 ${currentTheme.textMuted}`}>
-              通过服务端接口调用 Gemini 生成符合「导入教案资源为新草稿（8+1）」标准的 9 份 JSON、对齐时间轴并同步下载生词音频
+              通过服务端调用 Gemini 生成符合 V2.0 规范的 9 份 JSON、对齐正文时间轴、下载生词音频，并输出难句精解 TTS 标准配音脚本（可交由外部高品质 TTS 生成 .m4a 后回填）
             </p>
           </div>
           <button
@@ -406,14 +445,14 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
             <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="font-bold text-slate-800 dark:text-slate-100">
-                  {generated.title}
+                  {generated.title || articleTitle || 'Untitled Lesson'}
                   <span className="ml-2 font-mono font-normal text-slate-500">
                     ({generated.articleId})
                   </span>
                 </div>
                 <span className="text-[11px] font-mono text-slate-500 tabular-nums">
                   {generated.folderName}/ · {formatMs(generated.durationMs)} · SHA256{' '}
-                  {generated.audioSha256.slice(0, 10)}…
+                  {(generated.audioSha256 || '').slice(0, 10)}…
                 </span>
               </div>
 
@@ -421,30 +460,30 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
                 <div className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="text-[10px] text-slate-500">段落 / 句数</div>
                   <div className="font-mono font-bold">
-                    {generated.stats.paragraphCount} 段 / {generated.stats.sentenceCount} 句
+                    {generated.stats?.paragraphCount ?? 0} 段 / {generated.stats?.sentenceCount ?? 0} 句
                   </div>
                 </div>
                 <div className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="text-[10px] text-slate-500">生词 / 已下载音频</div>
                   <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                    {generated.stats.vocabAudioOkCount} / {generated.stats.vocabCount} 词
+                    {generated.stats?.vocabAudioOkCount ?? 0} / {generated.stats?.vocabCount ?? 0} 词
                   </div>
                 </div>
                 <div className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-                  <div className="text-[10px] text-slate-500">难句 / 句型</div>
+                  <div className="text-[10px] text-slate-500">难句配音脚本 / 句型</div>
                   <div className="font-mono font-bold">
-                    {generated.stats.difficultCount} 难句 / {generated.stats.patternCount} 句型
+                    {generated.stats?.difficultCount ?? 0} 条脚本 · {generated.stats?.patternCount ?? 0} 句型
                   </div>
                 </div>
                 <div className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                   <div className="text-[10px] text-slate-500">完形 / 阅读测验</div>
                   <div className="font-mono font-bold">
-                    {generated.stats.clozeCount} 题 / {generated.stats.quizCount} 题
+                    {generated.stats?.clozeCount ?? 0} 题 / {generated.stats?.quizCount ?? 0} 题
                   </div>
                 </div>
               </div>
 
-              {generated.warnings.length > 0 && (
+              {Array.isArray(generated.warnings) && generated.warnings.length > 0 && (
                 <div className="text-[11px] text-amber-700 dark:text-amber-300 space-y-0.5">
                   {generated.warnings.map((w, idx) => (
                     <div key={idx}>提示：{w}</div>
@@ -452,13 +491,43 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
                 </div>
               )}
 
+              {/* Difficult Sentence Narration Script Summary */}
+              {Array.isArray(generated.resources?.difficult_sentences) &&
+                generated.resources.difficult_sentences.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      难句精解 V2.0 结构化与标准配音脚本（已打包至 difficult_narration_script.md，未调用服务端 TTS，外部制作 .m4a 后可在工作台「4. 难句精解」一键导入校准）
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                      {generated.resources.difficult_sentences.map((d) => {
+                        const stepsCount = d.threeLayerAnalysis?.walkthroughSteps?.length ?? 0;
+                        const estSec = Math.round((d.threeLayerAnalysis?.narrationAudio?.durationMs ?? 0) / 1000);
+                        return (
+                          <div
+                            key={d.id}
+                            className="px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] space-y-0.5"
+                          >
+                            <div className="flex items-center justify-between gap-1 font-mono">
+                              <span className="font-semibold text-indigo-600 dark:text-indigo-400">{d.id}</span>
+                              <span className="text-[10px] text-slate-500">
+                                {stepsCount} 步 · 约 {estSec}s
+                              </span>
+                            </div>
+                            <div className="truncate text-slate-600 dark:text-slate-300">{d.text}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
               {/* Vocab Audio List Preview */}
               <div className="space-y-1.5">
                 <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                   生词表音频清单（已同步打包至压缩包 vocab_audio/ 并缓存到本地试听目录）
                 </div>
                 <div className="max-h-36 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-1.5 pr-1">
-                  {generated.vocabAudioFiles.map((v) => (
+                  {(generated.vocabAudioFiles ?? []).map((v) => (
                     <button
                       key={v.id}
                       type="button"
@@ -493,6 +562,14 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
                   >
                     <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>下载完整包 (.zip)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadNarrationScriptOnly}
+                    className="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>下载难句配音脚本 (.md)</span>
                   </button>
                   <button
                     type="button"
@@ -538,7 +615,7 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
                 ) : (
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                <span>{generating ? '正在生成资源…' : generated ? '重新生成' : '生成 8+1 资源与生词音频'}</span>
+                <span>{generating ? '正在生成资源…' : generated ? '重新生成' : '生成教案资源与生词音频'}</span>
               </button>
             </div>
           </div>

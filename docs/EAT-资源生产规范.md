@@ -2,7 +2,7 @@
 
 > **版本定位**：V2.0 工程化升级版（完全兼容现有 V1.0 导入与学生端 `.json.gz` 离线包契约）。  
 > **适用范围**：English Alive Tutor（EAT）教案系统、「教案管理工作台」、通用大模型辅助制课（Gemini / ChatGPT / 豆包 / 元宝）及自动化制课编译脚本。  
-> **对齐契约**：`src/contracts/backend/contentSchema.ts`、`src/contracts/backend/apiContracts.ts`、`src/types/article.ts`、`src/utils/workbenchExport.ts`、`scripts/generate_audio_timeline.py`。
+> **对齐契约**：`src/contracts/backend/contentSchema.ts`、`src/contracts/backend/apiContracts.ts`、`src/types/article.ts`、`src/utils/workbenchExport.ts`、`scripts/generate_audio_timeline.py`、`docs/EAT-难句精解TTS配音生成规范.md`。
 
 ---
 
@@ -29,7 +29,7 @@ V1.0 阶段让大模型直接手写整套最终 JSON（包含 AST 词节点切�
    │      ├─ 读取「EAT 系统统一字典」，自动装配完整 vocab_dictionary.json（物化打包）
    │      ├─ 基于词汇单/句型/完形目标词，自动精准切分 AST TextNode 并注入 marks[]
    │      ├─ 校验 cloze 词存在于原句并自动计算 blankIndex；校验三层分段 100% 还原原句
-   │      └─ （可选）调用 TTS + ffmpeg 将难句 4 步讲解词合成为带时间戳的 diff_XX_explain.m4a
+   │      └─ 按《EAT-难句精解TTS配音生成规范》逐意群 Chunk 调用 TTS（0.72x 慢速 + 5 级停顿）+ ffmpeg 合成 diff_XX_explain.m4a 并用 ffprobe 回填 cues[]
    │
    └─► Layer D · 声学对齐层（scripts/generate_audio_timeline.py / WhisperX + VAD）
           └─ 基于 AST 全文 s001..sNNN 与 .m4a，全自动输出双边界毫秒级 audio_timeline.json
@@ -42,7 +42,7 @@ V1.0 阶段让大模型直接手写整套最终 JSON（包含 AST 词节点切�
 | 1 | **`article_ast.json`** | 段落 `structureRole` + 分句纯英文文本 | 分配 `pXXX`/`sXXX`/`segXXX`；匹配词表/句型/挖空自动切分 `TextNode` 并注入 `marks` |
 | 2 | **`structure_mindmap.json`** | 导图树形节点与 `role` + `paragraphRefs` | 校验 `role` 枚举合法性、校验全篇段落 100% 覆盖、自动补齐版本字段 |
 | 3 | **`vocab_dictionary.json`** | **选词与上下文选义清单**（目标词 + 义项选择 + 语境搭配） | **从「系统统一字典」自动捞取音标/全量释义/词族拓展并物化装配为标准 `VocabItem[]`** |
-| 4 | **`difficult_sentences.json`** | 精选 3 句 + **`threeLayerAnalysis` 结构化拆解** + 意译/亮点/讲解词 | 校验 `segments` 拼接 100% 还原原句 `text`；分配 `diff_01..03`；前端**原生动画播放器**渲染（兼容旧 `detailHtmlView`） |
+| 4 | **`difficult_sentences.json`** | 精选 3 句 + **`threeLayerAnalysis` 结构化拆解** + 意译/亮点/含中英停顿标记的 `0.72x` 讲解词 | 校验 `segments` 拼接 100% 还原原句 `text`；按《难句精解 TTS 配音生成规范》合成 `diff_01..03_explain.m4a` 并以 `ffprobe` 实测回填 `cues[]`；前端原生动画播放器渲染 |
 | 5 | **`patterns.json`** | 精选 3 句 `sourceSentenceId` + 语法亮点 + 仿写模板 + 示范句 + 练习提示 | 从 AST 自动填充 `sourceText`，从译文表填充 `chineseTranslation`，反向给 AST 注入 `pattern` mark |
 | 6 | **`cloze_exercises.json`** | `sentenceId` + 目标词 `word` + `hint` + 3 个同类干扰项 `distractors` | 校验 `word` 真实存在、自动计算连续 `blankIndex`、随机混洗生成 4 项 `options`、给 AST 注入 `blank` mark |
 | 7 | **`reading_quiz.json`** | 4~5 道题干、A~D 选项、答案、关联段句与中文解析 | 校验 `correctAnswer ∈ {A,B,C,D}`、校验 `relatedParagraphId`/`relatedSentenceId` 真实存在 |
@@ -184,9 +184,14 @@ V2.0 正式启用 **`threeLayerAnalysis`（结构化 JSON）** 驱动前端原�
      * **Stage 2（挂修饰）**：动态绘制矢量连线箭头，标明定语/状语/补语分别修饰谁。
      * **Stage 3（拆从句）**：聚焦展开修饰层内部的从句/分词短语小主谓宾。
      * **Stage 4（合拢顺译）**：还原全句流畅排版，揭示整句中文意译与句型记忆点。
-   * 每步必须提供自然口语化的 **`narrationText`**（供构建管线合成 `.m4a` 讲解音频，或在前端做同步语音/字幕提示）。
-6. **`narrationAudio`（可选，管线合成产出）**
-   * `{ url: ".../diff_01_explain.m4a", durationMs: 28400, cues: [{ stepId, startMs, endMs }] }`，前端据音频实时播放进度精确切换动画分镜。
+   * 每步必须提供符合《`EAT-难句精解TTS配音生成规范.md`》的 **`narrationText`**：
+     * **0.72x 慢速精讲节奏**：较常规播报放慢 1.5 倍（中文 `2.8–3.3 字/秒`、英文 `1.9–2.1 词/秒`），单步合理时长 **`6.4 秒 – 9.6 秒`**。
+     * **5 级中英意群停顿标记**：严禁中英文粘连。中英边界以空格/中文逗号隔开（停顿 `340–380ms`）；短语逗号/顿号 `，` / `、`（`400–450ms`）；冒号/分号 `：` / `；`（`520–580ms`）；句号/长破折号 `。` / `——`（`720–780ms`）；每步末尾保留 `900–950ms` 呼吸空隙。
+     * **发音清洗红线**：`narrationText` 中**不得使用** `“”`、`""`、`「」`、`（）`、`【】` 等装饰标点，防止 TTS 读出“引号/括号”。
+6. **`narrationAudio`（音频绑定与全端发声刚需）**
+   * `{ url: ".../diff_01_explain.m4a", durationMs: 46800, cues: [{ stepId, startMs, endMs }] }`，前端据音频实时播放进度精确切换动画分镜。
+   * **技术规格**：单声道 AAC-LC `.m4a`，`44100 Hz`，`64–96 kbps`，响度归一化 `-16 LUFS`（峰值 `≤ -1.5 dBTP`），开启 `-movflags +faststart`。
+   * **全端兼容性提醒**：iOS / iPad 原生学生端已禁用浏览器本地 `speechSynthesis`，**只有回填了真实可访问的 `narrationAudio.url`（`.m4a`），iPad/非 AI Studio 环境下的难句精解才能正常发声**。
 
 ```json
 [
@@ -268,14 +273,15 @@ V2.0 正式启用 **`threeLayerAnalysis`（结构化 JSON）** 驱动前端原�
           "focusSegmentIds": ["seg1", "seg4", "seg5"],
           "dimDeletable": true,
           "startMs": 0,
-          "endMs": 4500,
-          "narrationText": "抓主干：Companies often outperform those，某些公司胜过另一些公司。"
+          "endMs": 7400,
+          "narrationText": "抓主干：—— Companies often outperform those。—— 意思是，某些公司往往胜过另一类公司。"
         }
       ],
       "narrationAudio": {
-        "durationMs": 28500,
+        "url": "https://<oss-bucket-domain>/articles/<articleId>/audio/diff_01_explain.m4a",
+        "durationMs": 46800,
         "cues": [
-          { "stepId": "step1", "startMs": 0, "endMs": 4500 }
+          { "stepId": "step1", "startMs": 0, "endMs": 7400 }
         ]
       }
     }
@@ -351,7 +357,7 @@ V2.0 正式启用 **`threeLayerAnalysis`（结构化 JSON）** 驱动前端原�
   c) backbone: {"formula":"S+V+O简式", "summary":"主干中文", "nodes":[{"segmentId":"seg1","role":"S|V|O|C|LINK","label":"中文角色标注"}]}
   d) modifiers: [{"id":"mod1","segmentIds":["seg2"],"kind":"attributive|adverbial|complement|appositive|parenthetical|discourse","label":"修饰说明","targetSegmentId":"被修饰的segId或null","deletable":true|false,"detailId":"若含从句/长短语则对应cl_01"}]
   e) clauseDetails: [{"id":"cl_01","modifierId":"mod1","title":"从句内部剖析标题","connectorNote":"引导词作用","innerTokens":[{"text":"...","role":"CONN|S|V|O|C|ADV|ATTR","label":"成分标注"}],"grammarSummary":"一句话点拨"}]
-  f) walkthroughSteps: 按时间顺序编排的 4 大阶段步序（stage 1=抓主干, stage 2=意群连线, stage 3=按出现顺序逐个聚焦修饰/从句片段（每个从句/长修饰单独 1 步，均设 stage: 3 与 focusClauseId）, stage 4=合拢顺译）；每步含 stepId, stage, badge, title, focusSegmentIds, highlightModifierIds?, focusClauseId?, dimDeletable?, showTranslation?, startMs, endMs, narrationText（去冗余过渡词的精炼教学口播，18~35字/步），并同步生成 narrationAudio.cues。
+  f) walkthroughSteps: 按时间顺序编排的 4 大阶段步序（stage 1=抓主干, stage 2=意群连线, stage 3=按出现顺序逐个聚焦修饰/从句片段（每个从句/长修饰单独 1 步，均设 stage: 3 与 focusClauseId）, stage 4=合拢顺译）；每步含 stepId, stage, badge, title, focusSegmentIds, highlightModifierIds?, focusClauseId?, dimDeletable?, showTranslation?, startMs, endMs, narrationText。narrationText 必须遵守《EAT-难句精解TTS配音生成规范》：用“：——”“。——”“；——”与中文逗号分隔中英意群，禁用“”/""/（）等装饰引号括号（示例："抓主干：—— Awe is the feeling。—— 意思是，敬畏感就是那种感受。"），并按 0.72x 慢速精讲节奏设定连续递增的 startMs/endMs（单步通常 6400~9600 ms，不得使用 3~4s 的过快旧节奏），同步生成 narrationAudio.cues。
 ```
 
 ---
@@ -362,13 +368,15 @@ V2.0 正式启用 **`threeLayerAnalysis`（结构化 JSON）** 驱动前端原�
 1. **音频转码与正文时间轴**：
    * 使用 `ffmpeg` 将原始 `.wav` 转码为标准 `.m4a`（体积控制在 11.5 MB 以内以满足后端 Base64 上传限制）；
    * 调用 `scripts/generate_audio_timeline.py` / `scripts/align_audio_vad.py`（或 WhisperX）读取 `article_ast.json` 生成完整双边界 `audio_timeline.json` 并回填 `audioSha256`、`durationMs`、`status: "APPROVED"`。
-2. **（可选）难句讲解音频预合成**：
-   * 遍历每条 `difficult_sentences[].threeLayerAnalysis.walkthroughSteps`，调用 TTS 引擎（如 Gemini TTS / Edge-TTS）分步合成语音并用 `ffmpeg` 拼接为 `diff_XX_explain.m4a`，将各步精确 `[startMs, endMs]` 填入 `narrationAudio.cues`。若暂未离线合成音频，前端播放器会自动退化为实时计时动画 + 浏览器同步语音讲解。
+2. **难句精解配音脚本生成与外部 TTS 联调校准（解耦架构）**：
+   * **教案生成阶段（稳定优先，不调服务端难句 TTS）**：`<正文+音频> 形成教案资源` 仅输出结构化 `difficult_sentences.json` 与标准配音脚本 **`difficult_narration_script.md`**（含 `0.72x` 预估分镜窗口与 5 级中英停顿标记），确保 9 份 JSON、原文时间轴与生词音频高可靠极速生成；无音频时前端采用“锚定原文焦点片段 + 悬浮批注精讲卡”展示图文精讲。
+   * **外部高精度配音与自动时间校准**：将 `difficult_narration_script.md` 交由外部 TTS 或人工配音流水线按《`EAT-难句精解TTS配音生成规范.md`》（`44100 Hz` 单声道 AAC-LC `.m4a`、`-16 LUFS`、`+faststart`）生成 `diff_01_explain.m4a`..`diff_03_explain.m4a` 后，在工作台「4. 难句精解」或播放器一键导入外部 `.m4a`，系统自动测量实测时长并按权重重算 `walkthroughSteps[]` 与 `narrationAudio.cues[]` 实现精确音画同步。
 
 ### 6.2 发布前强校验清单（Compiler & Workbench Checklist）
 - [ ] **文本无损校验**：`article_ast` 拼接纯文本与核对稿一致；每条难句 `threeLayerAnalysis.segments` 拼接后与原句 `text` **100% 一致**。
 - [ ] **全局 ID 闭环**：`articleId`、`articleVersionId` 在 AST、导图、时间轴、句型、逐句译文中完全同步；`pXXX` / `sXXX` / `segXXX` 连续无断号、无悬空引用。
 - [ ] **词典与标记闭环**：AST 中所有 `vocab`/`phrase` 的 `ref` 均能在已物化的 `vocab_dictionary.json` 中找到；所有 `pattern` 的 `ref` 均存在。
 - [ ] **三层动画引用闭环**：`backbone.nodes[].segmentId`、`modifiers[].segmentIds` / `targetSegmentId`、`clauseDetails[].modifierId` 与 `walkthroughSteps[].focusSegmentIds` 均指向真实存在的 ID。
+- [ ] **难句慢速配音与时间轴合规**：`walkthroughSteps[].narrationText` 符合中英停顿标记且无装饰引号括号；已生成 `diff_01..03_explain.m4a`（AAC-LC 44.1kHz 单声道 `-16 LUFS` `+faststart`），且 `walkthroughSteps[].startMs/endMs` 与 `narrationAudio.cues[]` 均与 `ffprobe` 实测时长 100% 一致。
 - [ ] **音频双边界合规**：`audio_timeline.cues` 逐条满足 `0 <= startMs < endMs <= durationMs`，且 `audioSha256` 与待上传 `.m4a` 一致。
-- [ ] **工作台验证**：在「教案管理工作台」完成 `8+1` 导入与音频上传，并在学生端「文章听读」与「难句精解」分别验证“实时中文翻译卡片”与“三层阅读法动画精讲”。
+- [ ] **工作台验证**：在「教案管理工作台」完成 `8+1` 导入与音频上传，并在学生端「文章听读」与「难句精解」分别验证“实时中文翻译卡片”与“三层阅读法动画精讲”（含 `.m4a` 音画同步）。

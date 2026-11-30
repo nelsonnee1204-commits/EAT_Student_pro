@@ -26,6 +26,7 @@ import {
   validateAudioTimeline,
   validateSentenceTranslations,
 } from '../src/contracts/backend/contentSchema.ts';
+import { estimateNarrationDurationMs } from '../src/utils/narrationSpeech.ts';
 
 export interface RawParagraphInput {
   id: string;
@@ -424,25 +425,27 @@ export function normalizeDifficultSentences(
 
       const validSegIds = new Set(segments.map((s) => s.id));
       const steps = (analysis.walkthroughSteps || []).map((step, sIdx) => {
-        const startMs = typeof step.startMs === 'number' ? Math.max(0, Math.round(step.startMs)) : sIdx * 4000;
-        const endMs =
+        const estimatedSlowMs = estimateNarrationDurationMs(step.narrationText || '', 'slow');
+        const startMs = typeof step.startMs === 'number' ? Math.max(0, Math.round(step.startMs)) : sIdx * estimatedSlowMs;
+        const rawDur =
           typeof step.endMs === 'number' && step.endMs > startMs
-            ? Math.round(step.endMs)
-            : startMs + 4000;
+            ? Math.round(step.endMs) - startMs
+            : estimatedSlowMs;
+        const calibratedDur = Math.max(5400, estimatedSlowMs, rawDur);
         const focusSegmentIds = (step.focusSegmentIds || []).filter((sid) => validSegIds.has(sid));
         return {
           ...step,
           stepId: step.stepId || `${id}_step${sIdx + 1}`,
           focusSegmentIds: focusSegmentIds.length ? focusSegmentIds : [segments[0]?.id || 'seg1'],
           startMs,
-          endMs,
+          endMs: startMs + calibratedDur,
         };
       });
 
-      // Keep step cues strictly non-overlapping & monotonically increasing
+      // Keep step cues strictly non-overlapping & monotonically increasing with 0.72x calm pacing floor
       let cursorMs = 0;
       const fixedSteps = steps.map((step) => {
-        const dur = Math.max(1800, step.endMs - step.startMs);
+        const dur = Math.max(5400, step.endMs - step.startMs);
         const startMs = cursorMs;
         const endMs = startMs + dur;
         cursorMs = endMs;

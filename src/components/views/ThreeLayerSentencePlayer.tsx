@@ -14,6 +14,10 @@ import {
   ArrowRight,
   Download,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileAudio,
+  MessageSquareText,
 } from 'lucide-react';
 import {
   DifficultSentence,
@@ -26,7 +30,17 @@ import {
 } from '../../types/article';
 import { themeMap } from '../../utils/themeConfig';
 import { allowsBrowserSpeechSynthesis, cancelBrowserSpeech, getBrowserSpeechSynthesis } from '../../services/platform';
-import { triggerBlobDownload } from '../../utils/workbenchExport';
+import {
+  estimateNarrationDurationMs,
+  getSpeechSynthesisRate,
+  NarrationPaceMode,
+  parseNarrationSpeechChunks,
+} from '../../utils/narrationSpeech';
+import {
+  calibrateDifficultSentenceWithAudio,
+  formatCalloutAnnotationLines,
+} from '../../utils/difficultNarrationScript';
+import { probeAudioDurationMs, triggerBlobDownload } from '../../utils/workbenchExport';
 
 interface ThreeLayerSentencePlayerProps {
   sentence: DifficultSentence;
@@ -43,6 +57,16 @@ interface SegmentArc {
   labelX: number;
   labelY: number;
   label: string;
+  curveBottomY: number;
+}
+
+interface CalloutLayout {
+  left: number;
+  top: number;
+  arrowLeft: number;
+  placement: 'above' | 'below';
+  reserveTop: number;
+  reserveBottom: number;
 }
 
 const BACKBONE_REST_STYLE: Record<
@@ -191,26 +215,49 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
   reducedMotion = false,
   onStopExternalAudio,
 }) => {
-  const analysis = sentence.threeLayerAnalysis;
+  const baseAnalysis = sentence.threeLayerAnalysis;
   const currentTheme = themeMap[theme];
+
+  // Local external .m4a calibration & preview override (preserves external .m4a sync workflow)
+  const [calibratedSentence, setCalibratedSentence] = useState<DifficultSentence | null>(null);
+  const localBlobUrlRef = useRef<string | null>(null);
+  const localAudioInputRef = useRef<HTMLInputElement | null>(null);
+  const [calibratingLocalAudio, setCalibratingLocalAudio] = useState(false);
+
+  const effectiveSentence = calibratedSentence || sentence;
+  const analysis = effectiveSentence.threeLayerAnalysis || baseAnalysis;
 
   const hasNarration = Boolean(analysis?.narrationAudio?.url) || allowsBrowserSpeechSynthesis();
   const steps = analysis?.walkthroughSteps || [];
   const [activeStepIndex, setActiveStepIndex] = useState<number>(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
   const [voiceEnabled, setVoiceEnabled] = useState(hasNarration);
+  const [speechPace, setSpeechPace] = useState<NarrationPaceMode>('slow');
   const [hoveredSegmentId, setHoveredSegmentId] = useState<string | null>(null);
   const [stepProgress, setStepProgress] = useState<number>(0);
+  const [failedAudioUrl, setFailedAudioUrl] = useState<string | null>(null);
+  const [showAnchoredCallout, setShowAnchoredCallout] = useState<boolean>(true);
 
-  // Refs for measuring segment-to-segment SVG connector arcs
+  // Refs for measuring segment-to-segment SVG connector arcs & floating anchored callout
   const stripAreaRef = useRef<HTMLDivElement | null>(null);
   const segmentRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const calloutRef = useRef<HTMLDivElement | null>(null);
   const [segmentArcs, setSegmentArcs] = useState<SegmentArc[]>([]);
+  const [calloutLayout, setCalloutLayout] = useState<CalloutLayout>({
+    left: 0,
+    top: 8,
+    arrowLeft: 48,
+    placement: 'above',
+    reserveTop: 0,
+    reserveBottom: 0,
+  });
 
   // Audio / timeline refs
   const narrationAudioRef = useRef<HTMLAudioElement | null>(null);
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const playSessionRef = useRef<number>(0);
   const timerRef = useRef<number | null>(null);
+  const chunkTimerRef = useRef<number | null>(null);
   const progressRafRef = useRef<number | null>(null);
 
   const currentStep = steps[activeStepIndex] || steps[0];
@@ -231,20 +278,35 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
   }, [analysis]);
 
   // Precompute calibrated [startMs, endMs] windows for every step
+  const rawAudioUrl = analysis?.narrationAudio?.url;
+  const hasBakedAudio = Boolean(rawAudioUrl && failedAudioUrl !== rawAudioUrl);
   const calibratedWindows = useMemo(() => {
     let cursor = 0;
     return steps.map((st) => {
       const hasExplicit =
         typeof st.startMs === 'number' && typeof st.endMs === 'number' && st.endMs > st.startMs;
-      const duration = hasExplicit
-        ? (st.endMs as number) - (st.startMs as number)
-        : Math.max(3600, Math.min(8500, Math.round(st.narrationText.length * 145 + 900)));
-      const startMs = hasExplicit ? (st.startMs as number) : cursor;
-      const endMs = hasExplicit ? (st.endMs as number) : cursor + duration;
+      const explicitDuration = hasExplicit ? (st.endMs as number) - (st.startMs as number) : 0;
+
+      let duration: number;
+      if (hasBakedAudio && hasExplicit) {
+        duration = explicitDuration;
+      } else {
+        const estimated = estimateNarrationDurationMs(st.narrationText, speechPace);
+        if (speechPace === 'slow') {
+          duration = hasExplicit ? Math.max(explicitDuration, estimated) : estimated;
+        } else {
+          duration = hasExplicit
+            ? Math.max(3600, Math.min(explicitDuration, Math.max(estimated, Math.round(explicitDuration * 0.72))))
+            : estimated;
+        }
+      }
+
+      const startMs = hasBakedAudio && hasExplicit ? (st.startMs as number) : cursor;
+      const endMs = hasBakedAudio && hasExplicit ? (st.endMs as number) : cursor + duration;
       cursor = endMs;
       return { startMs, endMs, duration };
     });
-  }, [steps]);
+  }, [steps, hasBakedAudio, speechPace]);
 
   const totalDurationMs =
     calibratedWindows.length > 0 ? calibratedWindows[calibratedWindows.length - 1].endMs : 0;
@@ -257,16 +319,55 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
     return null;
   }, [analysis, currentStage, currentStep]);
 
+  // Identify active modifiers and their modified target (antecedent/head) segments in Stage 3
+  const stage3ActiveModifiers = useMemo(() => {
+    if (!analysis || currentStage !== 3 || !currentStep) return [] as ThreeLayerModifier[];
+    const matched = new Map<string, ThreeLayerModifier>();
+    if (activeClauseDetail?.modifierId) {
+      const byDetail = analysis.modifiers.find((m) => m.id === activeClauseDetail.modifierId);
+      if (byDetail) matched.set(byDetail.id, byDetail);
+    }
+    (currentStep.highlightModifierIds || []).forEach((mid) => {
+      const found = analysis.modifiers.find((m) => m.id === mid);
+      if (found) matched.set(found.id, found);
+    });
+    const focusIds = new Set(currentStep.focusSegmentIds || []);
+    analysis.modifiers.forEach((m) => {
+      if (m.segmentIds.some((sid) => focusIds.has(sid))) {
+        matched.set(m.id, m);
+      }
+    });
+    return Array.from(matched.values());
+  }, [analysis, currentStage, currentStep, activeClauseDetail]);
+
+  const stage3TargetSegIds = useMemo(() => {
+    const focusIds = new Set(currentStep?.focusSegmentIds || []);
+    const targets = new Set<string>();
+    stage3ActiveModifiers.forEach((mod) => {
+      if (mod.targetSegmentId && !focusIds.has(mod.targetSegmentId)) {
+        targets.add(mod.targetSegmentId);
+      }
+    });
+    return targets;
+  }, [stage3ActiveModifiers, currentStep]);
+
+  const isSilentAnnotationMode = showAnchoredCallout && (!hasBakedAudio || !voiceEnabled);
+
   const stopNarration = useCallback(() => {
     playSessionRef.current += 1;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    if (chunkTimerRef.current !== null) {
+      window.clearTimeout(chunkTimerRef.current);
+      chunkTimerRef.current = null;
+    }
     if (progressRafRef.current !== null) {
       window.cancelAnimationFrame(progressRafRef.current);
       progressRafRef.current = null;
     }
+    activeUtteranceRef.current = null;
     if (narrationAudioRef.current) {
       try {
         narrationAudioRef.current.pause();
@@ -282,22 +383,39 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
     setIsAutoPlaying(false);
     setActiveStepIndex(0);
     setHoveredSegmentId(null);
+    setFailedAudioUrl(null);
+    setCalibratedSentence(null);
+    if (localBlobUrlRef.current) {
+      URL.revokeObjectURL(localBlobUrlRef.current);
+      localBlobUrlRef.current = null;
+    }
     return () => {
       stopNarration();
+      if (localBlobUrlRef.current) {
+        URL.revokeObjectURL(localBlobUrlRef.current);
+        localBlobUrlRef.current = null;
+      }
     };
   }, [sentence.id, stopNarration]);
 
-  // Draw clean curved arcs directly between modifier segments and their target anchor segment in Stage 2
-  const recomputeSegmentArcs = useCallback(() => {
-    if (!analysis || !stripAreaRef.current || currentStage !== 2) {
+  // Draw clean curved arcs between modifier segments and their target anchor segment in Stage 2 & Stage 3
+  const recomputeSegmentArcsAndCallout = useCallback(() => {
+    if (!analysis || !stripAreaRef.current) {
       setSegmentArcs([]);
       return;
     }
     const containerRect = stripAreaRef.current.getBoundingClientRect();
     const arcs: SegmentArc[] = [];
-    let arcOrder = 0;
 
-    analysis.modifiers.forEach((mod) => {
+    const modsToDraw =
+      currentStage === 2
+        ? analysis.modifiers
+        : currentStage === 3
+        ? stage3ActiveModifiers
+        : [];
+
+    let arcOrder = 0;
+    modsToDraw.forEach((mod) => {
       if (!mod.targetSegmentId) return;
       const sourceSegId = mod.segmentIds[0];
       const sourceEl = sourceSegId ? segmentRefs.current[sourceSegId] : null;
@@ -308,11 +426,11 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
       const tRect = targetEl.getBoundingClientRect();
 
       const startX = sRect.left - containerRect.left + sRect.width / 2;
-      const startY = sRect.bottom - containerRect.top + 3;
+      const startY = sRect.bottom - containerRect.top + 4;
       const endX = tRect.left - containerRect.left + tRect.width / 2;
-      const endY = tRect.bottom - containerRect.top + 5;
+      const endY = tRect.bottom - containerRect.top + 6;
 
-      const laneOffset = 28 + (arcOrder % 3) * 20;
+      const laneOffset = currentStage === 3 ? 28 : 28 + (arcOrder % 3) * 20;
       const baseLineY = Math.max(startY, endY) + laneOffset;
       const spanX = Math.abs(endX - startX);
       const c1x = startX + (endX - startX) * 0.25;
@@ -332,29 +450,127 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
         dashed: mod.deletable && mod.kind === 'parenthetical',
         labelX: (startX + endX) / 2,
         labelY: Math.max(startY, endY) + laneOffset - 3,
-        label: `${st.short} → ${shortTarget}`,
+        label: currentStage === 3 ? `修饰主词 → ${shortTarget}` : `${st.short} → ${shortTarget}`,
+        curveBottomY: Math.max(startY, endY) + laneOffset + 18,
       });
       arcOrder += 1;
     });
 
     setSegmentArcs(arcs);
-  }, [analysis, currentStage]);
+
+    // Position the anchored floating callout card cleanly with zero segment/arc overlap
+    if (showAnchoredCallout && calloutRef.current && currentStep) {
+      const segEls = analysis.segments
+        .map((s) => segmentRefs.current[s.id])
+        .filter((el): el is HTMLButtonElement => Boolean(el));
+
+      if (segEls.length > 0) {
+        const segRects = segEls.map((el) => el.getBoundingClientRect());
+        const minSegTop = Math.min(...segRects.map((r) => r.top));
+        const maxSegBottom = Math.max(...segRects.map((r) => r.bottom));
+
+        const primaryAnchorId =
+          currentStage === 4
+            ? analysis.segments[Math.floor(analysis.segments.length / 2)]?.id
+            : currentStep.focusSegmentIds[0] || analysis.segments[0]?.id;
+        const anchorEl = primaryAnchorId ? segmentRefs.current[primaryAnchorId] : null;
+        const anchorRect = anchorEl ? anchorEl.getBoundingClientRect() : segRects[0];
+
+        const calloutRect = calloutRef.current.getBoundingClientRect();
+        const calloutWidth = calloutRect.width || Math.min(360, containerRect.width);
+        const calloutHeight = calloutRect.height || 120;
+
+        const anchorCenterX =
+          currentStage === 4
+            ? containerRect.width / 2
+            : anchorRect.left - containerRect.left + anchorRect.width / 2;
+
+        const clampedLeft = Math.max(
+          0,
+          Math.min(containerRect.width - calloutWidth, anchorCenterX - calloutWidth / 2)
+        );
+        const arrowLeft = Math.max(
+          20,
+          Math.min(calloutWidth - 20, anchorCenterX - clampedLeft)
+        );
+
+        const isTopRow = anchorRect.top - minSegTop < 28 || currentStage === 4;
+        const maxArcBottomInStrip =
+          arcs.length > 0 ? Math.max(...arcs.map((a) => a.curveBottomY)) : 0;
+        const stripSegBottomRel = maxSegBottom - containerRect.top;
+
+        if (isTopRow) {
+          const reserveTop = Math.ceil(calloutHeight + 20);
+          const anchorTopRel = anchorRect.top - containerRect.top;
+          const top = Math.max(4, anchorTopRel - calloutHeight - 14);
+          const reserveBottom =
+            arcs.length > 0 ? Math.max(68, Math.ceil(maxArcBottomInStrip - stripSegBottomRel + 12)) : 8;
+
+          setCalloutLayout((prev) =>
+            Math.abs(prev.left - clampedLeft) < 1 &&
+            Math.abs(prev.top - top) < 1 &&
+            Math.abs(prev.arrowLeft - arrowLeft) < 1 &&
+            prev.placement === 'above' &&
+            Math.abs(prev.reserveTop - reserveTop) < 2 &&
+            Math.abs(prev.reserveBottom - reserveBottom) < 2
+              ? prev
+              : {
+                  left: clampedLeft,
+                  top,
+                  arrowLeft,
+                  placement: 'above',
+                  reserveTop,
+                  reserveBottom,
+                }
+          );
+        } else {
+          const anchorBottomRel = anchorRect.bottom - containerRect.top;
+          const top = Math.max(anchorBottomRel + 14, maxArcBottomInStrip + 6);
+          const reserveBottom = Math.max(
+            76,
+            Math.ceil(top - stripSegBottomRel + calloutHeight + 16)
+          );
+
+          setCalloutLayout((prev) =>
+            Math.abs(prev.left - clampedLeft) < 1 &&
+            Math.abs(prev.top - top) < 1 &&
+            Math.abs(prev.arrowLeft - arrowLeft) < 1 &&
+            prev.placement === 'below' &&
+            prev.reserveTop === 8 &&
+            Math.abs(prev.reserveBottom - reserveBottom) < 2
+              ? prev
+              : {
+                  left: clampedLeft,
+                  top,
+                  arrowLeft,
+                  placement: 'below',
+                  reserveTop: 8,
+                  reserveBottom,
+                }
+          );
+        }
+      }
+    }
+  }, [analysis, currentStage, stage3ActiveModifiers, showAnchoredCallout, currentStep]);
 
   useLayoutEffect(() => {
-    const raf = window.requestAnimationFrame(() => recomputeSegmentArcs());
-    const delayed = window.setTimeout(recomputeSegmentArcs, 260);
+    const raf = window.requestAnimationFrame(() => recomputeSegmentArcsAndCallout());
+    const delayed = window.setTimeout(recomputeSegmentArcsAndCallout, 260);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(delayed);
     };
-  }, [recomputeSegmentArcs, activeStepIndex, sentence.id]);
+  }, [recomputeSegmentArcsAndCallout, activeStepIndex, sentence.id, voiceEnabled, hasBakedAudio]);
 
   useEffect(() => {
     if (!stripAreaRef.current || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => recomputeSegmentArcs());
+    const observer = new ResizeObserver(() => recomputeSegmentArcsAndCallout());
     observer.observe(stripAreaRef.current);
+    if (calloutRef.current) {
+      observer.observe(calloutRef.current);
+    }
     return () => observer.disconnect();
-  }, [recomputeSegmentArcs]);
+  }, [recomputeSegmentArcsAndCallout]);
 
   // Chronological auto-play + narration sync (real .m4a if present, else calibrated timeline + Web SpeechSynthesis)
   useEffect(() => {
@@ -382,19 +598,31 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
       }
     };
 
-    // Real pre-baked .m4a audio synchronization if configured
+    // Real pre-baked .m4a audio synchronization if configured and reachable
     const audioMeta = analysis?.narrationAudio;
-    if (voiceEnabled && audioMeta?.url) {
-      if (!narrationAudioRef.current || narrationAudioRef.current.src !== audioMeta.url) {
-        narrationAudioRef.current = new Audio(audioMeta.url);
+    if (voiceEnabled && audioMeta?.url && failedAudioUrl !== audioMeta.url) {
+      const resolvedAudioUrl = new URL(audioMeta.url, window.location.href).href;
+      if (!narrationAudioRef.current || narrationAudioRef.current.src !== resolvedAudioUrl) {
+        narrationAudioRef.current = new Audio(resolvedAudioUrl);
       }
       const audio = narrationAudioRef.current;
+      // Pre-baked .m4a tracks are already produced at the 0.72x calm pace; keep native 1.0 playback.
+      audio.playbackRate = 1.0;
       const cue = audioMeta.cues.find((c) => c.stepId === step.stepId);
       const cueStart = cue ? cue.startMs : windowInfo.startMs;
       const cueEnd = cue ? cue.endMs : windowInfo.endMs;
 
+      const handleAudioLoadFailure = () => {
+        if (playSessionRef.current !== sessionId) return;
+        setFailedAudioUrl(audioMeta.url || null);
+      };
+      audio.onerror = handleAudioLoadFailure;
       audio.currentTime = cueStart / 1000;
-      audio.play().catch(() => {});
+      audio.play().catch((err) => {
+        if (err && typeof err === 'object' && 'name' in err && (err as Error).name === 'NotSupportedError') {
+          handleAudioLoadFailure();
+        }
+      });
 
       const syncAudioLoop = () => {
         if (playSessionRef.current !== sessionId) return;
@@ -410,50 +638,96 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
       progressRafRef.current = window.requestAnimationFrame(syncAudioLoop);
 
       return () => {
+        audio.onerror = null;
         if (progressRafRef.current !== null) window.cancelAnimationFrame(progressRafRef.current);
       };
     }
 
-    // Visual progress ticker matched to calibrated window
+    // Visual progress ticker matched to calibrated window (waits at 97% until final TTS chunk finishes)
+    let speechCompleted = false;
+    let speechStarted = false;
+
     const tickProgress = (now: number) => {
       if (playSessionRef.current !== sessionId) return;
-      const pct = Math.min(100, ((now - startTs) / stepDurationMs) * 100);
-      setStepProgress(pct);
-      if (pct < 100) {
+      const rawPct = Math.min(100, ((now - startTs) / stepDurationMs) * 100);
+      const cappedPct = speechStarted && !speechCompleted ? Math.min(97, rawPct) : rawPct;
+      setStepProgress(cappedPct);
+      if (rawPct < 100 || (speechStarted && !speechCompleted)) {
         progressRafRef.current = window.requestAnimationFrame(tickProgress);
       }
     };
     progressRafRef.current = window.requestAnimationFrame(tickProgress);
 
-    // Optional browser TTS voiceover synced alongside visual timer
-    let speechStarted = false;
+    // Optional browser TTS voiceover with bilingual sense-group segmentation & explicit pauses
     if (voiceEnabled) {
       try {
         const synth = getBrowserSpeechSynthesis();
-        if (synth) {
+        const chunks = parseNarrationSpeechChunks(step.narrationText, speechPace);
+        if (synth && chunks.length > 0) {
           synth.cancel();
-          const utterance = new SpeechSynthesisUtterance(step.narrationText);
-          utterance.lang = 'zh-CN';
-          utterance.rate = 1.08;
           const voices = synth.getVoices();
           const zhVoice =
             voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
             voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
-          if (zhVoice) utterance.voice = zhVoice;
+          const enVoice =
+            voices.find((v) => v.lang.toLowerCase() === 'en-us') ||
+            voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+          const rate = getSpeechSynthesisRate(speechPace);
 
-          utterance.onend = () => {
-            if (playSessionRef.current !== sessionId) return;
-            timerRef.current = window.setTimeout(advanceToNext, 450);
+          const speakChunkAt = (chunkIdx: number) => {
+            if (playSessionRef.current !== sessionId || advanced) return;
+            const chunk = chunks[chunkIdx];
+            if (!chunk) {
+              speechCompleted = true;
+              setStepProgress(100);
+              if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+              timerRef.current = window.setTimeout(advanceToNext, speechPace === 'slow' ? 920 : 480);
+              return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(chunk.text);
+            utterance.lang = chunk.lang;
+            utterance.rate = rate;
+            if (chunk.lang === 'en-US' && enVoice) {
+              utterance.voice = enVoice;
+            } else if (chunk.lang === 'zh-CN' && zhVoice) {
+              utterance.voice = zhVoice;
+            }
+
+            let settled = false;
+            const handleChunkDone = () => {
+              if (settled || playSessionRef.current !== sessionId || advanced) return;
+              settled = true;
+              activeUtteranceRef.current = null;
+              if (chunkIdx >= chunks.length - 1) {
+                speechCompleted = true;
+                setStepProgress(100);
+                if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+                timerRef.current = window.setTimeout(advanceToNext, chunk.pauseAfterMs);
+              } else {
+                chunkTimerRef.current = window.setTimeout(() => {
+                  speakChunkAt(chunkIdx + 1);
+                }, chunk.pauseAfterMs);
+              }
+            };
+
+            utterance.onend = handleChunkDone;
+            utterance.onerror = handleChunkDone;
+            activeUtteranceRef.current = utterance;
+            synth.speak(utterance);
           };
-          synth.speak(utterance);
+
           speechStarted = true;
+          speakChunkAt(0);
         }
       } catch {
         speechStarted = false;
       }
     }
 
-    const fallbackDelay = speechStarted ? Math.max(stepDurationMs + 1200, 5200) : stepDurationMs;
+    const fallbackDelay = speechStarted
+      ? Math.max(Math.round(stepDurationMs * 1.8) + 4500, 20000)
+      : stepDurationMs;
     timerRef.current = window.setTimeout(advanceToNext, fallbackDelay);
 
     return () => {
@@ -461,12 +735,17 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
         window.clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+      if (chunkTimerRef.current !== null) {
+        window.clearTimeout(chunkTimerRef.current);
+        chunkTimerRef.current = null;
+      }
       if (progressRafRef.current !== null) {
         window.cancelAnimationFrame(progressRafRef.current);
         progressRafRef.current = null;
       }
+      activeUtteranceRef.current = null;
     };
-  }, [isAutoPlaying, activeStepIndex, steps, calibratedWindows, voiceEnabled, analysis]);
+  }, [isAutoPlaying, activeStepIndex, steps, calibratedWindows, voiceEnabled, speechPace, analysis, failedAudioUrl]);
 
   if (!analysis) return null;
 
@@ -524,11 +803,63 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
     setHoveredSegmentId(null);
   };
 
+  const handleLocalAudioCalibrate = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setCalibratingLocalAudio(true);
+    try {
+      stopNarration();
+      setIsAutoPlaying(false);
+      const durationMs = await probeAudioDurationMs(file);
+      if (!durationMs || durationMs <= 0) return;
+
+      if (localBlobUrlRef.current) {
+        URL.revokeObjectURL(localBlobUrlRef.current);
+      }
+      const blobUrl = URL.createObjectURL(file);
+      localBlobUrlRef.current = blobUrl;
+
+      const updated = calibrateDifficultSentenceWithAudio({
+        sentence: effectiveSentence,
+        totalAudioMs: durationMs,
+        audioUrl: blobUrl,
+      });
+      setCalibratedSentence(updated);
+      setFailedAudioUrl(null);
+      setVoiceEnabled(true);
+      setActiveStepIndex(0);
+    } finally {
+      setCalibratingLocalAudio(false);
+    }
+  };
+
+  const handleExportCalibratedJson = () => {
+    const payload = {
+      ...effectiveSentence,
+      ...(effectiveSentence.threeLayerAnalysis?.narrationAudio
+        ? {
+            threeLayerAnalysis: {
+              ...effectiveSentence.threeLayerAnalysis,
+              narrationAudio: {
+                ...effectiveSentence.threeLayerAnalysis.narrationAudio,
+                url: `./audio/${effectiveSentence.id}_explain.m4a`,
+              },
+            },
+          }
+        : {}),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    triggerBlobDownload(blob, `${effectiveSentence.id}_calibrated.json`);
+  };
+
   const handleExportTtsScript = () => {
+    const paceLabel = speechPace === 'slow' ? '0.72x 慢速精讲（含中英意群停顿）' : '1.0x 标准语速';
     const lines: string[] = [
       `# 难句讲解 TTS 配音脚本（带时间标定）`,
-      `- 句段 ID：${sentence.sentenceId.toUpperCase()} (${sentence.id})`,
-      `- 英文原句：${sentence.text}`,
+      `- 句段 ID：${effectiveSentence.sentenceId.toUpperCase()} (${effectiveSentence.id})`,
+      `- 英文原句：${effectiveSentence.text}`,
+      `- 语速与停顿：${paceLabel}`,
       `- 总预设时长：${(totalDurationMs / 1000).toFixed(1)} 秒`,
       '',
       '## 分段配音时间表',
@@ -551,7 +882,7 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
       '```json',
       JSON.stringify(
         {
-          url: `/audio/${sentence.id}_explain.m4a`,
+          url: `./audio/${effectiveSentence.id}_explain.m4a`,
           durationMs: totalDurationMs,
           cues: steps.map((st, idx) => ({
             stepId: st.stepId,
@@ -567,10 +898,14 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
     );
 
     const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-    triggerBlobDownload(blob, `${sentence.id}_${sentence.sentenceId}_tts_script.md`);
+    triggerBlobDownload(blob, `${effectiveSentence.id}_${effectiveSentence.sentenceId}_tts_script.md`);
   };
 
   const focusSet = new Set(currentStep?.focusSegmentIds || []);
+  const calloutLines = currentStep ? formatCalloutAnnotationLines(currentStep.narrationText) : [];
+  const stage3TargetNames = Array.from(stage3TargetSegIds)
+    .map((tid) => analysis.segments.find((s) => s.id === tid)?.text)
+    .filter((t): t is string => Boolean(t));
 
   return (
     <div
@@ -629,7 +964,10 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
 
           <button
             onClick={() => {
-              if (voiceEnabled) cancelBrowserSpeech();
+              if (voiceEnabled) {
+                stopNarration();
+                setIsAutoPlaying(false);
+              }
               setVoiceEnabled((v) => !v);
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
@@ -643,6 +981,71 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
             {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             <span>{voiceEnabled ? '解说音开启' : '静音动画'}</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              stopNarration();
+              setIsAutoPlaying(false);
+              setSpeechPace((p) => (p === 'slow' ? 'normal' : 'slow'));
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              speechPace === 'slow'
+                ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+            title="切换讲解语速与意群停顿节奏（默认比原速放慢 1.5 倍）"
+          >
+            {speechPace === 'slow' ? '语速 0.7x 慢速' : '语速 1.0x 标准'}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowAnchoredCallout((v) => !v)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              showAnchoredCallout
+                ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`}
+            title="在原文焦点片段附近显示锚定批注精讲卡"
+          >
+            <MessageSquareText className="w-3.5 h-3.5" />
+            <span>{showAnchoredCallout ? '原文批注开' : '原文批注关'}</span>
+          </button>
+
+          <input
+            ref={localAudioInputRef}
+            type="file"
+            accept=".m4a,.mp3,audio/mp4,audio/mpeg,audio/*"
+            onChange={(e) => void handleLocalAudioCalibrate(e)}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={calibratingLocalAudio}
+            onClick={() => localAudioInputRef.current?.click()}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+              calibratedSentence
+                ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+            }`}
+            title="导入外部生成的 .m4a 配音文件并自动校准时间轴"
+          >
+            <FileAudio className="w-3.5 h-3.5" />
+            <span>{calibratedSentence ? '已校准外部 .m4a' : '导入 .m4a 校准'}</span>
+          </button>
+
+          {calibratedSentence && (
+            <button
+              type="button"
+              onClick={handleExportCalibratedJson}
+              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              title="导出已按外部 .m4a 实测时长校准的 JSON"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>导出校准 JSON</span>
+            </button>
+          )}
 
           <button
             onClick={handleExportTtsScript}
@@ -664,21 +1067,43 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
               {currentStep?.title}
             </span>
             <span aria-hidden="true">·</span>
-            <span>点击任意意群片段可直接跳转对应讲解</span>
+            <span>
+              {isSilentAnnotationMode
+                ? '无音频精讲模式：批注卡片已直接锚定至原文焦点'
+                : '点击任意意群片段可直接跳转对应讲解'}
+            </span>
           </div>
           <span className="font-mono tabular-nums text-[11px] text-slate-400">
             {analysis.segments.length} 个意群片段
+            {currentStage === 3 && stage3TargetNames.length > 0 ? ' · 从句高亮 / 主词中亮' : ''}
           </span>
         </div>
 
-        {/* Segment Strip + Direct Segment-to-Segment SVG Arc Layer */}
+        {/* Segment Strip + Direct Segment-to-Segment SVG Arc Layer + Anchored Floating Callout */}
         <div
           ref={stripAreaRef}
+          style={
+            showAnchoredCallout
+              ? {
+                  paddingTop: `${Math.max(8, calloutLayout.reserveTop)}px`,
+                  paddingBottom: `${Math.max(
+                    currentStage === 2 ? 80 : currentStage === 3 && segmentArcs.length > 0 ? 64 : 12,
+                    calloutLayout.reserveBottom
+                  )}px`,
+                }
+              : undefined
+          }
           className={`relative transition-[padding] duration-200 ${
-            currentStage === 2 ? 'pb-20 pt-2' : 'py-2'
+            !showAnchoredCallout
+              ? currentStage === 2
+                ? 'pb-20 pt-2'
+                : currentStage === 3 && segmentArcs.length > 0
+                ? 'pb-16 pt-2'
+                : 'py-2'
+              : ''
           }`}
         >
-          {currentStage === 2 && segmentArcs.length > 0 && (
+          {(currentStage === 2 || currentStage === 3) && segmentArcs.length > 0 && (
             <svg
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 w-full h-full z-10 overflow-visible"
@@ -710,8 +1135,8 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
                     initial={reducedMotion ? { opacity: 0.92 } : { pathLength: 0, opacity: 0.25 }}
                     animate={{ pathLength: 1, opacity: 0.92 }}
                     transition={{
-                      duration: reducedMotion ? 0 : 0.45,
-                      delay: reducedMotion ? 0 : idx * 0.14,
+                      duration: reducedMotion ? 0 : 0.65,
+                      delay: reducedMotion ? 0 : idx * 0.22,
                     }}
                   />
                   <motion.text
@@ -724,8 +1149,8 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
                     initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{
-                      duration: reducedMotion ? 0 : 0.25,
-                      delay: reducedMotion ? 0 : idx * 0.14 + 0.18,
+                      duration: reducedMotion ? 0 : 0.32,
+                      delay: reducedMotion ? 0 : idx * 0.22 + 0.24,
                     }}
                   >
                     {arc.label}
@@ -786,27 +1211,60 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
                   targetScale = 1.02;
                 }
               } else if (currentStage === 3) {
+                const isModifiedTarget = stage3TargetSegIds.has(seg.id);
                 if (isFocused && modifierNode) {
+                  // 高亮：当前拆解的从句 / 长修饰
                   const st = MODIFIER_STYLE[modifierNode.kind];
                   boxClass = `${st.deepBox} border-2`;
-                  topLabel = `当前拆解 · ${modifierNode.label}`;
+                  topLabel = `高亮拆解 · ${modifierNode.label}`;
                   topLabelClass = 'text-white/95';
-                  targetScale = 1.08;
+                  targetScale = 1.07;
                   targetOpacity = 1;
                   zClass = 'z-30';
+                } else if (isFocused) {
+                  boxClass =
+                    'bg-indigo-700 dark:bg-indigo-600 border-2 border-indigo-900 dark:border-indigo-300 text-white shadow-xl';
+                  topLabel = '高亮聚焦';
+                  topLabelClass = 'text-white/95';
+                  targetScale = 1.06;
+                  targetOpacity = 1;
+                  zClass = 'z-30';
+                } else if (isModifiedTarget) {
+                  // 中亮：被当前从句修饰的主词 / 先行词（保留从句与主词关系）
+                  if (backboneNode) {
+                    const st = BACKBONE_REST_STYLE[backboneNode.role];
+                    boxClass = `${st.box} border-2 ring-2 ring-amber-400/55 dark:ring-amber-400/45 shadow-sm`;
+                    topLabel = `中亮主词 · ${st.badge}`;
+                    topLabelClass = st.text;
+                  } else if (modifierNode) {
+                    const st = MODIFIER_STYLE[modifierNode.kind];
+                    boxClass = `${st.lightBox} border-2 ring-2 ring-amber-400/55 dark:ring-amber-400/45 shadow-sm`;
+                    topLabel = `中亮锚点 · ${st.short}`;
+                    topLabelClass = st.badge;
+                  } else {
+                    boxClass =
+                      'bg-amber-50 dark:bg-amber-950/50 border-2 border-amber-400 text-slate-900 dark:text-slate-100 ring-2 ring-amber-400/45 shadow-sm';
+                    topLabel = '中亮主词';
+                    topLabelClass = 'text-amber-700 dark:text-amber-300';
+                  }
+                  targetOpacity = 0.94;
+                  targetScale = 1.01;
+                  zClass = 'z-20';
                 } else if (backboneNode) {
+                  // 暗化：其余非当前关系的主干部分
                   const st = BACKBONE_REST_STYLE[backboneNode.role];
                   boxClass = `${st.box} border`;
                   topLabel = st.badge;
                   topLabelClass = st.text;
-                  targetOpacity = 0.48;
-                  targetScale = 0.96;
+                  targetOpacity = 0.28;
+                  targetScale = 0.94;
                 } else if (modifierNode) {
+                  // 暗化：其余非当前关系的修饰部分
                   const st = MODIFIER_STYLE[modifierNode.kind];
                   boxClass = `${st.lightBox} border`;
                   topLabel = st.short;
                   topLabelClass = st.badge;
-                  targetOpacity = 0.30;
+                  targetOpacity = 0.22;
                   targetScale = 0.94;
                 }
               } else {
@@ -825,7 +1283,7 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
               }
 
               if (isHovered && !isFocused) {
-                targetOpacity = Math.max(targetOpacity, 0.88);
+                targetOpacity = Math.max(targetOpacity, 0.9);
               }
 
               return (
@@ -843,7 +1301,7 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
                       ? { opacity: targetOpacity }
                       : { opacity: targetOpacity, scale: targetScale }
                   }
-                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
                   className={`relative ${zClass} text-left px-3.5 py-2.5 rounded-xl cursor-pointer transition-shadow flex flex-col justify-between gap-1 ${boxClass}`}
                 >
                   <span className={`text-[11px] font-semibold tracking-tight ${topLabelClass}`}>
@@ -856,6 +1314,69 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
               );
             })}
           </div>
+
+          {/* Anchored Floating Annotation Callout Card (points directly at the active original-text segment) */}
+          {showAnchoredCallout && currentStep && (
+            <div
+              ref={calloutRef}
+              style={{
+                left: `${calloutLayout.left}px`,
+                top: `${calloutLayout.top}px`,
+              }}
+              className="absolute z-40 w-[min(370px,calc(100%-8px))] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-lg px-3.5 py-2.5 text-xs transition-[left,top] duration-200 ease-out"
+            >
+              {/* Directional pointer triangle toward the anchored segment */}
+              <div
+                aria-hidden="true"
+                style={{ left: `${calloutLayout.arrowLeft - 6}px` }}
+                className={`absolute w-3 h-3 rotate-45 bg-white dark:bg-slate-900 ${
+                  calloutLayout.placement === 'above'
+                    ? '-bottom-1.5 border-r border-b border-slate-300 dark:border-slate-700'
+                    : '-top-1.5 border-l border-t border-slate-300 dark:border-slate-700'
+                }`}
+              />
+
+              <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                <span className="font-semibold text-indigo-700 dark:text-indigo-300 truncate">
+                  {currentStep.badge} · {currentStep.title}
+                </span>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    disabled={activeStepIndex <= 0}
+                    onClick={() => handleJumpToStep(Math.max(0, activeStepIndex - 1))}
+                    className="p-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 cursor-pointer"
+                    aria-label="上一步讲解"
+                    title="上一步"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={activeStepIndex >= steps.length - 1}
+                    onClick={() => handleJumpToStep(Math.min(steps.length - 1, activeStepIndex + 1))}
+                    className="p-1 rounded-md border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-35 cursor-pointer"
+                    aria-label="下一步讲解"
+                    title="下一步"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-1.5 space-y-1 text-slate-800 dark:text-slate-100 leading-relaxed">
+                {calloutLines.map((line, lineIdx) => (
+                  <p key={lineIdx}>{line}</p>
+                ))}
+              </div>
+
+              {currentStage === 3 && stage3TargetNames.length > 0 && (
+                <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 text-[11px] text-amber-700 dark:text-amber-300 font-medium truncate">
+                  被修饰主词（中亮）→ {stage3TargetNames.join(' / ')}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Compact Focal Detail Bar Anchored Directly Below the 6 Segments */}
@@ -988,46 +1509,49 @@ export const ThreeLayerSentencePlayer: React.FC<ThreeLayerSentencePlayerProps> =
         </AnimatePresence>
       </div>
 
-      {/* Synchronized Timeline Markers & Ultra-Crisp Narration Script */}
+      {/* Synchronized Timeline Markers & Progress Bar */}
       {currentStep && (
-        <div className="px-4 py-3.5 md:px-5 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+        <div className="px-4 py-3 md:px-5 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2.5">
           {/* Chronological Timeline Stepper (with calibrated timestamps) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {steps.map((st, idx) => {
-              const win = calibratedWindows[idx];
-              const isCur = idx === activeStepIndex;
-              const isPast = idx < activeStepIndex;
-              return (
-                <button
-                  key={st.stepId}
-                  type="button"
-                  onClick={() => handleJumpToStep(idx)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
-                    isCur
-                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white font-semibold'
-                      : isPast
-                      ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                      : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <span className="font-mono tabular-nums opacity-75">
-                    {formatSecShort(win.startMs)}
-                  </span>
-                  <span>{st.badge}</span>
-                </button>
-              );
-            })}
-          </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {steps.map((st, idx) => {
+                const win = calibratedWindows[idx];
+                const isCur = idx === activeStepIndex;
+                const isPast = idx < activeStepIndex;
+                return (
+                  <button
+                    key={st.stepId}
+                    type="button"
+                    onClick={() => handleJumpToStep(idx)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
+                      isCur
+                        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white font-semibold'
+                        : isPast
+                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                        : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="font-mono tabular-nums opacity-75">
+                      {formatSecShort(win.startMs)}
+                    </span>
+                    <span>{st.badge}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-slate-800 dark:text-slate-100 font-medium leading-relaxed">
-              {currentStep.narrationText}
-            </p>
             <span className="text-[11px] font-mono tabular-nums text-slate-400 shrink-0">
               {formatSecShort(calibratedWindows[activeStepIndex]?.startMs || 0)} –{' '}
               {formatSecShort(calibratedWindows[activeStepIndex]?.endMs || 0)}
             </span>
           </div>
+
+          {!showAnchoredCallout && (
+            <p className="text-sm text-slate-800 dark:text-slate-100 font-medium leading-relaxed">
+              {currentStep.narrationText}
+            </p>
+          )}
 
           <div className="w-full h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div

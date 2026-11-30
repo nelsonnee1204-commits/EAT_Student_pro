@@ -250,8 +250,8 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
 
       <div className="flex flex-wrap items-center gap-2.5">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50/60 dark:border-slate-800 dark:text-indigo-300 dark:hover:bg-indigo-950/40 whitespace-nowrap">
-          {importing ? '正在导入教案资源…' : '导入教案资源为新草稿（8+1）'}
-          <input aria-label="导入八类教案资源" type="file" multiple accept=".json,application/json"
+          {importing ? '正在导入教案资源…' : '导入教案资源为新草稿'}
+          <input aria-label="导入教案资源" type="file" multiple accept=".json,application/json"
             className="sr-only" disabled={importing} onChange={importResources} />
         </label>
 
@@ -516,7 +516,7 @@ export const ArticlesListView: React.FC<ArticlesListViewProps> = ({
                                 onClick={() => void handleSingleExport(item.articleId, 'bundle')}
                                 className="w-full px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-left"
                               >
-                                8资源 Bundle (.json)
+                                完整资源 Bundle (.json)
                               </button>
                               <button
                                 type="button"

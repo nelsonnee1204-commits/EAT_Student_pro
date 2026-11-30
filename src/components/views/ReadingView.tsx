@@ -15,6 +15,7 @@ import { speechEngine } from '../../services/vocabService';
 import { ContextPopupDictionary } from '../dictionary/ContextPopupDictionary';
 import { PopupPosition } from '../../types/dictionary';
 import { dictionaryService } from '../../services/dictionaryService';
+import { resolveVocabEntry } from '../../utils/vocabLookup';
 import {
   BookOpen,
   Sparkles,
@@ -129,7 +130,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   // Text size classes
   const fontClass = textSize === 'sm' ? 'text-sm md:text-base leading-relaxed' : textSize === 'lg' ? 'text-lg md:text-xl leading-loose' : 'text-base md:text-lg leading-relaxed';
 
-  const selectedVocab: VocabItem | null = selectedVocabRef ? vocabDictionary[selectedVocabRef] || null : null;
+  const selectedVocab: VocabItem | null = selectedVocabRef
+    ? resolveVocabEntry(vocabDictionary, { ref: selectedVocabRef })?.item || null
+    : null;
 
   useEffect(() => {
     const unsub = audioEngine.subscribe((state) => {
@@ -215,10 +218,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
     void audioEngine.playParagraphRange(firstId, lastId);
   };
 
-  const handleMarkClick = (e: React.MouseEvent, markRef: string, markType: string) => {
+  const handleMarkClick = (e: React.MouseEvent, markRef: string, markType: string, surfaceText?: string) => {
     e.stopPropagation();
     if (markType === 'vocab' || markType === 'phrase') {
-      setSelectedVocabRef(markRef);
+      const resolved = resolveVocabEntry(vocabDictionary, { ref: markRef, surfaceText });
+      setSelectedVocabRef(resolved ? resolved.key : markRef);
     } else if (markType === 'pattern') {
       onNavigateView('patterns');
     }
@@ -324,12 +328,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   };
 
   const handleOpenWordInDeck = (word: string) => {
-    const lower = word.toLowerCase();
-    for (const key of Object.keys(vocabDictionary)) {
-      if (vocabDictionary[key].word.toLowerCase() === lower || key.toLowerCase() === `voc_${lower}`) {
-        setSelectedVocabRef(key);
-        break;
-      }
+    const resolved = resolveVocabEntry(vocabDictionary, { surfaceText: word });
+    if (resolved) {
+      setSelectedVocabRef(resolved.key);
     }
   };
 
@@ -517,7 +518,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
                             return (
                               <span
                                 key={cIndex}
-                                onClick={(e) => handleMarkClick(e, vocabMark.ref, 'vocab')}
+                                onClick={(e) => handleMarkClick(e, vocabMark.ref, vocabMark.type, chunk.text)}
                                 className={currentTheme.vocabHighlight}
                                 title="点击在右侧查看单词卡 · 长按查语境词典"
                               >

@@ -30,6 +30,7 @@ input_dir/
 | `audio_timeline.json` | 第 8 类 | 毫秒级双边界句级时间轴（`APPROVED`，含真实 `audioSha256` 与 `durationMs`） |
 | `sentence_translations.json` | 第 9 类 | 逐句中文译文（`schemaVersion: "1.0"`, `language: "zh-CN"`, 100% 覆盖全句） |
 | `audio.m4a` | 音频母带 | 与输入 `audio.m4a` 字节一致（不二次有损重编码，保证哈希稳定） |
+| `audio/diff_01..03_explain.m4a` | 难句讲解音轨 | 按《`EAT-难句精解TTS配音生成规范`》合成的 0.72x 双语慢速 `.m4a`，`ffprobe` 实测时间戳回填 `narrationAudio` |
 
 ---
 
@@ -86,7 +87,7 @@ input_dir/
      - `backbone`：`formula` + `summary` + `nodes[]`（主干只标 `S/V/O/C/LINK`）；
      - `modifiers[]`：`attributive / adverbial / complement / appositive / parenthetical / discourse`，标明 `targetSegmentId` 与 `deletable`；
      - `clauseDetails[]`：拆解修饰段内部的从句/短语结构（`innerTokens`）；
-     - `walkthroughSteps[]` & `narrationAudio.cues[]`：按「1·抓主干 → 2·意群连线 → 3·按序逐段拆解（每个从句/修饰段独立 1 步，聚焦单个 `segmentId`）→ 4·合拢顺译」编排，口播台词去冗余过渡语（18～35 字/步），并预设严格递进的 `startMs / endMs`。
+     - `walkthroughSteps[]` & `narrationAudio.cues[]`：按「1·抓主干 → 2·意群连线 → 3·按序逐段拆解（每个从句/修饰段独立 1 步，聚焦单个 `segmentId`）→ 4·合拢顺译」编排；`narrationText` 必须遵守《`EAT-难句精解TTS配音生成规范`》（`0.72x` 慢速节奏、使用 `：——`/`。——`/中文逗号分隔中英意群、禁用 `“”`/`""`/`（）` 等装饰标点），并按每步 `6.4s–9.6s` 预设递进 `startMs / endMs`，音频合成后以 `ffprobe` 实测时长回填。
 6. **`cloze_exercises.json`（8 题）& `reading_quiz.json`（4 题）**：
    - 完形每题选 1 个原句真实存在的单个单词（不重复句子优先），`options` 含答案 + 3 个同词性干扰词；
    - 阅读理解 4 题覆盖主旨、细节、推理、词义/结构，精准绑定 `relatedParagraphId` 与 `relatedSentenceId`。
@@ -115,5 +116,5 @@ input_dir/
 | **Step A**：读入 `english.txt / chinese.txt / audio.m4a` | 本地 Node / Python 程序 | 清洗噪音、提取标题、计算 `sha256` 与 `durationMs` |
 | **Step B**：生成结构化教研 IR | **程序调用 Gemini API（`@google/genai`）** | 使用 `responseSchema` 强制输出分句、译文、选词、导图、句型、三层难句、完形、测验 |
 | **Step C**：确定性 AST 编译与全量校验 | 本地 Node / Python 编译器 | 严格执行本文第五章规则切片 `marks[]` 并运行强校验 |
-| **Step D**：声学边界自动对齐 | `scripts/audio_pipeline` + `ffmpeg` | 输出双边界 `audio_timeline.json` 并合并写入 `<ArticleName>/` |
+| **Step D**：声学边界自动对齐 & 难句 TTS 合成 | `scripts/audio_pipeline` + Gemini TTS + `ffmpeg`/`ffprobe` | 输出双边界 `audio_timeline.json` 及 `diff_01..03_explain.m4a`（同步回填 `narrationAudio.cues[]`） |
 | **Step E（可选）**：工作台一键入库 | EAT「教案管理工作台」 | 选择输出目录，串行调用 `importDraft` → `uploadAudio` → `saveTimeline` 入库 RDS |

@@ -68,11 +68,35 @@ function toVocabRecordForImport(val: unknown): unknown {
   if (Array.isArray(val)) {
     const record: Record<string, unknown> = {};
     for (const item of val) {
-      if (item && typeof item === 'object' && 'id' in item && typeof (item as { id: unknown }).id === 'string') {
-        record[(item as { id: string }).id] = item;
+      if (!item || typeof item !== 'object') continue;
+      const obj = item as Record<string, unknown>;
+      const rawId = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : '';
+      const rawWord = typeof obj.word === 'string' && obj.word.trim() ? obj.word.trim() : '';
+      const key =
+        rawId ||
+        (rawWord
+          ? `voc_${rawWord.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')}`
+          : '');
+      if (key) {
+        record[key] = rawId ? obj : { id: key, ...obj };
       }
     }
     return record;
+  }
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    if (Array.isArray(obj.items)) {
+      return toVocabRecordForImport(obj.items);
+    }
+  }
+  return val;
+}
+
+function unwrapArrayForCorrectAndPublish(val: unknown, nestedKey: string): unknown {
+  if (Array.isArray(val)) return val;
+  if (val && typeof val === 'object') {
+    const nested = (val as Record<string, unknown>)[nestedKey];
+    if (Array.isArray(nested)) return nested;
   }
   return val;
 }
@@ -385,11 +409,28 @@ export function createTeacherArticlesService(api: EatApiClient = defaultApiClien
     articleId: string,
     payload: CorrectAndPublishInput
   ): Promise<{ revision: number; publishVersion: number | null; raw: Record<string, unknown> }> => {
+    const normalizedPayload: Record<string, unknown> = { ...payload };
+    if (payload.vocabDictionary !== undefined) {
+      normalizedPayload.vocabDictionary = toVocabRecordForImport(payload.vocabDictionary);
+    }
+    if (payload.patterns !== undefined) {
+      normalizedPayload.patterns = unwrapArrayForCorrectAndPublish(payload.patterns, 'patterns');
+    }
+    if (payload.difficultSentences !== undefined) {
+      normalizedPayload.difficultSentences = unwrapArrayForCorrectAndPublish(payload.difficultSentences, 'items');
+    }
+    if (payload.clozeExercises !== undefined) {
+      normalizedPayload.clozeExercises = unwrapArrayForCorrectAndPublish(payload.clozeExercises, 'items');
+    }
+    if (payload.readingQuiz !== undefined) {
+      normalizedPayload.readingQuiz = unwrapArrayForCorrectAndPublish(payload.readingQuiz, 'items');
+    }
+
     const res = await api.request<Record<string, unknown>>(
       `/api/teacher/articles/${encodeURIComponent(articleId)}/correct-and-publish`,
       {
         method: 'POST',
-        body: payload,
+        body: normalizedPayload,
       }
     );
     return {
