@@ -186,6 +186,10 @@ class AudioEngine {
     });
 
     this.audio.addEventListener('ended', () => {
+      if (!this.sourceNode && this.state.paragraphStartSentenceId) {
+        this.finishHtmlParagraph();
+        return;
+      }
       if (!this.sourceNode && !this.state.paragraphStartSentenceId) {
         this.state.status = 'paused';
         this.notify();
@@ -201,8 +205,9 @@ class AudioEngine {
     });
 
     this.audio.addEventListener('timeupdate', () => {
-      if (!this.audio || this.sourceNode || this.isSeeking) return;
+      if (!this.audio || this.sourceNode || this.isSeeking || this.audio.seeking) return;
       const currentMs = Math.floor(this.audio.currentTime * 1000);
+      if (this.checkHtmlParagraphEnd()) return;
       this.state.currentTimeMs = currentMs;
 
       if (this.isApproved) {
@@ -233,6 +238,10 @@ class AudioEngine {
 
     this.audio.addEventListener('error', (e) => {
       console.warn('Audio playback note:', e);
+      if (!this.sourceNode && this.state.paragraphStartSentenceId) {
+        this.finishHtmlParagraph(true);
+        return;
+      }
       if (!this.sourceNode && !this.state.paragraphStartSentenceId) {
         this.state.status = 'paused';
         this.notify();
@@ -453,13 +462,31 @@ class AudioEngine {
     this.notify();
   }
 
-  private seekHtmlAudioAndPlay(startMs: number): void {
+  private seekHtmlAudioAndPlay(startMs: number, onError: (error: unknown) => void = () => {}): void {
     if (!this.audio) return;
     const targetSec = Math.max(0, Math.min(startMs, this.state.durationMs)) / 1000;
     this.isSeeking = Math.abs(this.audio.currentTime - targetSec) > 0.02;
     this.audio.currentTime = targetSec;
     this.state.currentTimeMs = startMs;
-    this.audio.play().catch(() => {});
+    this.audio.play().catch(onError);
+  }
+
+  private checkHtmlParagraphEnd(): boolean {
+    if (!this.audio || this.sourceNode || this.isSeeking || this.audio.seeking ||
+        !this.state.paragraphStartSentenceId || this.sliceTargetEndMs === null ||
+        this.audio.currentTime < this.sliceTargetEndMs / 1000) return false;
+    this.finishHtmlParagraph();
+    return true;
+  }
+
+  private finishHtmlParagraph(failed = false): void {
+    if (this.audio && !this.isSeeking) {
+      this.state.currentTimeMs = Math.round(this.audio.currentTime * 1000);
+    }
+    this.resetActivePlaybackState();
+    this.state.status = failed ? 'error' : 'paused';
+    this.state.statusMessage = failed ? '段落音频无法播放，请重试。' : null;
+    this.notify();
   }
 
   public subscribe(listener: Listener): () => void {
@@ -503,8 +530,8 @@ class AudioEngine {
   }
 
   public pause(): void {
-    if (this.state.status === 'loading' && this.state.paragraphStartSentenceId) {
-      this.clearPlaybackCache();
+    if (!this.sourceNode && this.state.paragraphStartSentenceId) {
+      this.finishHtmlParagraph();
       return;
     }
     if (this.sourceNode) {
@@ -524,8 +551,12 @@ class AudioEngine {
   }
 
   public seekToMs(ms: number): void {
-    if (this.state.status === 'loading' && this.state.paragraphStartSentenceId) this.pause();
-    this.state.paragraphStartSentenceId = null;
+    if (this.state.paragraphStartSentenceId) {
+      if (this.state.status === 'loading') this.pause();
+      if (!this.sourceNode) this.stopBufferPlayback();
+      this.sliceTargetEndMs = null;
+      this.state.paragraphStartSentenceId = null;
+    }
     const clamped = Math.max(0, Math.min(ms, this.state.durationMs));
     this.state.currentTimeMs = clamped;
     if (this.isApproved) {
@@ -601,34 +632,43 @@ class AudioEngine {
     return { startMs, endMs };
   }
 
-  public async playParagraphRange(firstSentenceId: string, lastSentenceId: string): Promise<void> {
+  public playParagraphRange(firstSentenceId: string, lastSentenceId: string): void {
     const range = this.getParagraphRange(firstSentenceId, lastSentenceId);
     if (!range) return;
 
     this.unlockAudioContext();
     this.resetActivePlaybackState();
-    const generation = this.playGeneration;
     this.state.paragraphStartSentenceId = firstSentenceId;
+    this.state.activeSentenceId = firstSentenceId;
     this.state.statusMessage = null;
+    this.sliceTargetEndMs = range.endMs;
 
-    if (!this.audioBuffer) {
-      this.state.status = 'loading';
-      this.notify();
-      await this.preloadAudioBuffer();
-      if (generation !== this.playGeneration) return;
-    }
-
-    if (!this.audioBuffer || !this.audioCtx || range.endMs > Math.round(this.audioBuffer.duration * 1000)) {
-      this.state.paragraphStartSentenceId = null;
-      this.state.status = 'error';
-      this.state.statusMessage = '暂时无法准备精确段落播放，请重试或使用底部播放器播放全文。';
-      this.notify();
+    if (this.audioBuffer && this.audioCtx?.state === 'running' &&
+        range.endMs <= Math.round(this.audioBuffer.duration * 1000)) {
+      this.startBufferAt(range.startMs, range.endMs);
       return;
     }
 
-    this.state.activeSentenceId = firstSentenceId;
-    this.sliceTargetEndMs = range.endMs;
-    this.startBufferAt(range.startMs, range.endMs);
+    const generation = this.playGeneration;
+    const onError = (error: unknown) => {
+      if (generation !== this.playGeneration || !this.state.paragraphStartSentenceId) return;
+      console.warn('Paragraph media playback failed:', error);
+      this.finishHtmlParagraph(true);
+    };
+    if (!this.audio) {
+      this.finishHtmlParagraph(true);
+      return;
+    }
+
+    // Keep play() in the tap handler so iOS can authorize it before any async decode.
+    this.state.status = 'loading';
+    try {
+      this.seekHtmlAudioAndPlay(range.startMs, onError);
+      this.tickerTimer = window.setInterval(() => { this.checkHtmlParagraphEnd(); }, 25);
+      this.notify();
+    } catch (error) {
+      onError(error);
+    }
   }
 
   public nextSentence(): void {
