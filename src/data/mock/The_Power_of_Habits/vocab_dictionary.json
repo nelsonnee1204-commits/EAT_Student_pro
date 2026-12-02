@@ -271,9 +271,9 @@
     "id": "voc_reward",
     "word": "reward",
     "phonetic": "/rɪˈwɔːrd/",
-    "pos": "n.",
-    "chinese": "奖赏；回报",
-    "englishDef": "something good that you get because you have done something or behaved in a certain way",
+    "pos": "n./v.",
+    "chinese": "奖赏；回报；给予奖励",
+    "englishDef": "something good received for doing something, or to give a prize or benefit in return",
     "collocation": "trigger, routine, and reward (诱因、惯例动作与奖赏)",
     "exampleSentence": "It consists of trigger, routine, and reward.",
     "level": "初中"

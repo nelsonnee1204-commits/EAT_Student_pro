@@ -98,6 +98,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   const readingPaneRef = useRef<HTMLDivElement>(null);
   const previousParagraphRef = useRef<Element | null>(null);
   const [selectedVocabRef, setSelectedVocabRef] = useState<string | null>('voc_retention');
+  const [vocabPronounceNonce, setVocabPronounceNonce] = useState(0);
   const [popupDictionary, setPopupDictionary] = useState<{
     word: string;
     contextSentence?: string;
@@ -218,11 +219,23 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
     void audioEngine.playParagraphRange(firstId, lastId);
   };
 
+  const triggerVocabAutoPronounce = (wordText: string, vocabId?: string) => {
+    if (audioEngine.getState().status === 'playing') {
+      audioEngine.pause();
+    }
+    setVocabPronounceNonce((n) => n + 1);
+    void speechEngine.speak(wordText, 1.0, vocabId ? { vocabId } : undefined);
+  };
+
   const handleMarkClick = (e: React.MouseEvent, markRef: string, markType: string, surfaceText?: string) => {
     e.stopPropagation();
     if (markType === 'vocab' || markType === 'phrase') {
       const resolved = resolveVocabEntry(vocabDictionary, { ref: markRef, surfaceText });
       setSelectedVocabRef(resolved ? resolved.key : markRef);
+      const wordToSpeak = resolved?.item.word || surfaceText || '';
+      if (wordToSpeak) {
+        triggerVocabAutoPronounce(wordToSpeak, resolved?.item.id);
+      }
     } else if (markType === 'pattern') {
       onNavigateView('patterns');
     }
@@ -331,6 +344,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
     const resolved = resolveVocabEntry(vocabDictionary, { surfaceText: word });
     if (resolved) {
       setSelectedVocabRef(resolved.key);
+      triggerVocabAutoPronounce(resolved.item.word, resolved.item.id);
     }
   };
 
@@ -574,10 +588,11 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
               <VocabCard
                 vocab={selectedVocab}
                 theme={theme}
+                pronounceNonce={vocabPronounceNonce}
               />
             ) : (
               <div className={`p-6 ${currentTheme.rounded} ${currentTheme.cardBg} border ${currentTheme.cardBorder} text-center text-xs ${currentTheme.textMuted}`}>
-                点击正文中加粗高亮的生词即可在此呼出详细词汇卡片与发音
+                点击正文中加粗高亮的生词或词组，即可在右侧展示词卡并自动朗读一遍
               </div>
             )}
 

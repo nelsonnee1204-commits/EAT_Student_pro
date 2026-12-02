@@ -3,30 +3,44 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { VocabItem, ThemeStyle } from '../../types/article';
 import { themeMap } from '../../utils/themeConfig';
-import { Volume2, Bookmark, BookmarkCheck, X, Sparkles, BookOpen, Compass, CheckCircle } from 'lucide-react';
+import { Volume2, Bookmark, BookmarkCheck, X } from 'lucide-react';
 
 import { speechEngine } from '../../services/vocabService';
 
 interface VocabCardProps {
   vocab: VocabItem;
   theme: ThemeStyle;
+  pronounceNonce?: number;
   onClose?: () => void;
   onPlaySentence?: () => void;
 }
 
-export const VocabCard: React.FC<VocabCardProps> = ({ vocab, theme, onClose, onPlaySentence }) => {
+export const VocabCard: React.FC<VocabCardProps> = ({
+  vocab,
+  theme,
+  pronounceNonce = 0,
+  onClose,
+  onPlaySentence,
+}) => {
   const [isSaved, setIsSaved] = useState(false);
   const [isPlayingWord, setIsPlayingWord] = useState(false);
   const currentTheme = themeMap[theme];
+
+  useEffect(() => {
+    if (!pronounceNonce) return;
+    setIsPlayingWord(true);
+    const timer = window.setTimeout(() => setIsPlayingWord(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [pronounceNonce, vocab.id]);
 
   const handlePronounce = async (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsPlayingWord(true);
     try {
-      await speechEngine.speak(vocab.word, 1.0);
+      await speechEngine.speak(vocab.word, 1.0, { vocabId: vocab.id });
     } finally {
       setTimeout(() => setIsPlayingWord(false), 800);
     }

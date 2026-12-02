@@ -1,0 +1,592 @@
+[
+  {
+    "id": "ZK-NAR-0001",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "genre": "narrative",
+    "topic": "成长·克服当众讲话的恐惧",
+    "title": "Finding My Voice on Stage",
+    "wordCount": 218,
+    "difficulty": 3,
+    "audioUrl": null,
+    "source": {
+      "type": "original",
+      "ref": "MVP 原型样题 A（文档2 & 样题一）"
+    },
+    "structureMap": [
+      { "label": "人物", "value": "我，初二，害怕当众说话" },
+      { "label": "事件", "value": "加入演讲社，第一次上台彻底失败" },
+      { "label": "转折", "value": "Ms. Li 没有嘲笑，指出害怕会因逃避而变大" },
+      { "label": "升华", "value": "半年后获奖，转而帮助别人" }
+    ],
+    "targetWords": [
+      { "word": "run away from", "kind": "phrase", "zh": "逃避" },
+      { "word": "believe one's ears", "kind": "phrase", "zh": "不敢相信自己的耳朵" },
+      { "word": "not a shame", "kind": "rare-sense", "zh": "不是丢人的事" }
+    ],
+    "sentences": [
+      { "no": 1, "paragraphNo": 1, "text": "When I was in Grade 8, I was afraid of speaking in public." },
+      { "no": 2, "paragraphNo": 1, "text": "Every time the teacher asked me a question, my face turned red and my voice {{1}}." },
+      { "no": 3, "paragraphNo": 1, "text": "I wanted to change, so I joined the school speech club." },
+      { "no": 4, "paragraphNo": 2, "text": "The first meeting was a disaster." },
+      { "no": 5, "paragraphNo": 2, "text": "I stood in front of ten students and forgot every word." },
+      { "no": 6, "paragraphNo": 2, "text": "I felt so {{2}} that I almost gave up." },
+      { "no": 7, "paragraphNo": 2, "text": "But our club teacher, Ms. Li, didn't laugh at me." },
+      { "no": 8, "paragraphNo": 2, "text": "She said, \"Nobody is born {{3}}." },
+      { "no": 9, "paragraphNo": 2, "text": "Fear only grows when you run away from it.\"" },
+      { "no": 10, "paragraphNo": 3, "text": "From then on, I practised for thirty minutes every day, {{4}} in front of a mirror." },
+      { "no": 11, "paragraphNo": 3, "text": "I recorded my voice and listened to it again and again." },
+      { "no": 12, "paragraphNo": 3, "text": "Slowly, I learned to control my {{5}} and to look at my listeners." },
+      { "no": 13, "paragraphNo": 4, "text": "Half a year later, I {{6}} the school speech competition." },
+      { "no": 14, "paragraphNo": 4, "text": "When my name was announced as the winner, I could hardly believe my {{7}}." },
+      { "no": 15, "paragraphNo": 4, "text": "Ms. Li smiled and said, \"See? You didn't lose to the audience." },
+      { "no": 16, "paragraphNo": 4, "text": "You only had to {{8}} your own fear.\"" },
+      { "no": 17, "paragraphNo": 5, "text": "Now I often {{9}} others with their speeches." },
+      { "no": 18, "paragraphNo": 5, "text": "I always tell them the same thing: being nervous is not a shame; it is simply a {{10}} that you care." }
+    ],
+    "blanks": [
+      {
+        "no": 1,
+        "sentenceNo": 2,
+        "options": ["rose", "shook", "dropped", "disappeared"],
+        "correctIndex": 1,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C7",
+        "knowledgePoint": null,
+        "evidenceSentence": 2,
+        "evidenceScope": "same",
+        "distractors": ["D1", null, "D1", "D1"],
+        "difficulty": 2,
+        "explain": {
+          "clue": "and 连接两个并列谓语：face turned red 与 voice ____ 是同一次紧张的两个表现。",
+          "whyCorrect": "脸红是紧张，声音对应的生理反应是发抖，shook 与之并列最贴切。",
+          "whyWrong": {
+            "rose": "声音抬高是情绪激动，与「脸红、害怕」不同向。",
+            "dropped": "声音变低不等于紧张，与「脸红」也无并列关系。",
+            "disappeared": "声音消失是结果不是状态，程度过重。"
+          },
+          "transfer": "看到 A and B 并列，B 的词义方向要能被 A 锁定。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 2,
+        "sentenceNo": 6,
+        "options": ["proud", "bored", "embarrassed", "relaxed"],
+        "correctIndex": 2,
+        "knowledge": ["K1.3"],
+        "ability": ["A2"],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 5,
+        "evidenceScope": "prev",
+        "distractors": ["D3", "D6", null, "D3"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "上一句是原因：站在十个同学面前把每个词都忘光了。本句是它造成的结果。",
+          "whyCorrect": "当众忘词引发的是难堪，embarrassed 与因果链一致。",
+          "whyWrong": {
+            "proud": "方向相反，忘词不会让人自豪。",
+            "bored": "文中无无聊线索，属过度推断。",
+            "relaxed": "与「几乎放弃」矛盾。"
+          },
+          "transfer": "so ... that ... 结构前一定有原因句，情绪词必须由原因定方向。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 3,
+        "sentenceNo": 8,
+        "options": ["brave", "clever", "polite", "honest"],
+        "correctIndex": 0,
+        "knowledge": ["K1.3"],
+        "ability": ["A2"],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 9,
+        "evidenceScope": "next",
+        "distractors": [null, "D1", "D1", "D1"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "下一句说「害怕只会因为你逃避而变大」，与本空构成正反对照。",
+          "whyCorrect": "与 fear 方向相反、且属「品质」范畴的只有 brave。",
+          "whyWrong": {
+            "clever": "智力与「害怕演讲」无关，全文无智力线索。",
+            "polite": "礼貌与恐惧不对立。",
+            "honest": "诚实是品质词，但后句不谈真假，方向没对上。"
+          },
+          "transfer": "Nobody is born ... 这类绝对化开头后常接品质词，方向由下一句定。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 4,
+        "sentenceNo": 10,
+        "options": ["usually", "simply", "even", "hardly"],
+        "correctIndex": 2,
+        "knowledge": ["K1.4"],
+        "ability": ["A2"],
+        "clueType": "C7",
+        "knowledgePoint": null,
+        "evidenceSentence": 10,
+        "evidenceScope": "same",
+        "distractors": ["D1", "D1", null, "D3"],
+        "difficulty": 4,
+        "explain": {
+          "clue": "前半句「每天练三十分钟」已是常规付出，后半句「对着镜子」是更进一步的强调。",
+          "whyCorrect": "even 表递进强调，把「对着镜子」推到「连这个都做」的程度。",
+          "whyWrong": {
+            "usually": "与 every day 重复，且不表递进。",
+            "simply": "弱化语气，与后文苦练不符。",
+            "hardly": "否定，逻辑相反。"
+          },
+          "transfer": "逗号后接一个更极端的具体做法，优先考虑 even。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 5,
+        "sentenceNo": 12,
+        "options": ["sadness", "nervousness", "curiosity", "kindness"],
+        "correctIndex": 1,
+        "knowledge": ["K1.2"],
+        "ability": ["A2"],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 18,
+        "evidenceScope": "far",
+        "distractors": ["D1", null, "D1", "D1"],
+        "difficulty": 4,
+        "explain": {
+          "clue": "末段出现原词 nervous（being nervous is not a shame），与本空 nervousness 同源复现。",
+          "whyCorrect": "全文情绪主线是「紧张」，这里要控制的正是紧张。",
+          "whyWrong": {
+            "sadness": "悲伤不是本文主线，全文无悲伤描写。",
+            "curiosity": "与练习、上台的情境无关。",
+            "kindness": "是他人品质，不是自己要控制的东西。"
+          },
+          "transfer": "首段与末段常埋同一个词的复现，做完一篇要回看首末段。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 6,
+        "sentenceNo": 13,
+        "options": ["missed", "watched", "entered", "judged"],
+        "correctIndex": 2,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 14,
+        "evidenceScope": "next",
+        "distractors": ["D3", "D3", null, "D6"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "下一句「我的名字被宣布为冠军」是结果，说明这场比赛的参与者就是我。",
+          "whyCorrect": "只有 entered（报名参加）能引出「我成了冠军」这个结果。",
+          "whyWrong": {
+            "missed": "错过比赛就不可能获奖，因果断裂。",
+            "watched": "旁观者不会成为被宣布的冠军。",
+            "judged": "当评委不会有获奖一说。"
+          },
+          "transfer": "用结果句反推动作：能导致这个结果的只能是哪个动作。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 7,
+        "sentenceNo": 14,
+        "options": ["ears", "eyes", "hands", "legs"],
+        "correctIndex": 0,
+        "knowledge": ["K2.3"],
+        "ability": ["A4"],
+        "clueType": "L",
+        "knowledgePoint": "believe one's ears 不敢相信自己的耳朵（听到好消息时用）",
+        "evidenceSentence": null,
+        "evidenceScope": null,
+        "distractors": [null, "D1", "D1", "D1"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "这是固定搭配，不靠上下文推断：could hardly believe my ears。",
+          "whyCorrect": "听到名字被念出来是听觉信息，搭配固定用 ears。",
+          "whyWrong": {
+            "eyes": "believe one's eyes 用于看到的事物，这里是听到。",
+            "hands": "无此搭配。",
+            "legs": "无此搭配。"
+          },
+          "transfer": "believe one's ears / eyes 按「听到」还是「看到」区分。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 8,
+        "sentenceNo": 16,
+        "options": ["beat", "blame", "believe", "hide"],
+        "correctIndex": 0,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 15,
+        "evidenceScope": "prev",
+        "distractors": [null, "D3", "D1", "D3"],
+        "difficulty": 4,
+        "explain": {
+          "clue": "上一句「你没有输给听众」是反向铺垫：真正要对付的不是别人，是自己心里的恐惧。",
+          "whyCorrect": "beat your fear 与「不是输给听众」构成对立，方向一致。",
+          "whyWrong": {
+            "blame": "责怪恐惧不成立，与「克服」方向相反。",
+            "believe": "搭配成立但语义空转，与上句无对照关系。",
+            "hide": "隐藏恐惧与「战胜自己」相反。"
+          },
+          "transfer": "You didn't A. You only had to B. 结构中，B 与 A 反向。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 9,
+        "sentenceNo": 17,
+        "options": ["compare", "help", "trouble", "replace"],
+        "correctIndex": 1,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C7",
+        "knowledgePoint": null,
+        "evidenceSentence": 7,
+        "evidenceScope": "far",
+        "distractors": ["D1", null, "D3", "D1"],
+        "difficulty": 2,
+        "explain": {
+          "clue": "结构对照：过去 Ms. Li 帮我（didn't laugh at me），现在轮到我帮别人。",
+          "whyCorrect": "help 完成「受助→助人」的闭环。",
+          "whyWrong": {
+            "compare": "与他人比较，与自己成长的主线无关。",
+            "trouble": "方向相反。",
+            "replace": "替换他人与「传递帮助」不是一回事。"
+          },
+          "transfer": "末段出现 Now I often ...，多半是前文某件事的镜像动作。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 10,
+        "sentenceNo": 18,
+        "options": ["sign", "rule", "gift", "mistake"],
+        "correctIndex": 0,
+        "knowledge": ["K1.2"],
+        "ability": ["A2"],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 18,
+        "evidenceScope": "same",
+        "distractors": [null, "D1", "D1", "D3"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "同句内 not a shame 与 it is simply a ____ 构成「否定—肯定」对照。",
+          "whyCorrect": "不是丢人，而是「你在乎」的一个迹象，sign 承接这层对照。",
+          "whyWrong": {
+            "rule": "紧张不是规则。",
+            "gift": "褒义过强，与「不是丢人」的轻描淡写不匹配。",
+            "mistake": "与「不是丢人」同向，重复否定，句意断裂。"
+          },
+          "transfer": "not A; it is simply B 结构中，B 必须与 A 在同一语义轴上反向。"
+        },
+        "qaFlag": "ok"
+      }
+    ]
+  },
+  {
+    "id": "ZK-EXP-0001",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "genre": "expository",
+    "topic": "科普·为什么读完书会记不住与记忆方法",
+    "title": "Why We Forget What We Read",
+    "wordCount": 196,
+    "difficulty": 3,
+    "audioUrl": null,
+    "source": {
+      "type": "original",
+      "ref": "MVP 原型样题 B（文档3 样题二）"
+    },
+    "structureMap": [
+      { "label": "现象", "value": "读完一页书却什么都没记住，并非大脑笨" },
+      { "label": "原因一", "value": "翻页太快，大脑来不及储存信息" },
+      { "label": "原因二", "value": "环境嘈杂，研究证明安静房间记忆量多得多" },
+      { "label": "方法结论", "value": "读完合书用自己的话复述 1 分钟，能带来大改变" }
+    ],
+    "targetWords": [
+      { "word": "focus on", "kind": "phrase", "zh": "集中注意力于……" },
+      { "word": "make a big difference", "kind": "phrase", "zh": "产生巨大影响 / 发挥大作用" },
+      { "word": "in your own words", "kind": "phrase", "zh": "用你自己的话" }
+    ],
+    "sentences": [
+      { "no": 1, "paragraphNo": 1, "text": "Have you ever read a page of a book and then {{1}} nothing about it?" },
+      { "no": 2, "paragraphNo": 1, "text": "Many students have this experience." },
+      { "no": 3, "paragraphNo": 1, "text": "Scientists say it is not because our brains are {{2}}." },
+      { "no": 4, "paragraphNo": 1, "text": "In fact, forgetting is a normal part of learning." },
+      { "no": 5, "paragraphNo": 2, "text": "When we read, our eyes move fast, but our brain needs time to {{3}} the information." },
+      { "no": 6, "paragraphNo": 2, "text": "If we keep turning pages without stopping, the brain has no time to store anything." },
+      { "no": 7, "paragraphNo": 2, "text": "That is {{4}} reading slowly and then thinking about the main idea works better." },
+      { "no": 8, "paragraphNo": 3, "text": "Another {{5}} is that we often read in a noisy place." },
+      { "no": 9, "paragraphNo": 3, "text": "Noise makes it hard for the brain to {{6}} on one thing." },
+      { "no": 10, "paragraphNo": 3, "text": "A study of 200 students showed that those who studied in a quiet room remembered {{7}} more than those who studied with music playing." },
+      { "no": 11, "paragraphNo": 4, "text": "So next time you study, try this: read a short part, close the book, and {{8}} what you have just read in your own words." },
+      { "no": 12, "paragraphNo": 4, "text": "This small step {{9}} only one minute, but it can make a big {{10}}." }
+    ],
+    "blanks": [
+      {
+        "no": 1,
+        "sentenceNo": 1,
+        "options": ["remember", "forget", "explain", "repeat"],
+        "correctIndex": 0,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C2",
+        "knowledgePoint": null,
+        "evidenceSentence": 4,
+        "evidenceScope": "far",
+        "distractors": [null, "D3", "D6", "D1"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "第 4 句点明现象核心是 forgetting（遗忘），与本句「nothing about it（一点也不……）」构成同义转换。",
+          "whyCorrect": "remember nothing = 忘记，正好对应第 4 句的 forgetting。",
+          "whyWrong": {
+            "forget": "forget nothing 意为“什么都没忘（全记住了）”，与后文讲遗忘完全相反。",
+            "explain": "explain nothing 意为“无法解释”，不符合“读完书后记不住”的话题。",
+            "repeat": "读完一页书并不要求立刻逐字背诵复述。"
+          },
+          "transfer": "空格后出现 nothing 时先判断正负号：动词 + nothing 必须和后文语义方向一致。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 2,
+        "sentenceNo": 3,
+        "options": ["slow", "small", "weak", "busy"],
+        "correctIndex": 2,
+        "knowledge": ["K1.3"],
+        "ability": ["A2"],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 4,
+        "evidenceScope": "next",
+        "distractors": ["D1", "D1", null, "D6"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "第 3 句否定原因（not because ...），第 4 句用 In fact 正面澄清「遗忘是学习的正常部分」，构成反义澄清。",
+          "whyCorrect": "学生读完记不住常怀疑自己脑子“弱/记性差”，weak 与“正常学习过程”形成对比。",
+          "whyWrong": {
+            "slow": "后文讲的是眼睛读得 fast、翻页太快，而非大脑反应慢。",
+            "small": "物理体积“小”与记忆机制无关。",
+            "busy": "文中未提到大脑因为太忙而记不住。"
+          },
+          "transfer": "not because A; in fact B 结构中，A 往往是常见误解，B 给出科学真相。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 3,
+        "sentenceNo": 5,
+        "options": ["copy", "store", "change", "hide"],
+        "correctIndex": 1,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 6,
+        "evidenceScope": "next",
+        "distractors": ["D1", null, "D1", "D6"],
+        "difficulty": 2,
+        "explain": {
+          "clue": "紧邻下一句出现原词复现：the brain has no time to store anything。",
+          "whyCorrect": "store 原词复现，准确表达大脑“储存信息”的过程。",
+          "whyWrong": {
+            "copy": "大脑处理信息是理解与储存，并非机械抄写。",
+            "change": "记忆需要保留原意，不是篡改信息。",
+            "hide": "隐藏信息与学习记忆方向相反。"
+          },
+          "transfer": "遇到动词空拿不准时，先扫紧邻下一句有没有原词或同根词复现。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 4,
+        "sentenceNo": 7,
+        "options": ["why", "when", "where", "whether"],
+        "correctIndex": 0,
+        "knowledge": ["K4.2"],
+        "ability": ["A2"],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 6,
+        "evidenceScope": "prev",
+        "distractors": [null, "D4", "D4", "D3"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "上一句解释原因（不停翻页导致大脑没时间储存），本句用 That is ____ 引出结论。",
+          "whyCorrect": "That is why ... 表示“这就是为什么……”，承接上文原因引出结果做法。",
+          "whyWrong": {
+            "when": "表示时间节点，此处不是在讲什么时候读。",
+            "where": "表示地点，与前句因果无关。",
+            "whether": "表“是否”，与肯定结论句意冲突。"
+          },
+          "transfer": "前句讲原因、本句以 That is ____ 开头引出结论时，固定用 why。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 5,
+        "sentenceNo": 8,
+        "options": ["reason", "result", "rule", "example"],
+        "correctIndex": 0,
+        "knowledge": ["K1.2"],
+        "ability": ["A2"],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 3,
+        "evidenceScope": "far",
+        "distractors": [null, "D3", "D1", "D1"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "第一段第 3 句点出“记住难的原因（because）”，第二段讲第一个原因（翻页快），本段以 Another ____ 并列引出第二个原因。",
+          "whyCorrect": "“读完书记不住”的另一个原因（reason）是在吵闹环境下阅读。",
+          "whyWrong": {
+            "result": "吵闹环境是导致记不住的原因，不是结果。",
+            "rule": "此处在分析成因，尚未提出规则。",
+            "example": "下一句才是 200 名学生的研究例证，本句总起原因。"
+          },
+          "transfer": "说明文段落首句出现 Another + 名词时，回看前几段在列举哪类清单（原因/方法/例子）。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 6,
+        "sentenceNo": 9,
+        "options": ["depend", "focus", "call", "spend"],
+        "correctIndex": 1,
+        "knowledge": ["K2.1"],
+        "ability": ["A4"],
+        "clueType": "L",
+        "knowledgePoint": "focus on 集中注意力于……（固定动词短语）",
+        "evidenceSentence": null,
+        "evidenceScope": null,
+        "distractors": ["D3", null, "D1", "D3"],
+        "difficulty": 2,
+        "explain": {
+          "clue": "本题为固定搭配与句意双重约束：____ on one thing，表示大脑在噪音中集中注意。",
+          "whyCorrect": "focus on 意为“专注于……”，完全契合噪音干扰注意力的语境。",
+          "whyWrong": {
+            "depend": "depend on 意为“依赖”，语义不符。",
+            "call": "call on 意为“号召/拜访”，不用于大脑专注。",
+            "spend": "spend 常与 time/money + on 搭配，不能直接接 on one thing 表专注。"
+          },
+          "transfer": "看到 ____ on + 事物/注意力对象，优先排查 focus on / concentrate on。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 7,
+        "sentenceNo": 10,
+        "options": ["less", "harder", "much", "earlier"],
+        "correctIndex": 2,
+        "knowledge": ["K3.6"],
+        "ability": ["A4"],
+        "clueType": "L",
+        "knowledgePoint": "much + 比较级（much more 修饰比较级，表示“……得多”）",
+        "evidenceSentence": null,
+        "evidenceScope": null,
+        "distractors": ["D3", "D1", null, "D1"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "纯形式语法约束：空后紧接比较级 more，需要填入能修饰比较级的程度副词。",
+          "whyCorrect": "much 可修饰比较级 more，表示“记得多得多”。",
+          "whyWrong": {
+            "less": "less 本身也是比较级，不能直接修饰 more。",
+            "harder": "harder 也是比较级，语法上不能修饰 more。",
+            "earlier": "earlier 表示时间“更早”，不修饰记住的量。"
+          },
+          "transfer": "修饰比较级的常用副词口诀：much / a lot / even / far + 比较级。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 8,
+        "sentenceNo": 11,
+        "options": ["write", "forget", "retell", "copy"],
+        "correctIndex": 2,
+        "knowledge": ["K1.1"],
+        "ability": ["A2"],
+        "clueType": "C5",
+        "knowledgePoint": null,
+        "evidenceSentence": 11,
+        "evidenceScope": "same",
+        "distractors": ["D1", "D3", null, "D3"],
+        "difficulty": 3,
+        "explain": {
+          "clue": "同句内冒号后具体列出操作步骤，且末尾限定了方式状语 in your own words（用自己的话）。",
+          "whyCorrect": "合上书后“用自己的话重讲一遍”即 retell（复述）。",
+          "whyWrong": {
+            "write": "合上书只用 1 分钟的轻量动作更偏向口头或心中复述，且无写作提示。",
+            "forget": "与巩固记忆的目标完全相反。",
+            "copy": "已经 close the book（合上书），不可能抄写，且抄写无需 in your own words。"
+          },
+          "transfer": "遇到方式状语 in your own words，直接锁定“转述/复述”类动词（retell / explain）。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 9,
+        "sentenceNo": 12,
+        "options": ["costs", "takes", "pays", "spends"],
+        "correctIndex": 1,
+        "knowledge": ["K1.1"],
+        "ability": ["A4"],
+        "clueType": "L",
+        "knowledgePoint": "sth takes + 时间（某事花费多长时间；区别主语为人时的 spend/pay）",
+        "evidenceSentence": null,
+        "evidenceScope": null,
+        "distractors": ["D1", null, "D1", "D1"],
+        "difficulty": 2,
+        "explain": {
+          "clue": "固定句法搭配：主语是物（This small step），宾语是时间（only one minute）。",
+          "whyCorrect": "“事物/步骤 + takes + 时间”是地道表达。",
+          "whyWrong": {
+            "costs": "cost 主语虽为物，但通常用于花费金钱或代价，不用于“花费 1 分钟”。",
+            "pays": "pay 主语必须是人，且通常用于付钱。",
+            "spends": "spend 主语必须是人，不能用 This small step 作主语。"
+          },
+          "transfer": "“花费”四动词秒判法：看主语是人还是物，看宾语是时间还是钱。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 10,
+        "sentenceNo": 12,
+        "options": ["mistake", "difference", "decision", "problem"],
+        "correctIndex": 1,
+        "knowledge": ["K2.3"],
+        "ability": ["A4"],
+        "clueType": "L",
+        "knowledgePoint": "make a big difference 产生很大影响 / 发挥重要作用（固定习语）",
+        "evidenceSentence": null,
+        "evidenceScope": null,
+        "distractors": ["D3", null, "D1", "D3"],
+        "difficulty": 2,
+        "explain": {
+          "clue": "固定习语搭配：make a big ____，前文用 but 转折强调“只需一分钟的小动作却能带来大作用”。",
+          "whyCorrect": "make a big difference 为高频固定短语，意为“起到很大作用/带来很大改变”。",
+          "whyWrong": {
+            "mistake": "make a mistake 意为“犯错”，与正面效果相反。",
+            "decision": "make a decision 意为“做决定”，小步骤本身不会“做决定”。",
+            "problem": "cause a problem 才表负面问题，与语境相反。"
+          },
+          "transfer": "看到 make a (big) ____ 表达积极影响时，直接检验 difference 是否通顺。"
+        },
+        "qaFlag": "ok"
+      }
+    ]
+  }
+]

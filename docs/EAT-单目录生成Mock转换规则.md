@@ -30,6 +30,7 @@ input_dir/
 | `audio_timeline.json` | 第 8 类 | 毫秒级双边界句级时间轴（`APPROVED`，含真实 `audioSha256` 与 `durationMs`） |
 | `sentence_translations.json` | 第 9 类 | 逐句中文译文（`schemaVersion: "1.0"`, `language: "zh-CN"`, 100% 覆盖全句） |
 | `audio.m4a` | 音频母带 | 与输入 `audio.m4a` 字节一致（不二次有损重编码，保证哈希稳定） |
+| `vocab_audio/voc_<snake>.mp3` | 生词与词组朗读音频 | 覆盖 `vocab_dictionary.json` 中**全部单词与 `pos: "phrase"` 词组**，并同步置入 `public/audio/vocab/` |
 | `audio/diff_01..03_explain.m4a` | 难句讲解音轨 | 按《`EAT-难句精解TTS配音生成规范`》合成的 0.72x 双语慢速 `.m4a`，`ffprobe` 实测时间戳回填 `narrationAudio` |
 
 ---
@@ -75,7 +76,8 @@ input_dir/
 1. **`structure_mindmap.json`**：
    - 按语义功能归并段落（每段赋予 `p001..pMMM` 与 `structureRole`），根节点 `root` 含 `thesis / evidence_group / example / extension / conclusion` 节点，`paragraphRefs` 覆盖全部 `pXXX`。
 2. **`vocab_dictionary.json`**：
-   - 挑选 20～35 个核心词或短语，遵循**词元归一化原则（Lemmatization）**：词条键名 `voc_<base_lemma>`、`word` 与音标 `phonetic` 统一使用**动词原形**与**名词单数**（如文中出现 `realized` / `sank` / `scientists`，词条统一归并为 `voc_realize` / `voc_sink` / `voc_scientist`）；仅当单复数词义存在显著差异（如 `remains` 遗迹 vs `remain` 留下）或分词已独立形容词化（如 `lost` 失落的、`desired` 期望的）时保留特定形态；
+   - 挑选 20～35 个核心词或短语，遵循**词元归一化原则（Lemmatization）**：词条键名 `voc_<base_lemma>`、`word`、`phonetic` 与 `englishDef` 统一使用**动词原形**、**动词短语原形**与**名词单数**（如文中出现 `realized` / `sank` / `scientists` / `looked for`，词条统一归并为 `voc_realize` / `voc_sink` / `voc_scientist` / `voc_look_for`）；仅当单复数词义存在显著差异（如 `remains` 遗迹 vs `remain` 留下、`customs` 海关）或分词已独立形容词化（如 `lost` 失落的、`desired` 期望的）时保留特定形态；
+   - **生词与词组朗读音频必达**：无论单词还是词组（`pos: "phrase"`），均必须通过词典音频抓包或 TTS 合成生成标准 `.mp3` 文件 `voc_<snake_case>.mp3`（含连字符复合词去连字符兜底），同步写入 `vocab_audio/` 与 `public/audio/vocab/`；
    - 每条配齐 `phonetic`、`pos`、`chinese`、`englishDef`、`collocation`、`exampleSentence`、`level`；重点核心词补充 `expansion`（`similarWords`、`synonyms`、`wordFamily`、`collocationsList`）。
 3. **`sentence_translations.json`**：
    - 100% 覆盖 `s001..sNNN`；若输入目录含 `chinese.txt`，优先对照切分与润色，否则直译并保持主谓一致与中文自然流畅。
@@ -103,6 +105,7 @@ input_dir/
    - `validateArticleAST(ast)`、`validateAudioTimeline(timeline)`、`validateSentenceTranslations(translations, ast)` 全部通过；
    - `audio_timeline.audioSha256 === sha256(audio.m4a)`，且 `cues.length === AST 总句数`；
    - AST 中所有 `marks[].ref`（`vocab/phrase/pattern/blank`）在对应资源文件中 100% 存在；
+   - `vocab_dictionary.json` 中全部单词与 `pos: "phrase"` 词组均有对应 `voc_<snake_case>.mp3` 朗读音频文件（无零字节/HTML 假文件）；
    - 每条难句 `threeLayerAnalysis.segments.map(s => s.text).join(' ') === text` 100% 成立，且 `walkthroughSteps` 与 `narrationAudio.cues` 一一对齐。
 
 ---

@@ -7,5 +7,6 @@ coverage/
 .env*
 !.env.example
 .aistudio/
+.generated-data/
 public/assets/aistudio/*.wav
 public/assets/aistudio/*.zip

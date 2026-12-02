@@ -1,0 +1,222 @@
+[
+  {
+    "id": "SC-J9-0001",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "We should learn to ____ the problem calmly instead of running away from it.",
+    "options": ["address", "forget", "invent", "copy"],
+    "correctIndex": 0,
+    "knowledge": ["K1.5"],
+    "knowledgePoint": "熟词僻义：address 作动词除“写地址/演讲”外，高频考查“处理、解决（问题）”",
+    "distractors": [null, "D3", "D1", "D1"],
+    "difficulty": 4,
+    "explain": {
+      "rule": "熟词僻义：address a problem = solve/deal with a problem（处理、解决问题）。",
+      "whyCorrect": "instead of running away from it（而不是逃避它）提示空格需填“积极面对并处理”。",
+      "whyWrong": {
+        "forget": "忘记问题与“不逃避”方向相反。",
+        "invent": "编造问题不符合语境。",
+        "copy": "复制问题语义不通。"
+      },
+      "transfer": "遇到 address 后直接接 problem / issue / challenge 时，优先译为“处理/解决”。"
+    }
+  },
+  {
+    "id": "SC-J9-0002",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "Turning off the background music helps you ____ on your reading.",
+    "options": ["depend", "focus", "look", "turn"],
+    "correctIndex": 1,
+    "knowledge": ["K2.1"],
+    "knowledgePoint": "focus on 集中注意力于……（短语动词固定搭配）",
+    "distractors": ["D3", null, "D1", "D1"],
+    "difficulty": 2,
+    "explain": {
+      "rule": "focus on sth 表示“把注意力集中在某事上”。",
+      "whyCorrect": "关掉背景音乐的目的是“专注阅读”，focus on 唯一契合。",
+      "whyWrong": {
+        "depend": "depend on 意为“依赖/取决于”，与关掉音乐无关。",
+        "look": "look on 意为“旁观”，不能接阅读任务表专注。",
+        "turn": "turn on 意为“打开”，逻辑不通。"
+      },
+      "transfer": "与学习/阅读相关的动词 + on，优先核对 focus on 与 concentrate on。"
+    }
+  },
+  {
+    "id": "SC-J9-0003",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "Reading aloud for ten minutes a day can make a big ____ to your spoken English.",
+    "options": ["mistake", "decision", "difference", "promise"],
+    "correctIndex": 2,
+    "knowledge": ["K2.3"],
+    "knowledgePoint": "make a difference (to ...) 对……产生影响 / 带来改变",
+    "distractors": ["D3", "D1", null, "D1"],
+    "difficulty": 2,
+    "explain": {
+      "rule": "固定习语 make a big difference to sth，表示“对某事带来很大改变/积极影响”。",
+      "whyCorrect": "每天朗读十分钟对口语提升有明显作用，用 make a big difference。",
+      "whyWrong": {
+        "mistake": "make a mistake 是“犯错”，语义相反。",
+        "decision": "make a decision 是“做决定”，不接 to your spoken English。",
+        "promise": "make a promise 是“许诺”，主语通常是人而非朗读行为。"
+      },
+      "transfer": "看到 make a (big) ____ to ...，直接验证 difference。"
+    }
+  },
+  {
+    "id": "SC-J9-0004",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "It usually ____ me about twenty minutes to walk to school every morning.",
+    "options": ["spends", "pays", "costs", "takes"],
+    "correctIndex": 3,
+    "knowledge": ["K2.3", "K3.1"],
+    "knowledgePoint": "It takes sb + 时间 + to do sth 固定句型",
+    "distractors": ["D1", "D1", "D1", null],
+    "difficulty": 2,
+    "explain": {
+      "rule": "形式主语句型 It takes sb + time + to do sth（做某事花费某人多长时间）。",
+      "whyCorrect": "主语为形式主语 It，真正主语为 to walk，固定用 takes。",
+      "whyWrong": {
+        "spends": "spend 必须用“人”作主语（sb spends time doing/on sth）。",
+        "pays": "pay 主语是人，且用于付钱。",
+        "costs": "cost 一般用于花费金钱或代价，不用于“It costs sb time to do”。"
+      },
+      "transfer": "看到句首 It ... 时间 + to do sth，直接选 takes。"
+    }
+  },
+  {
+    "id": "SC-J9-0005",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "By the time we arrived at the station, the train ____ already ____.",
+    "options": ["has; left", "had; left", "was; leaving", "would; leave"],
+    "correctIndex": 1,
+    "knowledge": ["K3.1"],
+    "knowledgePoint": "过去完成时（had + 过去分词）：表示在过去某动作（arrived）之前已经完成的动作",
+    "distractors": ["D1", null, "D1", "D3"],
+    "difficulty": 3,
+    "explain": {
+      "rule": "By the time + 过去时从句，主句表示“截止到过去某时已经完成”，须用过去完成时 had done。",
+      "whyCorrect": "arrived 是过去式，“火车开走”发生在“我们到达”之前（过去的过去），用 had left。",
+      "whyWrong": {
+        "has; left": "现在完成时不能与过去时间参照点 arrived 对齐。",
+        "was; leaving": "过去进行时无法表达 already 完成状态。",
+        "would; leave": "过去将来时表示“正要开”，与 already 矛盾。"
+      },
+      "transfer": "看到 By the time + 过去时，主句时态锁定 had + done。"
+    }
+  },
+  {
+    "id": "SC-J9-0006",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "Remember ____ the lights before you leave the classroom.",
+    "options": ["turning off", "to turn off", "turn off", "turned off"],
+    "correctIndex": 1,
+    "knowledge": ["K3.2"],
+    "knowledgePoint": "非谓语辨析：remember to do（记得去做未做的事）vs remember doing（记得做过某事）",
+    "distractors": ["D1", null, "D4", "D4"],
+    "difficulty": 3,
+    "explain": {
+      "rule": "remember to do sth 表示“记得将要去做某事”；remember doing sth 表示“记得曾经做过某事”。",
+      "whyCorrect": "before you leave 说明离开教室前还没关灯，属于未发生动作，用 to turn off。",
+      "whyWrong": {
+        "turning off": "表示回忆“已经关过灯”，与“离开前记住去关”不符。",
+        "turn off": "祈使句 Remember 后不能直接跟动词原形。",
+        "turned off": "过去分词形式语法错误。"
+      },
+      "transfer": "remember / forget 接动作：未做用 to do，已做用 doing。"
+    }
+  },
+  {
+    "id": "SC-J9-0007",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "Students who preview before class usually perform ____ better in group discussions.",
+    "options": ["very", "so", "much", "many"],
+    "correctIndex": 2,
+    "knowledge": ["K3.6"],
+    "knowledgePoint": "修饰比较级：much / even / a lot / far + 比较级（不可用 very / so / many 修饰）",
+    "distractors": ["D1", "D1", null, "D4"],
+    "difficulty": 2,
+    "explain": {
+      "rule": "very 和 so 只能修饰原级，不可修饰比较级；much 可修饰比较级 better。",
+      "whyCorrect": "much better 意为“好得多”。",
+      "whyWrong": {
+        "very": "不能直接修饰比较级 better。",
+        "so": "不能修饰比较级，只能说 so good。",
+        "many": "many 修饰可数名词复数，不能修饰副词/形容词比较级。"
+      },
+      "transfer": "空后若出现 -er / more / better / worse，立即排除 very / so / quite。"
+    }
+  },
+  {
+    "id": "SC-J9-0008",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "stem": "Ms. Li encouraged us not to be afraid ____ making mistakes when speaking English.",
+    "options": ["at", "with", "of", "for"],
+    "correctIndex": 2,
+    "knowledge": ["K2.2", "K3.5"],
+    "knowledgePoint": "形容词+介词固定搭配：be afraid of (doing) sth 害怕（做）某事",
+    "distractors": ["D1", "D1", null, "D1"],
+    "difficulty": 1,
+    "explain": {
+      "rule": "be afraid of + 名词 / 动名词，表示“害怕某事/做某事”。",
+      "whyCorrect": "后接动名词 making mistakes，介词固定用 of。",
+      "whyWrong": {
+        "at": "常用搭配为 good at / surprised at，不与 afraid 搭配。",
+        "with": "常用搭配为 angry with / busy with。",
+        "for": "常用搭配为 famous for / sorry for。"
+      },
+      "transfer": "afraid 后面跟动名词或名词时用 of；跟动词原形用 to。"
+    }
+  },
+  {
+    "id": "SC-H3-0009",
+    "grade": "H3",
+    "exam": "gaokao",
+    "stem": "____ in deep thought, he didn't notice his teacher standing beside him.",
+    "options": ["Losing", "Lost", "To lose", "Having lost"],
+    "correctIndex": 1,
+    "knowledge": ["K3.2", "K2.2"],
+    "knowledgePoint": "过去分词短语作状语：be lost in deep thought 陷入沉思，省去 be 保留 Lost",
+    "distractors": ["D4", null, "D1", "D4"],
+    "difficulty": 4,
+    "explain": {
+      "rule": "固定形容词化短语 be lost in ...（全神贯注于/陷入……）作状语时省略 be，直接以 Lost 开头。",
+      "whyCorrect": "Lost in deep thought 相当于 Because he was lost in deep thought。",
+      "whyWrong": {
+        "Losing": "lose 为及物动词，主动形式需要直接接宾语，不能直接接 in。",
+        "To lose": "不定式表目的，句意不合。",
+        "Having lost": "同样为主动完成态，缺少宾语，无法搭配 in deep thought。"
+      },
+      "transfer": "源于“be + 过去分词 + 介词”的短语（lost in / absorbed in / dressed in）作状语，统一用过去分词。"
+    }
+  },
+  {
+    "id": "SC-H3-0010",
+    "grade": "H3",
+    "exam": "gaokao",
+    "stem": "The school library provides a quiet space ____ students can prepare for their exams.",
+    "options": ["which", "that", "where", "when"],
+    "correctIndex": 2,
+    "knowledge": ["K3.5"],
+    "knowledgePoint": "定语从句关系副词：先行词为抽象/具体地点 space，且从句主谓宾完整，缺地点状语用 where",
+    "distractors": ["D1", "D1", null, "D1"],
+    "difficulty": 3,
+    "explain": {
+      "rule": "判断定语从句关系词：从句 students can prepare for their exams 主谓宾完整，需在从句中作地点状语（in the space），故用 where。",
+      "whyCorrect": "where = in which，在从句中充当地点状语。",
+      "whyWrong": {
+        "which": "which 在从句中必须作主语或宾语，此处从句不缺主宾。",
+        "that": "that 同样作主语或宾语，不能代替 in which 作地点状语。",
+        "when": "space 是地点空间而非时间。"
+      },
+      "transfer": "先还原先行词进从句：能直接放就用 which/that，前面必须加介词（in the space）就用 where。"
+    }
+  }
+]

@@ -248,7 +248,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
                 type="button"
                 onClick={onBackToConsole}
                 className="px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 border border-slate-200 dark:border-slate-700 bg-black/[0.03] dark:bg-white/[0.05] text-slate-700 dark:text-slate-200 hover:bg-black/10 dark:hover:bg-white/10 transition-all cursor-pointer mr-1"
-                title="返回学习控制台（课程 / 背单词 / 综合测试）"
+                title="返回学习控制台（课程 / 背单词 / 综合训练 / 综合测试）"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>学习控制台</span>

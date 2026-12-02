@@ -90,23 +90,102 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+const IRREGULAR_SURFACE_FORMS: Record<string, string[]> = {
+  arise: ['arose', 'arisen'],
+  begin: ['began', 'begun'],
+  break: ['broke', 'broken'],
+  bring: ['brought'],
+  build: ['built'],
+  catch: ['caught'],
+  choose: ['chose', 'chosen'],
+  cling: ['clung'],
+  come: ['came'],
+  do: ['did', 'done', 'does'],
+  draw: ['drew', 'drawn'],
+  drive: ['drove', 'driven'],
+  fall: ['fell', 'fallen'],
+  feel: ['felt'],
+  find: ['found'],
+  fly: ['flew', 'flown'],
+  forget: ['forgot', 'forgotten'],
+  get: ['got', 'gotten'],
+  give: ['gave', 'given'],
+  go: ['went', 'gone', 'goes'],
+  grow: ['grew', 'grown'],
+  have: ['has', 'had', 'having'],
+  hold: ['held'],
+  keep: ['kept'],
+  know: ['knew', 'known'],
+  lead: ['led'],
+  leave: ['left'],
+  lose: ['lost'],
+  make: ['made'],
+  meet: ['met'],
+  pay: ['paid'],
+  put: ['putting'],
+  read: ['reading'],
+  rise: ['rose', 'risen'],
+  run: ['ran', 'running'],
+  say: ['said'],
+  see: ['saw', 'seen'],
+  seek: ['sought'],
+  send: ['sent'],
+  set: ['setting'],
+  show: ['shown', 'showed'],
+  sink: ['sank', 'sunk'],
+  speak: ['spoke', 'spoken'],
+  spend: ['spent'],
+  stand: ['stood'],
+  stick: ['stuck'],
+  strike: ['struck', 'stricken'],
+  take: ['took', 'taken'],
+  teach: ['taught'],
+  tell: ['told'],
+  think: ['thought'],
+  understand: ['understood'],
+  wear: ['wore', 'worn'],
+  win: ['won', 'winning'],
+  write: ['wrote', 'written'],
+};
+
+function buildSingleWordInflections(token: string): string[] {
+  const lower = token.toLowerCase();
+  const forms = new Set<string>([
+    lower,
+    `${lower}s`,
+    `${lower}es`,
+    `${lower}ed`,
+    `${lower}d`,
+    `${lower}ing`,
+  ]);
+  if (lower.endsWith('y') && lower.length > 2) {
+    forms.add(`${lower.slice(0, -1)}ies`);
+    forms.add(`${lower.slice(0, -1)}ied`);
+  }
+  if (lower.endsWith('e') && lower.length > 2) {
+    forms.add(`${lower.slice(0, -1)}ing`);
+  }
+  const irregulars = IRREGULAR_SURFACE_FORMS[lower];
+  if (irregulars) {
+    for (const f of irregulars) forms.add(f);
+  }
+  return Array.from(forms);
+}
+
 function buildAutoSurfaceForms(word: string): string[] {
-  const clean = word.trim();
+  const clean = word.trim().replace(/\s+/g, ' ');
   if (!clean) return [];
   const forms = new Set<string>([clean]);
-  if (!clean.includes(' ')) {
-    const lower = clean.toLowerCase();
-    forms.add(`${lower}s`);
-    forms.add(`${lower}es`);
-    forms.add(`${lower}ed`);
-    forms.add(`${lower}d`);
-    forms.add(`${lower}ing`);
-    if (lower.endsWith('y') && lower.length > 2) {
-      forms.add(`${lower.slice(0, -1)}ies`);
-      forms.add(`${lower.slice(0, -1)}ied`);
+  const tokens = clean.split(' ');
+  if (tokens.length === 1) {
+    for (const f of buildSingleWordInflections(clean)) {
+      forms.add(f);
     }
-    if (lower.endsWith('e') && lower.length > 2) {
-      forms.add(`${lower.slice(0, -1)}ing`);
+  } else {
+    // Support phrasal verbs / noun phrases (e.g. "look for" -> "looks for", "looked for"; "common sense" -> "common senses")
+    const headForms = buildSingleWordInflections(tokens[0]);
+    for (const hf of headForms) {
+      forms.add([hf, ...tokens.slice(1)].join(' '));
     }
   }
   return Array.from(forms);

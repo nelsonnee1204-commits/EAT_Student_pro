@@ -5,11 +5,17 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ActiveView, DeviceType, ThemeStyle, VocabSubView } from '../../types/article';
-import { ActiveArticleBundle, AuthActorSession, ConsoleChannel } from '../../types/console';
+import {
+  ActiveArticleBundle,
+  AuthActorSession,
+  ConsoleChannel,
+  TrainingModuleTab,
+} from '../../types/console';
 import { themeMap } from '../../utils/themeConfig';
 import { CoursesChannelView } from './CoursesChannelView';
 import { VocabConsoleChannelView } from './VocabConsoleChannelView';
 import { ComprehensiveTestChannelView } from './ComprehensiveTestChannelView';
+import { ComprehensiveTrainingChannelView } from '../training/ComprehensiveTrainingChannelView';
 import {
   BookOpen,
   Check,
@@ -26,6 +32,7 @@ import {
   Smartphone,
   Sparkles,
   Tablet,
+  Target,
   X,
 } from 'lucide-react';
 
@@ -38,9 +45,13 @@ interface LearningConsoleViewProps {
   session: AuthActorSession;
   activeChannel: ConsoleChannel;
   selectedCourseId: string | null;
+  trainingTab?: TrainingModuleTab;
+  selectedClozePassageId?: string | null;
   bundleVersion: number;
   onChannelChange: (channel: ConsoleChannel) => void;
   onSelectCourseId: (courseId: string | null) => void;
+  onTrainingTabChange?: (tab: TrainingModuleTab) => void;
+  onSelectClozePassageId?: (id: string | null) => void;
   onEnterArticle: (bundle: ActiveArticleBundle) => void;
   onStartQuickPractice: (view: ActiveView, subView?: string) => void;
   onEnterWorkbench: () => void;
@@ -62,9 +73,13 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
   session,
   activeChannel,
   selectedCourseId,
+  trainingTab = 'single_choice',
+  selectedClozePassageId = null,
   bundleVersion,
   onChannelChange,
   onSelectCourseId,
+  onTrainingTabChange,
+  onSelectClozePassageId,
   onEnterArticle,
   onStartQuickPractice,
   onEnterWorkbench,
@@ -77,6 +92,10 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
   onOpenComparison,
 }) => {
   const currentTheme = themeMap[theme];
+  const [localTrainingTab, setLocalTrainingTab] = useState<TrainingModuleTab>(trainingTab);
+  const [localPassageId, setLocalPassageId] = useState<string | null>(selectedClozePassageId);
+  const effectiveTrainingTab = onTrainingTabChange ? trainingTab : localTrainingTab;
+  const effectivePassageId = onSelectClozePassageId ? selectedClozePassageId : localPassageId;
   const [showThemeMenu, setShowThemeMenu] = useState(false);
   const [showOptionsMenu, setShowOptionsMenu] = useState(false);
 
@@ -113,6 +132,7 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
   }[] = [
     { id: 'courses', label: '课程', subtitle: '全部课程与文章目录', icon: GraduationCap },
     { id: 'vocabulary', label: '背单词', subtitle: 'SRS 词汇调度', icon: Sparkles },
+    { id: 'training', label: '综合训练', subtitle: '单项填空 · 完形填空', icon: Target },
     { id: 'testing', label: '综合测试', subtitle: '跨文章强化训练', icon: ClipboardCheck },
   ];
 
@@ -195,8 +215,8 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
             )}
           </div>
 
-          {/* Center: 3 Console Channels (课程 [default], 背单词, 综合测试) */}
-          <nav className="flex items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl">
+          {/* Center: 4 Console Channels (课程 [default], 背单词, 综合训练, 综合测试) */}
+          <nav className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl overflow-x-auto max-w-full scrollbar-none">
             {channelItems.map((ch) => {
               const Icon = ch.icon;
               const isActive = activeChannel === ch.id;
@@ -205,14 +225,14 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
                   key={ch.id}
                   type="button"
                   onClick={() => onChannelChange(ch.id)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                     isActive
                       ? `${currentTheme.accentBtn} shadow-xs`
                       : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
                   }`}
                   title={ch.subtitle}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{ch.label}</span>
                 </button>
               );
@@ -409,6 +429,17 @@ export const LearningConsoleView: React.FC<LearningConsoleViewProps> = ({
             onStartArticleVocabMode={(subView: VocabSubView) =>
               onStartQuickPractice('vocabulary', subView)
             }
+          />
+        )}
+
+        {activeChannel === 'training' && (
+          <ComprehensiveTrainingChannelView
+            theme={theme}
+            authUid={session.authUid}
+            activeTab={effectiveTrainingTab}
+            selectedClozePassageId={effectivePassageId}
+            onTabChange={onTrainingTabChange ?? setLocalTrainingTab}
+            onSelectClozePassageId={onSelectClozePassageId ?? setLocalPassageId}
           />
         )}
 

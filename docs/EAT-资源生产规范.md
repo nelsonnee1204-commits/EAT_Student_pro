@@ -41,7 +41,7 @@ V1.0 阶段让大模型直接手写整套最终 JSON（包含 AST 词节点切�
 | :---: | :--- | :--- | :--- |
 | 1 | **`article_ast.json`** | 段落 `structureRole` + 分句纯英文文本 | 分配 `pXXX`/`sXXX`/`segXXX`；匹配词表/句型/挖空自动切分 `TextNode` 并注入 `marks` |
 | 2 | **`structure_mindmap.json`** | 导图树形节点与 `role` + `paragraphRefs` | 校验 `role` 枚举合法性、校验全篇段落 100% 覆盖、自动补齐版本字段 |
-| 3 | **`vocab_dictionary.json`** | **选词与上下文选义清单**（目标词 + 义项选择 + 语境搭配） | **从「系统统一字典」自动捞取音标/全量释义/词族拓展并物化装配为标准 `VocabItem[]`** |
+| 3 | **`vocab_dictionary.json`** | **选词与上下文选义清单**（动词原形 / 名词单数 / 词组原形 + 义项 + 语境搭配） | **从「系统统一字典」自动捞取音标/释义/词族并物化装配为标准 `vocab_dictionary.json`，同时为全量单词与词组生成 `voc_<snake>.mp3` 朗读音频** |
 | 4 | **`difficult_sentences.json`** | 精选 3 句 + **`threeLayerAnalysis` 结构化拆解** + 意译/亮点/含中英停顿标记的 `0.72x` 讲解词 | 校验 `segments` 拼接 100% 还原原句 `text`；按《难句精解 TTS 配音生成规范》合成 `diff_01..03_explain.m4a` 并以 `ffprobe` 实测回填 `cues[]`；前端原生动画播放器渲染 |
 | 5 | **`patterns.json`** | 精选 3 句 `sourceSentenceId` + 语法亮点 + 仿写模板 + 示范句 + 练习提示 | 从 AST 自动填充 `sourceText`，从译文表填充 `chineseTranslation`，反向给 AST 注入 `pattern` mark |
 | 6 | **`cloze_exercises.json`** | `sentenceId` + 目标词 `word` + `hint` + 3 个同类干扰项 `distractors` | 校验 `word` 真实存在、自动计算连续 `blankIndex`、随机混洗生成 4 项 `options`、给 AST 注入 `blank` mark |
@@ -123,6 +123,12 @@ V1.0 阶段让大模型直接手写整套最终 JSON（包含 AST 词节点切�
 ]
 ```
 
+**词元归一化与收录强制规则（Lemmatization & Audio Rule）：**
+1. **动词一律按原形、名词一律按单数收录**：词典键 `voc_<base_lemma>`、`word`、`phonetic` 与 `englishDef` 必须统一使用动词原形（如 `realize` / `sink` / `trigger`）或名词单数（如 `scientist` / `structure` / `earthquake`）；**动词短语/词组同样以原形作为词条头词**（如 `look for`、`consist of`、`cling to`、`free up`，不得收录 `looked for` / `consists of`）。
+2. **例外清单**：仅当名词复数表达独立词义（如 `remains` 遗址/遗迹、`customs` 海关、`glasses` 眼镜）、不可数或固定动名词词条（如 `brainstorming`），或分词已独立形容词化作 `adj.` 收录（如 `lost` 失落的、`desired` 期望的）时，保留特定形态。
+3. **AST 原文无损映射**：`article_ast.json` 中的 `TextNode.text` 100% 保留原文实际出现的屈折词形（如 `sank`、`Earthquakes`、`looked for`），并通过 `marks[].ref` 指向归一化后的 `voc_<base_lemma>`。
+4. **单词与词组必须全部形成独立朗读音频**：所有词条（包括 `pos: "phrase"` 的多词短语，如 `behind the scenes`、`look for`、`cling to`、`common sense`、`consist of`、`so to speak`、`free up`）均须同步生成独立 `.mp3` 音频文件 `voc_<snake_case>.mp3`（存放在 `public/audio/vocab/` 与教案压缩包 `vocab_audio/`）；词典音频源未收录或连字符复合词（如 `awe-inducer`）无词条时，依次回退去连字符检索与 TTS 合成转码，**禁止遗漏词组朗读音频**。
+
 **物化合并优先级规则：**
 1. `id`：`vocabId`（规范为 `voc_<snake_case>`，短语与词组全篇唯一）。
 2. `phonetic` / `level` / `englishDef` / `expansion`：优先取系统主库对应 `lexemeId` + `senseId`。
@@ -154,7 +160,7 @@ article_ast.json (权威锚点)
 ### 4.1 第 1–3 类资源（`article_ast`、`structure_mindmap`、`vocab_dictionary`）
 * **`article_ast.json`**：`ParagraphNode -> SentenceNode -> TextNode[]` 树结构不变；编译后确保相邻句子保留分隔空格，且所有 `marks[].ref` 100% 闭环。
 * **`structure_mindmap.json`**：根节点 `root`，`role` 严格限定为 `'thesis' | 'evidence_group' | 'example' | 'extension' | 'conclusion'`，`paragraphRefs` 覆盖全篇所有 `pXXX`。
-* **`vocab_dictionary.json`**：交付物化后的 **`Record<string, VocabItem>` 字典对象**（键与词条 `id` 一致，如 `{"voc_pursuit": {...}}`，同时满足 RDS 导入引用校验与本地 Mock 规范）。
+* **`vocab_dictionary.json`**：交付物化后的 **`Record<string, VocabItem>` 字典对象**（键与词条 `id` 一致，动词均以原形、名词均以单数收录，复数独立词义除外；**同步交付覆盖全部单词与 `phrase` 词组的 `vocab_audio/voc_<snake_case>.mp3`**）。
 
 ### 4.2 第 4 类：B 类难句精解与「三层阅读法」结构化模型（`difficult_sentences.json` · V2.0 核心升级）
 
@@ -333,7 +339,8 @@ V2.0 正式启用 **`threeLayerAnalysis`（结构化 JSON）** 驱动前端原�
 
 1. `vocab_bindings_ir.json`（极简选词清单，供系统字典装配编译器补全完整词卡）
 - 挑选 20~35 个值得学习的核心词汇或短语，输出数组：
-  [{"vocabId":"voc_<snake_case>", "word":"文中出现词形", "lemma":"词典原形", "pos":"n./v./adj./adv./phrase", "senseHint":"中文核心义项", "collocation":"文中地道搭配（附中文）", "sentenceId":"sXXX", "level":"初中|高中|四级|雅思", "needExpansion": true|false}]
+  [{"vocabId":"voc_<snake_case>", "word":"词元原形（动词用原形、可数名词用单数、动词短语用原形如 look for；仅复数独立词义如 remains 或独立形容词化分词如 lost 例外）", "lemma":"词典原形", "surfaceForms":["文中实际出现的所有屈折或大小写词形"], "pos":"n./v./adj./adv./phrase", "senseHint":"中文核心义项", "collocation":"文中地道搭配（附中文）", "sentenceId":"sXXX", "level":"初中|高中|四级|雅思", "needExpansion": true|false}]
+- 要求：`englishDef` 与 `phonetic` 须与归一化后的原形严格一致，不可保留过去式或复数释义；所有词条（含 `pos: "phrase"` 词组）均需触发生成 `voc_<snake_case>.mp3` 朗读音频。
 
 2. `cloze_ir.json`（8 道听力完形，供编译器计算下标与混洗选项）
 - 输出数组：[{"sentenceId":"sXXX", "word":"必须是该句中精确出现的单个单词", "hint":"词性+中文+音标", "distractors":["同词性干扰词1","干扰词2","干扰词3"]}]
@@ -374,6 +381,7 @@ V2.0 正式启用 **`threeLayerAnalysis`（结构化 JSON）** 驱动前端原�
 
 ### 6.2 发布前强校验清单（Compiler & Workbench Checklist）
 - [ ] **文本无损校验**：`article_ast` 拼接纯文本与核对稿一致；每条难句 `threeLayerAnalysis.segments` 拼接后与原句 `text` **100% 一致**。
+- [ ] **词元归一化与音频闭环**：`vocab_dictionary.json` 中动词全部为原形、普通名词全部为单数（复数独立词义除外），`englishDef` 与原形一致；**全部生词与 `pos: "phrase"` 词组均已生成对应 `voc_<snake_case>.mp3` 音频文件**（`public/audio/vocab/` 与资源包 `vocab_audio/` 100% 覆盖）。
 - [ ] **全局 ID 闭环**：`articleId`、`articleVersionId` 在 AST、导图、时间轴、句型、逐句译文中完全同步；`pXXX` / `sXXX` / `segXXX` 连续无断号、无悬空引用。
 - [ ] **词典与标记闭环**：AST 中所有 `vocab`/`phrase` 的 `ref` 均能在已物化的 `vocab_dictionary.json` 中找到；所有 `pattern` 的 `ref` 均存在。
 - [ ] **三层动画引用闭环**：`backbone.nodes[].segmentId`、`modifiers[].segmentIds` / `targetSegmentId`、`clauseDetails[].modifierId` 与 `walkthroughSteps[].focusSegmentIds` 均指向真实存在的 ID。

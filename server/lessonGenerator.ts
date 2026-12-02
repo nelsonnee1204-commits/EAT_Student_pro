@@ -168,9 +168,10 @@ CRITICAL RULES:
    - Provide "root" tree with nodes whose role is strictly one of: "thesis" | "evidence_group" | "example" | "extension" | "conclusion".
    - leaf/branch paragraphRefs MUST cover 100% of p001..pNNN.
 3. Vocabulary Dictionary (20 to 32 core words & phrases):
-   - LEMMATIZATION RULE: Always store base verb infinitives & singular nouns as the dictionary entry (e.g. "realize" instead of "realized", "scientist" instead of "scientists", "sink" instead of "sank"). Exception: only keep inflected/plural forms when meaning differs distinctly (e.g. "remains" = ruins, "lost" = missing).
-   - Key id must be "voc_<base_lemma>" (lowercase + underscores, e.g. "voc_cling_to").
-   - In "surfaceForms", list EVERY exact inflected/plural/case form that actually appears in the article text (e.g. ["realize", "realized"]) so the deterministic AST compiler highlights all occurrences!
+   - LEMMATIZATION RULE: Always store base verb infinitives & singular nouns as the dictionary entry (e.g. "realize" instead of "realized", "scientist" instead of "scientists", "sink" instead of "sank"). Multi-word verb phrases MUST also use base infinitive headwords (e.g. "look for" instead of "looked for", "consist of" instead of "consists of", "cling to", "free up"). Exception: only keep inflected/plural forms when meaning differs distinctly (e.g. "remains" = ruins, "customs" = border tariff/agency, "lost" = missing adj.).
+   - Key id must be "voc_<base_lemma>" (lowercase + underscores, e.g. "voc_cling_to", "voc_behind_the_scenes"). Both words AND phrases ("pos": "phrase") will automatically receive local .mp3 pronunciation audio keyed by id / clean word.
+   - "englishDef" and "phonetic" must match the normalized base lemma (infinitive "to ..." for verbs, singular "a/an ..." for countable nouns), NOT past tense or plural phrasing.
+   - In "surfaceForms", list EVERY exact inflected/plural/case form that actually appears in the article text (e.g. ["realize", "realized"], ["looked for"]) so the deterministic AST compiler highlights all occurrences!
    - Fill complete phonetic (/.../), pos ("n." | "v." | "adj." | "adv." | "phrase"), concise Chinese meaning, English definition, collocation, exampleSentence from the text, level ("初中" | "高中" | "四级" | "雅思"), and rich expansion (similarWords, synonyms, wordFamily, collocationsList).
 
 Raw English Text:
