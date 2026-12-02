@@ -14,7 +14,13 @@ import {
   WritingSubView,
   WorkbenchSubView,
 } from './types/article';
-import { AppShellMode, AuthActorSession, ConsoleChannel, ActiveArticleBundle } from './types/console';
+import {
+  AppShellMode,
+  AuthActorSession,
+  ConsoleChannel,
+  ActiveArticleBundle,
+  TrainingModuleTab,
+} from './types/console';
 import { themeMap } from './utils/themeConfig';
 import { DeviceFrame } from './components/common/DeviceFrame';
 import { isNativeStudentBuild } from './services/platform';
@@ -86,6 +92,8 @@ export default function App() {
   // Learning Console state: 默认页签为 'courses'
   const [consoleChannel, setConsoleChannel] = useState<ConsoleChannel>('courses');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [trainingTab, setTrainingTab] = useState<TrainingModuleTab>('single_choice');
+  const [selectedClozePassageId, setSelectedClozePassageId] = useState<string | null>(null);
 
   // Active loaded article bundle subscription
   const [bundleVersion, setBundleVersion] = useState<number>(() => activeArticleStore.getVersion());
@@ -295,7 +303,7 @@ export default function App() {
         {shellMode === 'login' || !session ? (
           <LoginGateView theme={theme} onLoginSuccess={handleLoginSuccess} />
         ) : shellMode === 'console' ? (
-          /* Layer 2: Outer Learning Console (课程 [默认] / 背单词 / 综合测试) */
+          /* Layer 2: Outer Learning Console (课程 [默认] / 背单词 / 综合训练 / 综合测试) */
           <LearningConsoleView
             theme={theme}
             device={device}
@@ -305,9 +313,13 @@ export default function App() {
             session={session}
             activeChannel={consoleChannel}
             selectedCourseId={selectedCourseId}
+            trainingTab={trainingTab}
+            selectedClozePassageId={selectedClozePassageId}
             bundleVersion={bundleVersion}
             onChannelChange={setConsoleChannel}
             onSelectCourseId={setSelectedCourseId}
+            onTrainingTabChange={setTrainingTab}
+            onSelectClozePassageId={setSelectedClozePassageId}
             onEnterArticle={handleEnterArticle}
             onStartQuickPractice={handleStartQuickPractice}
             onEnterWorkbench={handleEnterWorkbench}

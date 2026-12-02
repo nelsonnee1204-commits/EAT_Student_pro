@@ -141,8 +141,33 @@ async function saveVocabAudioLocally(
   await fs.writeFile(target, buffer);
 }
 
+async function fetchAllowlistedGoogleTts(word: string): Promise<Buffer | null> {
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(
+    word.slice(0, 180)
+  )}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (compatible; EnglishAliveTutor/1.0)',
+      },
+    });
+    if (!res.ok) return null;
+    const arrayBuf = await res.arrayBuffer();
+    const buf = Buffer.from(arrayBuf);
+    const contentType = res.headers.get('content-type') || '';
+    return isLikelyAudioBuffer(buf, contentType) ? buf : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function fetchVocabAudioFiles(params: {
-  ai: GoogleGenAI;
+  ai?: GoogleGenAI;
   vocabRecord: Record<string, RawVocabItem>;
   publicVocabDir: string;
   saveLocalCopy?: boolean;
@@ -164,7 +189,7 @@ export async function fetchVocabAudioFiles(params: {
       let ext: 'mp3' | 'wav' = 'mp3';
       let mimeType = 'audio/mpeg';
 
-      // 1. Dictionary US human audio
+      // 1. Dictionary US human audio (exact word/phrase, then hyphen-to-space variant for compounds)
       audioBuf = await fetchAllowlistedDictVoice(item.word, 2);
       if (audioBuf) {
         source = 'dictvoice_us';
@@ -173,16 +198,36 @@ export async function fetchVocabAudioFiles(params: {
         audioBuf = await fetchAllowlistedDictVoice(item.word, 1);
         if (audioBuf) {
           source = 'dictvoice_uk';
+        } else if (item.word.includes('-')) {
+          const dehyphenated = item.word.replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+          audioBuf = await fetchAllowlistedDictVoice(dehyphenated, 2);
+          if (audioBuf) {
+            source = 'dictvoice_us';
+          } else {
+            audioBuf = await fetchAllowlistedDictVoice(dehyphenated, 1);
+            if (audioBuf) source = 'dictvoice_uk';
+          }
         }
       }
 
-      // 3. Gemini TTS fallback (especially useful for multi-word phrases)
-      if (!audioBuf) {
+      // 3. Gemini TTS fallback (especially useful for multi-word phrases or neologisms)
+      if (!audioBuf && params.ai) {
         const tts = await generateVocabWithGeminiTts(params.ai, item.word);
         if (tts) {
           audioBuf = tts.buffer;
           ext = tts.ext;
           mimeType = tts.mimeType;
+          source = 'gemini_tts';
+        }
+      }
+
+      // 4. Google TTS MP3 fallback if Gemini TTS unavailable
+      if (!audioBuf) {
+        const gtts = await fetchAllowlistedGoogleTts(item.word);
+        if (gtts) {
+          audioBuf = gtts;
+          ext = 'mp3';
+          mimeType = 'audio/mpeg';
           source = 'gemini_tts';
         }
       }

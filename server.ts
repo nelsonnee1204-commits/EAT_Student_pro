@@ -21,6 +21,7 @@ import {
   type GenerateLessonRequest,
   type LessonGenerationStage,
 } from './server/lessonGenerator.ts';
+import { createTrainingRouter } from './server/trainingRouter.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -100,6 +101,8 @@ async function startServer() {
       geminiConfigured: hasGeminiApiKey(),
     });
   });
+
+  app.use('/api/training', createTrainingRouter(__dirname));
 
   app.post('/api/lesson/generate-resources/start', (req: Request, res: Response) => {
     pruneExpiredLessonJobs();

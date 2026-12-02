@@ -17,7 +17,9 @@ import {
 import type { SentenceTranslations } from '../contracts/backend/contentSchema';
 
 export type AppShellMode = 'login' | 'console' | 'article' | 'workbench';
-export type ConsoleChannel = 'courses' | 'vocabulary' | 'testing';
+export type ConsoleChannel = 'courses' | 'vocabulary' | 'training' | 'testing';
+export type TrainingModuleTab = 'single_choice' | 'cloze';
+export type TrainingGradeFilter = 'all' | 'J9' | 'H3';
 
 export interface AuthActorSession {
   authUid: string;

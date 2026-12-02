@@ -384,7 +384,11 @@ class AudioPronounceEngine {
    * 2. Second Priority: Online authoritative dictionary human audio stream (no-cors HTML5 Audio)
    * 3. Third Priority: Hardened Web Speech API fallback
    */
-  public async speak(text: string, rate = 1.0): Promise<boolean> {
+  public async speak(
+    text: string,
+    rate = 1.0,
+    options?: { vocabId?: string }
+  ): Promise<boolean> {
     const clean = this.cleanText(text);
     if (!clean) return false;
 
@@ -392,28 +396,41 @@ class AudioPronounceEngine {
     this.stop();
     const gen = this.activeGeneration;
 
-    const cleanKey = clean.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const cleanKey = clean
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
     const isSingleWord = !clean.includes(' ');
+    const safeVocabId =
+      options?.vocabId && /^voc_[a-z0-9_]{1,64}$/i.test(options.vocabId.trim())
+        ? options.vocabId.trim().toLowerCase()
+        : '';
 
     const candidateUrls: string[] = [];
+    const pushUrl = (url: string) => {
+      if (url && !candidateUrls.includes(url)) {
+        candidateUrls.push(url);
+      }
+    };
 
     // 1. Same-origin local static studio MP3 files (guaranteed to work with zero latency and no CORS)
+    if (safeVocabId) {
+      pushUrl(`/audio/vocab/${safeVocabId}.mp3`);
+    }
     if (clean.startsWith('voc_')) {
-      candidateUrls.push(`/audio/vocab/${clean}.mp3`);
-    } else {
-      candidateUrls.push(`/audio/vocab/${cleanKey}.mp3`);
-      candidateUrls.push(`/audio/vocab/voc_${cleanKey}.mp3`);
+      pushUrl(`/audio/vocab/${clean}.mp3`);
+    } else if (cleanKey) {
+      pushUrl(`/audio/vocab/voc_${cleanKey}.mp3`);
+      pushUrl(`/audio/vocab/${cleanKey}.mp3`);
     }
 
-    // 2. Online authoritative dictionary audio CDNs
-    if (isSingleWord) {
-      // US native studio human pronunciation
-      candidateUrls.push(`https://dict.youdao.com/dictvoice?type=2&audio=${encodeURIComponent(clean)}`);
-      // UK native studio human pronunciation
-      candidateUrls.push(`https://dict.youdao.com/dictvoice?type=1&audio=${encodeURIComponent(clean)}`);
-    } else {
-      // For multi-word phrases and sentences: Google TTS stream
-      candidateUrls.push(
+    // 2. Online authoritative dictionary audio CDNs (Youdao dictvoice supports both single words & multi-word phrases)
+    if (isSingleWord || (!clean.includes('.') && clean.length <= 60)) {
+      pushUrl(`https://dict.youdao.com/dictvoice?type=2&audio=${encodeURIComponent(clean)}`);
+      pushUrl(`https://dict.youdao.com/dictvoice?type=1&audio=${encodeURIComponent(clean)}`);
+    }
+    if (!isSingleWord) {
+      pushUrl(
         `https://translate.google.com/translate_tts?ie=UTF-8&tl=en&client=tw-ob&q=${encodeURIComponent(
           clean.slice(0, 180)
         )}`
