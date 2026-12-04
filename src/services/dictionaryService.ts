@@ -40,9 +40,13 @@ export class DictionaryService {
   }
 
   /**
-   * Look up a word from the Dictionary API, enhanced with local context if present
+   * Look up a word from the Dictionary API, enhanced with local context and Chinese translation
    */
-  public async lookupWord(word: string, contextSentence?: string): Promise<DictionaryResult> {
+  public async lookupWord(
+    word: string,
+    contextSentence?: string,
+    onUpdate?: (updated: DictionaryResult) => void
+  ): Promise<DictionaryResult> {
     const clean = this.cleanWord(word);
     if (!clean) {
       throw new Error('Invalid word selection');
@@ -51,21 +55,26 @@ export class DictionaryService {
     const lower = clean.toLowerCase();
     if (memoryCache.has(lower)) {
       const cached = memoryCache.get(lower)!;
-      return {
+      const result: DictionaryResult = {
         ...cached,
         contextSentence: contextSentence || cached.contextSentence,
       };
+      if (!result.chineseDefinition && !result.chinese && onUpdate) {
+        void this.enrichWithChineseTranslation(lower, result, false, onUpdate);
+      }
+      return result;
     }
 
     const localVocab = this.findLocalVocab(clean);
 
     // Initial fallback constructed from local vocab if matched
-    let initialResult: DictionaryResult = {
+    const initialResult: DictionaryResult = {
       word: clean,
       phonetic: localVocab?.phonetic || `/${lower}/`,
       primaryDefinition: localVocab?.englishDef || `Looking up definition for "${clean}"...`,
       primaryExample: localVocab?.exampleSentence || (contextSentence ? contextSentence : undefined),
       chinese: localVocab?.chinese,
+      chineseDefinition: localVocab?.chinese,
       meanings: localVocab
         ? [
             {
@@ -139,17 +148,30 @@ export class DictionaryService {
             }
           }
 
+          const finalDef = apiPrimaryDef || localVocab?.englishDef || 'Definition unavailable';
+          const needsTranslation = !localVocab?.chinese || Boolean(apiPrimaryDef);
           const finalResult: DictionaryResult = {
             word: entry.word || clean,
             phonetic: phoneticText || localVocab?.phonetic || `/${lower}/`,
             audioUrl: audioUrl,
             meanings: meanings.length > 0 ? meanings.slice(0, 4) : initialResult.meanings,
-            primaryDefinition: apiPrimaryDef || localVocab?.englishDef || 'Definition unavailable',
+            primaryDefinition: finalDef,
             primaryExample: apiPrimaryExample || localVocab?.exampleSentence || contextSentence,
             chinese: localVocab?.chinese,
+            chineseDefinition: localVocab?.chinese,
+            isTranslating: needsTranslation,
             contextSentence,
             source: localVocab ? 'hybrid' : 'api',
           };
+
+          if (needsTranslation) {
+            if (onUpdate) {
+              memoryCache.set(lower, finalResult);
+              void this.enrichWithChineseTranslation(lower, finalResult, Boolean(apiPrimaryDef), onUpdate);
+              return finalResult;
+            }
+            return await this.enrichWithChineseTranslation(lower, finalResult, Boolean(apiPrimaryDef));
+          }
 
           memoryCache.set(lower, finalResult);
           return finalResult;
@@ -166,7 +188,7 @@ export class DictionaryService {
       return initialResult;
     }
 
-    // Default graceful fallback
+    // Default graceful fallback (still translate the word itself for Chinese gloss)
     const fallbackResult: DictionaryResult = {
       word: clean,
       phonetic: `/${lower}/`,
@@ -179,12 +201,111 @@ export class DictionaryService {
           example: contextSentence,
         },
       ],
+      isTranslating: true,
       contextSentence,
       source: 'local',
     };
 
-    memoryCache.set(lower, fallbackResult);
-    return fallbackResult;
+    if (onUpdate) {
+      memoryCache.set(lower, fallbackResult);
+      void this.enrichWithChineseTranslation(lower, fallbackResult, false, onUpdate);
+      return fallbackResult;
+    }
+
+    return await this.enrichWithChineseTranslation(lower, fallbackResult, false);
+  }
+
+  private async enrichWithChineseTranslation(
+    cacheKey: string,
+    base: DictionaryResult,
+    hasApiDefinition: boolean,
+    onUpdate?: (updated: DictionaryResult) => void
+  ): Promise<DictionaryResult> {
+    const pos = base.meanings?.[0]?.partOfSpeech || '';
+    const translated = await this.translateToChinese({
+      word: base.word,
+      partOfSpeech: pos,
+      definition: hasApiDefinition ? base.primaryDefinition : undefined,
+      contextSentence: base.contextSentence,
+    });
+
+    const enriched: DictionaryResult = {
+      ...base,
+      chinese: base.chinese || translated.wordChinese || undefined,
+      chineseDefinition: translated.definitionChinese || base.chineseDefinition || translated.wordChinese || undefined,
+      isTranslating: false,
+    };
+
+    memoryCache.set(cacheKey, enriched);
+    onUpdate?.(enriched);
+    return enriched;
+  }
+
+  private async translateToChinese(params: {
+    word: string;
+    partOfSpeech?: string;
+    definition?: string;
+    contextSentence?: string;
+  }): Promise<{ wordChinese: string; definitionChinese: string }> {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6500);
+      const resp = await fetch('/api/dictionary/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+
+      if (resp.ok) {
+        const json = (await resp.json()) as {
+          wordChinese?: string;
+          definitionChinese?: string;
+        };
+        const wordChinese = (json.wordChinese || '').trim();
+        const definitionChinese = (json.definitionChinese || '').trim();
+        if (wordChinese || definitionChinese) {
+          return { wordChinese, definitionChinese };
+        }
+      }
+    } catch {
+      // Fall through to client-side public fallback
+    }
+
+    const [wordCn, defCn] = await Promise.all([
+      this.translateWithMyMemory(params.word),
+      params.definition ? this.translateWithMyMemory(params.definition) : Promise.resolve(''),
+    ]);
+    return {
+      wordChinese: wordCn || defCn,
+      definitionChinese: defCn || wordCn,
+    };
+  }
+
+  private async translateWithMyMemory(text: string): Promise<string> {
+    const trimmed = text.trim();
+    if (!trimmed) return '';
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      const resp = await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=en|zh-CN`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timer);
+      if (!resp.ok) return '';
+      const json = (await resp.json()) as {
+        responseData?: { translatedText?: string };
+      };
+      const translated = (json.responseData?.translatedText || '').trim();
+      if (!translated || /MYMEMORY WARNING/i.test(translated)) {
+        return '';
+      }
+      return translated;
+    } catch {
+      return '';
+    }
   }
 
   /**

@@ -22,6 +22,7 @@ import {
   type LessonGenerationStage,
 } from './server/lessonGenerator.ts';
 import { createTrainingRouter } from './server/trainingRouter.ts';
+import { translateDictionaryEntry } from './server/dictionaryTranslator.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -103,6 +104,27 @@ async function startServer() {
   });
 
   app.use('/api/training', createTrainingRouter(__dirname));
+
+  app.post('/api/dictionary/translate', async (req: Request, res: Response) => {
+    try {
+      const body = req.body as Record<string, unknown> | null;
+      const word = typeof body?.word === 'string' ? body.word.trim() : '';
+      if (!word) {
+        res.status(400).json({ error: '请提供有效的英文单词或词组 (word)。' });
+        return;
+      }
+      const result = await translateDictionaryEntry({
+        word,
+        partOfSpeech: typeof body?.partOfSpeech === 'string' ? body.partOfSpeech : undefined,
+        definition: typeof body?.definition === 'string' ? body.definition : undefined,
+        contextSentence: typeof body?.contextSentence === 'string' ? body.contextSentence : undefined,
+      });
+      res.json(result);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ error: message || '词典翻译失败，请稍后重试。' });
+    }
+  });
 
   app.post('/api/lesson/generate-resources/start', (req: Request, res: Response) => {
     pruneExpiredLessonJobs();

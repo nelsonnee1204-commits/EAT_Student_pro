@@ -18,6 +18,8 @@ export interface DictionaryResult {
   primaryDefinition: string;
   primaryExample?: string;
   chinese?: string;
+  chineseDefinition?: string;
+  isTranslating?: boolean;
   contextSentence?: string;
   source: 'api' | 'local' | 'hybrid';
   isLoading?: boolean;

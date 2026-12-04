@@ -273,7 +273,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
     if (rect.width === 0 && rect.height === 0) return;
 
     const popupWidth = 360;
-    const popupHeight = 320;
+    const popupHeight = 390;
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
 

@@ -18,6 +18,7 @@ import {
   ExternalLink,
   Layers,
   Quote,
+  Languages,
 } from 'lucide-react';
 
 interface ContextPopupDictionaryProps {
@@ -53,7 +54,11 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
     setLoading(true);
 
     dictionaryService
-      .lookupWord(word, contextSentence)
+      .lookupWord(word, contextSentence, (updated) => {
+        if (!isCancelled) {
+          setData(updated);
+        }
+      })
       .then((res) => {
         if (!isCancelled) {
           setData(res);
@@ -134,7 +139,7 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
         top: `${position.top}px`,
         left: `${position.left}px`,
       }}
-      className={`fixed z-50 w-[330px] sm:w-[370px] max-w-[calc(100vw-24px)] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-indigo-950/25 dark:shadow-black/70 overflow-hidden text-slate-800 dark:text-slate-100 transition-all ${
+      className={`fixed z-50 w-[330px] sm:w-[370px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-24px)] overflow-y-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 shadow-2xl shadow-indigo-950/25 dark:shadow-black/70 text-slate-800 dark:text-slate-100 transition-all ${
         !reducedMotion ? 'animate-fade-in-slide-up' : ''
       }`}
     >
@@ -243,6 +248,28 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
             {/* Tab 1: Definition & API Example */}
             {activeTab === 'def' && (
               <div className="space-y-2.5 text-xs">
+                {/* 汉语翻译 (Above English Definition) */}
+                <div className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-0.5 flex items-center gap-1">
+                    <Languages className="w-3 h-3" />
+                    <span>汉语翻译</span>
+                  </div>
+                  {data.chineseDefinition || data.chinese ? (
+                    <p className="text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
+                      {data.chineseDefinition || data.chinese}
+                    </p>
+                  ) : data.isTranslating ? (
+                    <div className="flex items-center gap-1.5 text-slate-400 dark:text-slate-500 py-0.5">
+                      <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                      <span>正在生成汉语翻译…</span>
+                    </div>
+                  ) : (
+                    <p className="text-slate-400 dark:text-slate-500 leading-relaxed">
+                      暂无汉语翻译
+                    </p>
+                  )}
+                </div>
+
                 {/* English Definition */}
                 <div className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">
