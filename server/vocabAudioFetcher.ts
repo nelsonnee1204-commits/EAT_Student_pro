@@ -63,7 +63,7 @@ async function convertWavToMp3(wavBuffer: Buffer): Promise<Buffer | null> {
   return new Promise((resolve) => {
     const child = execFile(
       'ffmpeg',
-      ['-y', '-v', 'error', '-f', 'wav', '-i', 'pipe:0', '-codec:a', 'libmp3lame', '-b:a', '96k', '-f', 'mp3', 'pipe:1'],
+      ['-y', '-v', 'error', '-f', 'wav', '-i', 'pipe:0', '-codec:a', 'libmp3lame', '-ac', '1', '-ar', '24000', '-b:a', '48k', '-f', 'mp3', 'pipe:1'],
       { encoding: 'buffer', maxBuffer: 4 * 1024 * 1024, timeout: 10000 },
       (err, stdout) => {
         if (err || !stdout || stdout.length < 256) {
