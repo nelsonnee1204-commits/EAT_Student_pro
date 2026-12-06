@@ -548,6 +548,18 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('❌ 批量建词任务异常终止:', err);
+  const msg = err instanceof Error ? err.message : String(err);
+  console.error('\n❌ 批量建词任务终止:', msg);
+  if (/fetch failed|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|ConnectTimeoutError/i.test(msg)) {
+    console.error(
+      '\n💡 网络连接排查提示（macOS / 国内本地终端常见原因）：\n' +
+        '   Node.js 原生 fetch 默认不会读取浏览器/系统 HTTP 代理。\n' +
+        '   请选择以下任一方式后重试（已完成分片会自动断点续跑）：\n' +
+        '   1. 打开代理软件的系统级【TUN / 增强模式】后再运行；\n' +
+        '   2. 或在命令前显式指定 Node 代理端口（把 7890 改为你本机代理端口）：\n' +
+        '      NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7890 npm run lexicon:enrich -- --volume=A01\n' +
+        '   3. 或改用国内直连模型：在 .env 配 DEEPSEEK_API_KEY 后加 --provider=deepseek\n'
+    );
+  }
   process.exitCode = 1;
 });

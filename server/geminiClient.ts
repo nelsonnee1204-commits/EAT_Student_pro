@@ -60,6 +60,17 @@ async function withTimeout<T>(promise: Promise<T>, ms: number, label: string): P
   }
 }
 
+function describeErrorWithCause(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const cause = (err as Error & { cause?: unknown }).cause;
+  if (cause && typeof cause === 'object') {
+    const c = cause as { code?: string; message?: string };
+    const detail = [c.code, c.message].filter(Boolean).join(' ');
+    if (detail) return `${err.message} (${detail})`;
+  }
+  return err.message;
+}
+
 export async function callWithRetry<T>(
   fn: () => Promise<T>,
   label: string,
@@ -71,12 +82,15 @@ export async function callWithRetry<T>(
       return await fn();
     } catch (err) {
       lastError = err;
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = describeErrorWithCause(err);
       const isTransient =
-        /429|503|500|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|ECONNRESET|ETIMEDOUT|fetch failed|timed out/i.test(
+        /429|503|500|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|fetch failed|timed out/i.test(
           msg
         );
       if (!isTransient || attempt === maxRetries) {
+        if (err instanceof Error && msg !== err.message) {
+          throw new Error(msg, { cause: err });
+        }
         break;
       }
       const jitter = Math.floor(Math.random() * 400);

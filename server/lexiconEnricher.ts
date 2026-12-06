@@ -517,6 +517,21 @@ export async function enrichSeedBatchResilient(
         ],
       };
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const causeMsg =
+        err instanceof Error && (err as Error & { cause?: unknown }).cause
+          ? String((err as Error & { cause?: unknown }).cause)
+          : '';
+      const fullErrText = `${msg} ${causeMsg}`;
+      const isSystemicError =
+        /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|ConnectTimeoutError|API_KEY_INVALID|PERMISSION_DENIED|UNAVAILABLE|RESOURCE_EXHAUSTED|\b(401|403|429|503)\b/i.test(
+          fullErrText
+        );
+
+      if (isSystemicError) {
+        throw new Error(fullErrText.trim());
+      }
+
       if (slice.length > 1) {
         splitCount += 1;
         const mid = Math.ceil(slice.length / 2);
@@ -529,7 +544,6 @@ export async function enrichSeedBatchResilient(
         };
       }
 
-      const msg = err instanceof Error ? err.message : String(err);
       return {
         items: [],
         warnings: [],
