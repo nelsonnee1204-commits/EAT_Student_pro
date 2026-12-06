@@ -13,26 +13,28 @@
 
 | 指标 | 实测统计 | 处理策略建议 |
 |---|---|---|
-| 原始总行数 | **7,158 行** | 导入前在前端/预处理阶段做归一化与合并 |
-| 小写去重后唯一 `lemma` | **7,083 词** | 严格对齐 Backend `vocab_lexicon.lemma` UNIQUE 约束 |
-| `小高 / 初中 / 高中 / 四级` 唯一词 | **4,898 词**（513 / 1,136 / 1,509 / 1,815） | 建议统一设为 `dict_tier = 'core'`、`is_core_dict = true`，构成约 4,900 词离线底座 |
-| 纯 `六级` 唯一词 | **2,185 词**（六级新增共 2,383 行） | 建议设为 `dict_tier = 'extended'`、`is_core_dict = false`（入库 RDS 与音频，不进入 `dict_core.json.gz` 离线底座，按需通过 L1/L3 获取） |
-| `同形序号 > 1` 的重复词组 | **72 组** | **入库前必须按 `lemma` 预聚合为 1 条记录**，再由规则 + Gemini 判定「同音合并」或「真多音词 (`isPolyphone = true`)」 |
-| 缺失字段现状 | 缺音标 **2,610 行**（六级新增 2,379、课标补充 160、四级原表 71）；缺中文 **160 行**（全为课标补充）；**全部 7,158 行缺 `english_def` / `collocation` / `example_sentence`** | CSV 已有音标/释义作为「保留锚点」，其余全部由 Gemini 结构化补全 |
-| 特殊字符 / 大小写碰撞词形 | **98 行**（含括号变体、`(=...)`、斜杠、弯引号、旧式音标 `∫`） | 执行规则清洗（拆出 `aliases` 写 `vocab_irregular_forms`） |
+| 原始总行数 | **7,158 行** | 导入前在预处理阶段按规范清洗、并合并同形词与英美变体 |
+| 小写去重后唯一 `lemma` | **7,083 词**（合并 12 组英美变体后为 **7,071 词**） | 严格对齐 Backend `vocab_lexicon.lemma` UNIQUE 约束 |
+| `小高 / 初中 / 高中 / 四级 / 六级` 全量 | **7,071 词**（495 / 1,106 / 1,498 / 1,787 / 2,185） | **已确认全部设为 `dict_tier = 'core'`、`is_core_dict = true`**，一次覆盖小学至六级（`dict_core.json.gz` 仅约 750–850KB，音频按需加载）；`extended` 留给教案超纲新词与长尾 `ai_lookup` |
+| `同形序号 > 1` 的重复词组 | **72 组** | **入库前必须按 `lemma` 预聚合为 1 条记录**，并核查原有音标错误（如 `wind`、`row`、`present`、`lead`、`content`、`object`） |
+| 缺失字段现状 | 缺音标 **2,610 行**（六级新增 2,379、课标补充 160、四级原表 71）；缺中文 **160 行**（全为课标补充）；**全部 7,158 行缺 `english_def` / `collocation` / `example_sentence`** | CSV 已有音标/释义作为「保留锚点」，其余全部由 LLM 结构化补全 |
+| 特殊符号与大小写专名 | 非纯字母/连字符词形 **32 条**（含 12 组英美变体、7 条缩略注释、标点与短语）；首字母大写专名 66 条（含 4 组大小写碰撞）；另含老式 DJ 音标 `∫` | 执行确定性规则清洗（美式为主词、英式/缩略提取为 `aliases[]` 写 `vocab_irregular_forms`） |
 
-### 1.1 入库前清洗归一化硬规则（Pre-flight Normalization）
+### 1.1 入库前清洗归一化硬规则（Pre-flight Normalization — 已确认口径）
 
-1. **同形词合并（72 组）**：
-   - **同拼同音跨词性**（如 `bear`、`case`、`fan`、`fair`、`flat`、`jam`、`kind` 等）：合并为 **1 条** `vocab_lexicon` 记录，`is_polyphone = false`，词性合并为斜杠格式（如 `n./v.`），中文用中文分号 `；` 合并，共享 1 份主音频。
-   - **真同形异音多音词**（如 `lead` `/liːd/|/led/`、`minute` `/ˈmɪnɪt/|/maɪˈnjuːt/`、`object`、 `present`、`row`、`tear`、`wind`、`content`、`used`）：合并为 **1 条**，`is_polyphone = true`，`pos`、`phonetic`、`chinese`、`audio_file` 严格按英文竖线 `|` 一一对应对齐，生成主音与 `-2` 音频。
-   - **大小写专名碰撞（4 组）**：`China` (中国) vs `china` (瓷器)、`March` (三月) vs `march` (行军)、`May` (五月) vs `may` (可能)、`Mercury` (水星) vs `mercury` (水银)。因 `lemma` 需作为全局小写查找主键，建议统一以小写 `lemma` 建词（`china`、`march`、`may`、`mercury`），在 `chinese` 中保留首字母大写专有义项（如 `n. 瓷器；[China] 中国`），同时在 `vocab_irregular_forms` 建立 alias 或在查找时忽略大小写命中。
-2. **括号与注释拆解（`specialLemmas`）**：
-   - **英美拼写变体**：`colour (color)`、`apologise (apologize)`、`dialogue (dialog)`、`disc (disk)`、`programme (program)`、`realise (realize)`、`recognise (recognize)`、`organisation (organization)`、`organise (organize)`、`civilisation (civilization)`、`criticise (criticize)`、`kilometre (kilometer)` → 主词形保留规范原形，括号内拼写自动提取为 `aliases[]`（写入 `vocab_irregular_forms`，`form_type = 'alias'`）。
-   - **缩略与全称注释**：`AI (=artificial intelligence)`、`app (=application)`、`gym (=gymnasium)`、`kilo (=kilogram)`、`PE (=physical education)`、`photo (=photograph)`、`TV (=television)` → 主 `lemma` 保留核心词 `ai` / `app` / `gym` / `pe` / `tv`（或 `AI` 对应小写 `ai` + 展示词 `AI`），全称入 `aliases` 或独立建词。
-   - **固定搭配/标点修整**：`o’clock`（全角右弯引号）规范为 `o'clock`；`according (to)` 保留搭配说明或规范为 `according to`（`pos = 'phrase'`）；`a.m` 补齐为 `a.m.`、`a.m` 作为 `alias`；`Mr (Mr.)` / `Mrs (Mrs.)` / `Ms (Ms.)` 主词取 `mr.`/`mr` 并互建 `alias`。
-3. **旧式音标现代化**：
-   - `四级原表` 中的 `∫`（`ˈbriti∫`）、旧 DJ 长元音括号 `u(ː)`、`ɔ` 等，经 Gemini 清洗统一转换为规范现代 IPA 并包裹斜杠（如 `/ˈbrɪtɪʃ/`），保留已有音节重音语义。
+1. **同形词合并（72 组 + 核音防错）**：
+   - **同拼同音跨词性**（约 60 组，如 `bear`、`case`、`fan`、`fair`、`flat`、`jam`、`kind` 等）：合并为 **1 条** `vocab_lexicon` 记录，`is_polyphone = false`，词性合并为斜杠格式（如 `n./v.`），中文用中文分号 `；` 合并，共享 1 份主音频。
+   - **真同形异音多音词**（如 `lead` `/liːd/|/led/`、`minute` `/ˈmɪnɪt/|/maɪˈnjuːt/`、`object` `/ˈɒbdʒɪkt/|/əbˈdʒekt/`、`present` `/ˈpreznt/|/prɪˈzent/`、`row` `/rəʊ/|/raʊ/`、`tear` `/tɪə/|/teə/`、`wind` `/wɪnd/|/waɪnd/`、`content` `/ˈkɒntent/|/kənˈtent/`、`used` `/juːzd/|/juːst/`）：合并为 **1 条**，`is_polyphone = true`，`pos`、`phonetic`、`chinese`、`audio_file` 严格按英文竖线 `|` 一一对应对齐，生成主音与 `-2` 音频。
+   - **原表音标勘误防护**：扫描实测发现原表多音词存在标错/串行问题（如 `lead` 两行均写 `liːd`、`object` 两行均写 `ˈɔbdʒikt`、`content` 两行均写 `kənˈtent`、`wind(n.)` 错标 `waind`、`row(n.)` 错标 `rau`、`present(n.)` 错标 `priˈzent`）。因此 **72 组多音候选必须交由 LLM 按义项逐一重核并出单预审**，不得盲目信任原表音标。
+   - **大小写专名碰撞（已确认：4 组合并）**：`China` (中国) vs `china` (瓷器)、`March` (三月) vs `march` (行军)、`May` (五月) vs `may` (可能)、`Mercury` (水星) vs `mercury` (水银)。统一以小写 `lemma` 建词（`china`、`march`、`may`、`mercury`），在 `chinese` 中保留首字母大写专有义项（如 `n. 瓷器；[China] 中国`），学段取两者中最早学段，查找时忽略大小写统一命中。
+2. **12 组英美变体：已确认「以美式为主词」并双向自动合并**（涉及行实测全部在原表中已另行存在美式词条！）：
+   - 涉及清单：`apologise (apologize)`、`civilisation (civilization)`、`colour (color)`、`criticise (criticize)`、`dialogue (dialog)`、`disc (disk)`、`kilometre (kilometer)`、`organisation (organization)`、`organise (organize)`、`programme (program)`、`realise (realize)`、`recognise (recognize)`。
+   - **合并与学段继承规则**：以括号内的美式拼写为主词 `lemma`（与原表已有美式行合并去重，不重复建词），**学段取合并两行中的最早学段**（如 `realise (realize)` 为 `初中` + `realize` 原表空课标标为 `四级` → 合并后应继承 `初中`，防止误判为四级难词），同时将英式拼写（如 `colour`、`apologise`）写入 `aliases[]` → `vocab_irregular_forms (form_type = 'alias')`，保证学生查任意拼写均可 0ms 命中同一词条与美式发音。
+3. **其余 20 条特殊字符词形清洗规则**：
+   - **缩写与全称注释（7 条）**：`AI (=artificial intelligence)`、`app (=application)`、`gym (=gymnasium)`、`kilo (=kilogram)`、`PE (=physical education)`、`photo (=photograph)`、`TV (=television)`。实测 `application` / `gymnasium` / `kilogram` / `photograph` / `television` 在表中已有独立词条，故主 `lemma` 取常用缩略词（`ai`、`app`、`gym`、`kilo`、`pe`、`photo`、`tv`，搭配对应 `displayWord`），将完整形式 `artificial intelligence` / `physical education` 等按需建词或做关联；`BCE (Before the Common Era)` / `CE (Common Era)` 同理处理，主词取 `bce` / `ce`。
+   - **释义注释 / 标点修整（11 条）**：`o’clock`（全角右弯引号）规范为 `o'clock`；`according (to)` 规范为短语 `according to`（`pos = 'phrase'`）；`tofu (bean curd)` 主词取 `tofu`，`bean curd` 入 `aliases[]`；`a.m` 补全或建双映射 `a.m.` / `a.m`；`Mr (Mr.)` / `Mrs (Mrs.)` / `Ms (Ms.)` 主词取 `mr` / `mrs` / `ms`（或带点形式互做 `alias`）；`kung fu`、`T-shirt`、`Wi-Fi`、`X-ray`、`B.C.`、`P.M.`、`i.e.` 保留合法连字符/空格/缩写点。
+4. **旧式音标现代化**：
+   - `四级原表` 中的 `∫`（`ˈbriti∫`）、旧 DJ 长元音括号 `u(ː)`、`ɔ` 等，经 LLM 清洗统一转换为规范现代 IPA 并包裹斜杠（如 `/ˈbrɪtɪʃ/`），保留已有音节重音语义。
 
 ---
 
@@ -82,7 +84,7 @@ export interface BatchLexiconInputItem {
   seedChinese?: string;           // CSV 已有中文释义（作为 Gemini 校准锚点）
   level?: '小高' | '初中' | '高中' | '四级' | '六级' | '雅思';
   examLevel?: string;             // '四级' | '六级' | ''
-  dictTier?: 'core' | 'extended'; // 默认规则：小高/初中/高中/四级 -> 'core'，六级/其他 -> 'extended'
+  dictTier?: 'core' | 'extended'; // 默认规则：核心大纲 7,071 词（含六级）均为 'core'；教案超纲词/长尾查词为 'extended'
   isCoreDict?: boolean;           // 与 dictTier 一致：core -> true, extended -> false
   isPolyphoneHint?: boolean;      // 前端预检标出的多音嫌疑标记
   aliases?: string[];             // 预处理拆出的美式变体/缩略别名 -> 写入 vocab_irregular_forms(alias)
@@ -270,10 +272,10 @@ export interface BatchLexiconItemResult {
 
 ### 3.1 架构选型结论：**「AI Studio 前端预检清洗 + Backend 持久化异步 Batch Job」**
 
-不建议让浏览器直接对 7,083 个词条开循环调 Gemini 再逐条调用单条 `PUT`（一旦刷新页面、睡眠断网或触发 429 限流就会半途而废且极难审计）。推荐采用以下两段协同架构：
+不建议让浏览器直接对 7,071 个词条开循环调 Gemini 再逐条调用单条 `PUT`（一旦刷新页面、睡眠断网或触发 429 限流就会半途而废且极难审计）。推荐采用以下两段协同架构：
 
 - **AI Studio 教案工作台（浏览器端）负责「轻量解析 + 规则预检 + 审核发布交互」**：
-  - 秒级解析本地 CSV/词单，在上传前直观暴露 **72 组同形重复词合并方案**、**98 条括号/变形拆解**、**Core vs Extended 分层预览**，让教研在点击「开始建词」前就把脏数据规则确认清楚。
+  - 秒级解析本地 CSV/词单（或直接导入 `scripts/clean_lexicon_csv.py` 清洗后的 `eat_core_seed_7071.json`），直观展示 **72 组同形词、12 组英美变体、23 条特殊符号词形与 `core` 分层预览**。
 - **Backend 服务（与 RDS 同域）负责「Gemini 批量调用 + 事务分块落库 + Azure/Gemini TTS 写 DB + 状态持久化」**：
   - 利用已有 `lexicon_batch_jobs` / `lexicon_batch_job_items` 状态机在后台稳定运行（并发 3~5 路、每批 25 词、约 5~8 分钟即可完成 7,000+ 词的 Gemini 语义补全）；
   - 前端每 3 秒轮询 `GET /batch-jobs/:jobId`，随时可关闭浏览器去干别的事，回来继续看进度与逐词结果。
@@ -337,7 +339,7 @@ export interface BatchLexiconItemResult {
 采用 **四步向导 + 历史任务监控台** 设计：
 1. **导入与预检步（Pre-flight）**：
    - 拖拽上传 `CSV` / `TXT` / `JSON` 或粘贴词表；
-   - **自动体检看板**立即高亮：总行数、去重合并数（如 `7,158 → 7,083`）、同形合并组数（`72 组` 展开可点检）、特殊字符/别名提取（`98 条` 展示原词→规范词+别名预览）、缺失音标/释义统计、默认 `Core/Extended` 映射规则开关（例如勾选「K12+四级 设为 `core`，六级 设为 `extended`」）。
+   - **自动体检看板**立即高亮：总行数、去重合并数（如 `7,158 → 7,071`）、同形合并组数（`72 组` 展开可点检）、英美变体与特殊符号拆解（`12+23 条` 展示原词→规范词+别名预览）、缺失音标/释义统计、默认 `Core/Extended` 映射规则开关（默认全部 `7,071` 词纲为 `core`，可按需调整）。
 2. **生成策略确认步**：
    - 选择冲突策略（默认「跳过已审核词条 / 暂存差异待比对」）、Gemini 模式（`保留原表义项并补全缺失` vs `统一清洗音标与释义`）、是否本次自动合成音频；
    - 点击「提交批量建词任务」。

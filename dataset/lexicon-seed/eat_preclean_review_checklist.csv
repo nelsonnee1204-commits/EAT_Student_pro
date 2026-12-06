@@ -1,0 +1,143 @@
+﻿审核分类,规范lemma,vocabId,displayWord,来源行号,原始词形列表,合并后学段,dictTier,提取aliases,原表音标序列,原表释义序列,isPolyphone初判,处理规则与人工核对要点
+72组同形词_疑似真多音异音,content,voc_content,content,"1312,1313",content | content,高中,core,,kənˈtent | kənˈtent,n.内容，目录；容量 | a.满意的，满足的,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,lead,voc_lead,lead,"3539,3540",lead | lead,初中,core,,liːd | liːd,vt.为…带路；领导 | n.铅，铅制品,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,minute,voc_minute,minute,"3925,3926",minute | minute,小高,core,,ˈminit | (空),n.分，分钟；一会儿 | a.微细的；详细的,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,object,voc_object,object,"4214,4215",object | object,初中,core,,ˈɔbdʒikt | ˈɔbdʒikt,n.物，物体；目的 | vi.反对；抱反感,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,present,voc_present,present,"4799,4800,4801",present | present | present,初中,core,,priˈzent | (空) | (空),a.现在的 n.目前 | vt.赠送; 介绍; 提出 | n.礼物，赠送物,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,row,voc_row,row,"5424,5425",row | row,初中,core,,rau | (空),n.(一)排，(一)行 | vt.划(船等) vi.划船,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,tear,voc_tear,tear,"6329,6330",tear | tear,高中,core,,tiə | (空),n.眼泪，泪珠 | vt.撕开，撕裂,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,used,voc_used,used,"6782,6783",used | used,高中,core,,juːst | (空),vi.过去常常 | a.旧的；习惯于…的,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+72组同形词_疑似真多音异音,wind,voc_wind,wind,"7052,7053",wind | wind,小高,core,,waind | (空),n.风；气息，呼吸 | vt.绕，缠绕 vi.卷曲,TRUE(多音候选),必须启用 isPolyphone=true 或逐义项核对不同读音（严防原表音标串行）
+4组_大小写专名碰撞合并,china,voc_china,china,"986,987",China | china,小高,core,,ˈt∫ainə | (空),n.中国 | n.瓷器，瓷料,FALSE,已按小写 lemma 合并，中文保留 [专名] 义项，LLM 补齐缺漏音标
+4组_大小写专名碰撞合并,march,voc_march,march,"3763,3764",March | march,高中,core,,mɑːt∫ | (空),n.三月 | vi.行军；游行示威,FALSE,已按小写 lemma 合并，中文保留 [专名] 义项，LLM 补齐缺漏音标
+4组_大小写专名碰撞合并,may,voc_may,may,"3804,3805",May | may,小高,core,,mei | (空),n.五月 | v.aux.可能；可以，祝,FALSE,已按小写 lemma 合并，中文保留 [专名] 义项，LLM 补齐缺漏音标
+4组_大小写专名碰撞合并,mercury,voc_mercury,mercury,"3858,3859",mercury | Mercury,四级,core,,ˈməːkjuri | (空),n.水银，汞 | n.水星,FALSE,已按小写 lemma 合并，中文保留 [专名] 义项，LLM 补齐缺漏音标
+12组_英美变体合并(美式为主),apologize,voc_apologize,apologize,"278,279",apologise (apologize) | apologize,高中,core,apologise,(空) | əˈpɔlədʒaiz,(空) | vi.道歉，谢罪，认错,FALSE,已合并为美式主词 'apologize'，继承最早学段 '高中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),civilization,voc_civilization,civilization,"1026,1027",civilisation (civilization) | civilization,高中,core,civilisation,(空) | sivəliˈzei∫ən,(空) | n.文明，文化；开化,FALSE,已合并为美式主词 'civilization'，继承最早学段 '高中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),color,voc_color,color,"1122,1123",color | colour (color),小高,core,colour,ˈkʌlə | (空),n.颜色，彩色；颜料 | (空),FALSE,已合并为美式主词 'color'，继承最早学段 '小高'，英式拼写进 aliases
+12组_英美变体合并(美式为主),criticize,voc_criticize,criticize,"1448,1450",criticise (criticize) | criticize,高中,core,criticise,(空) | ˈkritisaiz,(空) | vt.批评；评论；非难,FALSE,已合并为美式主词 'criticize'，继承最早学段 '高中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),dialog,voc_dialog,dialog,"1698,1699",dialog | dialogue (dialog),初中,core,dialogue,ˈdaiəlɔg | (空),n.对话，对白 | (空),FALSE,已合并为美式主词 'dialog'，继承最早学段 '初中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),disk,voc_disk,disk,"1759,1788",disc (disk) | disk,高中,core,disc,(空) | disk,(空) | n.圆盘，唱片；磁盘,FALSE,已合并为美式主词 'disk'，继承最早学段 '高中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),kilometer,voc_kilometer,kilometer,"3459,3460",kilometer | kilometre (kilometer),初中,core,kilometre,ˈkiləmiːtə | (空),n.千米，公里 | (空),FALSE,已合并为美式主词 'kilometer'，继承最早学段 '初中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),organization,voc_organization,organization,"4311,4314",organisation (organization) | organization,高中,core,organisation,(空) | ˌɔːgənaiˈzei∫ən,"(空) | n.组织;团体,机构",FALSE,已合并为美式主词 'organization'，继承最早学段 '高中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),organize,voc_organize,organize,"4312,4315",organise (organize) | organize,初中,core,organise,(空) | ˈɔːgənaiz,(空) | vt.组织，编组,FALSE,已合并为美式主词 'organize'，继承最早学段 '初中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),program,voc_program,program,"4883,4884",program | programme (program),初中,core,programme,ˈprəugræm | (空),n.节目单；大纲；程序 | (空),FALSE,已合并为美式主词 'program'，继承最早学段 '初中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),realize,voc_realize,realize,"5092,5096",realise (realize) | realize,初中,core,realise,(空) | ˈriəlaiz,(空) | vt.实现；认识到,FALSE,已合并为美式主词 'realize'，继承最早学段 '初中'，英式拼写进 aliases
+12组_英美变体合并(美式为主),recognize,voc_recognize,recognize,"5126,5128",recognise (recognize) | recognize,初中,core,recognise,(空) | ˈrekəgnaiz,(空) | vt.认识，认出；承认,FALSE,已合并为美式主词 'recognize'，继承最早学段 '初中'，英式拼写进 aliases
+特殊字符/缩略/标点规范,a.m.,voc_a_m,a.m.,3,a.m,初中,core,a.m,(空),(缩)上午，午前,FALSE,"补齐规范缩写点 a.m.；禁建 ""am"" 别名以防误命中动词 am"
+特殊字符/缩略/标点规范,according to,voc_according_to,according to,50,according (to),初中,core,according,(空),(空),FALSE,规范为短语 according to (phrase)
+特殊字符/缩略/标点规范,ai,voc_ai,AI,161,AI (=artificial intelligence),初中,core,artificial intelligence,(空),(空),FALSE,缩略主词 ai/AI，全称入 aliases
+特殊字符/缩略/标点规范,app,voc_app,app,281,app (=application),初中,core,,(空),(空),FALSE,主词 app，关联已有词条 application（不覆盖）
+特殊字符/缩略/标点规范,b.c.,voc_b_c,B.C.,467,B.C.,四级,core,"b.c, bc",(空),(缩)公元前,FALSE,规范公元前缩写 b.c./B.C.
+特殊字符/缩略/标点规范,bce,voc_bce,BCE,540,BCE (Before the Common Era),高中,core,before the common era,(空),(空),FALSE,缩略主词 bce/BCE，全称入 aliases
+特殊字符/缩略/标点规范,ce,voc_ce,CE,906,CE (Common Era),高中,core,common era,(空),(空),FALSE,缩略主词 ce/CE，全称入 aliases
+特殊字符/缩略/标点规范,gym,voc_gym,gym,2811,gym (=gymnasium),初中,core,,(空),(空),FALSE,主词 gym，关联已有词条 gymnasium
+特殊字符/缩略/标点规范,i.e.,voc_i_e,i.e.,3045,i.e.,四级,core,i.e,ˈaiˈiː,(=that is)那就是，即,FALSE,规范拉丁缩写 i.e.
+特殊字符/缩略/标点规范,kilo,voc_kilo,kilo,3457,kilo (=kilogram),初中,core,,(空),(空),FALSE,主词 kilo，关联已有词条 kilogram
+特殊字符/缩略/标点规范,kung fu,voc_kung_fu,kung fu,3484,kung fu,初中,core,,(空),(空),FALSE,保留空格双词名/短语形式
+特殊字符/缩略/标点规范,mr,voc_mr,Mr.,4031,Mr (Mr.),初中,core,mr.,(空),(空),FALSE,统一主词 mr（展示 Mr.），带点形式入 aliases
+特殊字符/缩略/标点规范,mrs,voc_mrs,Mrs.,4032,Mrs (Mrs.),初中,core,mrs.,(空),(空),FALSE,统一主词 mrs（展示 Mrs.），带点形式入 aliases
+特殊字符/缩略/标点规范,ms,voc_ms,Ms.,4033,Ms (Ms.),初中,core,ms.,(空),(空),FALSE,统一主词 ms（展示 Ms.），带点形式入 aliases
+特殊字符/缩略/标点规范,o'clock,voc_o_clock,o'clock,4399,o’clock,小高,core,o’clock,(空),(空),FALSE,弯引号替换为标准 ASCII 撇号
+特殊字符/缩略/标点规范,p.m.,voc_p_m,p.m.,4400,P.M.,初中,core,"p.m, pm",(空),n.下午，午后,FALSE,规范小写缩写 a.m./p.m.；保留 p.m / pm 别名
+特殊字符/缩略/标点规范,pe,voc_pe,PE,4495,PE (=physical education),初中,core,physical education,(空),(空),FALSE,缩略主词 pe/PE，全称入 aliases
+特殊字符/缩略/标点规范,photo,voc_photo,photo,4583,photo (=photograph),初中,core,,(空),(空),FALSE,主词 photo，关联已有词条 photograph
+特殊字符/缩略/标点规范,t-shirt,voc_t_shirt,T-shirt,6288,T-shirt,初中,core,,(空),(空),FALSE,保留连字符大小写展示形式
+特殊字符/缩略/标点规范,tofu,voc_tofu,tofu,6497,tofu (bean curd),初中,core,bean curd,(空),(空),FALSE,主词 tofu，同义短语 bean curd 入 aliases
+特殊字符/缩略/标点规范,tv,voc_tv,TV,6650,TV (=television),初中,core,,(空),(空),FALSE,主词 tv/TV，关联已有词条 television
+特殊字符/缩略/标点规范,wi-fi,voc_wi_fi,Wi-Fi,7034,Wi-Fi,高中,core,wifi,(空),(空),FALSE,保留 Wi-Fi 展示形式，补充无连字符 alias wifi
+特殊字符/缩略/标点规范,x-ray,voc_x_ray,X-ray,7126,X-ray,初中,core,,ˈeksˈrei,n.X 射线，X 光,FALSE,保留连字符与大写展示形式
+单行高频真多音词预警,alternate,voc_alternate,alternate,205,alternate,六级,core,,(空),adj. 交替的， 轮流的； 间隔的 v. 轮流， 交替,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,bow,voc_bow,bow,695,bow,高中,core,,bau,n.弓；蝴蝶结；鞠躬,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,close,voc_close,close,1069,close,小高,core,,kləuz,vt.关，闭；结束,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,conduct,voc_conduct,conduct,1234,conduct,高中,core,,"ˈkɔndʌkt,-dəkt",n.举止，行为；指导,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,conflict,voc_conflict,conflict,1246,conflict,高中,core,,ˈkɔnflikt,n.争论；冲突；斗争,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,contest,voc_contest,contest,1315,contest,高中,core,,ˈkɔntest,vt.争夺，争取；辩驳,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,contract,voc_contract,contract,1324,contract,高中,core,,ˈkɔntrækt,n.契约，合同；婚约,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,contrast,voc_contrast,contrast,1329,contrast,高中,core,,ˈkɔntræst,n.对比，对照，悬殊,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,convert,voc_convert,convert,1345,convert,四级,core,,kənˈvəːt,vt.使转变；使改变,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,decrease,voc_decrease,decrease,1562,decrease,高中,core,,diːˈkriːs,vi.&n.减少，减少,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,desert,voc_desert,desert,1651,desert,初中,core,,diˈzəːt,n.沙漠 vt.离弃；擅离,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,estimate,voc_estimate,estimate,2159,estimate,高中,core,,ˈestimeit,vt.估计，评价 n.估计,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,export,voc_export,export,2263,export,高中,core,,ˈekspɔːt,vt.输出，出口；运走,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,graduate,voc_graduate,graduate,2731,graduate,初中,core,,ˈgrædjueit,n.毕业生 vi.大学毕业,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,import,voc_import,import,3110,import,高中,core,,imˈpɔːt,vt.&n.输入，进口,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,increase,voc_increase,increase,3153,increase,初中,core,,inˈkriːs,vt.&vi.&n.增加,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,live,voc_live,live,3645,live,小高,core,,liv,vi.居住；活 a.活的,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,perfect,voc_perfect,perfect,4534,perfect,初中,core,,ˈpəːfikt,a.完美的；完全的,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,permit,voc_permit,permit,4553,permit,高中,core,,pə(ː)ˈmit,vt.允许 n.执照,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,polish,voc_polish,polish,4684,polish,高中,core,,ˈpɔli∫,vt.磨光；使优美,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,produce,voc_produce,produce,4867,produce,初中,core,,prəˈdjuːs,vt.生产；产生；展现,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,progress,voc_progress,progress,4885,progress,初中,core,,ˈprəugres,n.前进，进展；进步,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,project,voc_project,project,4889,project,初中,core,,ˈprɔdʒekt,n.方案，工程 vi.伸出,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,protest,voc_protest,protest,4931,protest,高中,core,,prəˈtest,vt.&vi.&n.抗议,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,read,voc_read,read,5084,read,小高,core,,riːd,vt.读，看懂 vi.读,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,rebel,voc_rebel,rebel,5106,rebel,四级,core,,ˈrebəl,vi.造反 n.造反者,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,record,voc_record,record,5134,record,初中,core,,ˈrekərd,n.记录；履历 vt.记录,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,refuse,voc_refuse,refuse,5176,refuse,初中,core,,riˈfjuːz,vt.拒绝 vt.拒绝,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,separate,voc_separate,separate,5603,separate,初中,core,,ˈsepəreit,a.分离的；个别的,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,sow,voc_sow,sow,5917,sow,高中,core,,sau,vt.播(种) vi.播种,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,subject,voc_subject,subject,6142,subject,小高,core,,ˈsʌbdʒikt,n.题目；学科；主语,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,suspect,voc_suspect,suspect,6245,suspect,高中,core,,səsˈpekt,vt.怀疑 vi.疑心,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,transfer,voc_transfer,transfer,6565,transfer,高中,core,,trænsˈfəː,vt.转移；调动 vi.转移,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,transport,voc_transport,transport,6579,transport,高中,core,,trænsˈpɔːt,vt.运输 n.运输,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+单行高频真多音词预警,wound,voc_wound,wound,7111,wound,初中,core,,wuːnd,n.创伤，伤 vt.使受伤,TRUE(多音候选),原表仅录单音但属英语经典多音词(如 record/live/permit)，建议确认是否拆为 | 多音
+72组同形词_待核同音合并,bear,voc_bear,bear,"546,547",bear | bear,小高,core,,beə | beə,n.熊；粗鲁的人 | vt.容忍；负担；生育,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,box,voc_box,box,"699,700",box | box,小高,core,,bɔks | bɔks,n.箱，盒；包箱 | vi.拳击，打拳,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,can,voc_can,can,"834,835",can | can,小高,core,,kæn | kæn,aux.v.能，会，可能 | n.罐头，听头；容器,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,case,voc_case,case,"882,883",case | case,初中,core,,keis | (空),n.情况；事实；病例 | n.箱(子)，盒(子)，套,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,even,voc_even,even,"2169,2170",even | even,初中,core,,ˈiːvən | (空),ad.甚至；甚至更，还 | a.均匀的；平的,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,fair,voc_fair,fair,"2309,2310",fair | fair,初中,core,,feə | ˈfeə,a.公平的；相当的 | n.定期集市；博览会,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,fan,voc_fan,fan,"2323,2324",fan | fan,小高,core,,fæn | (空),n.(运动等)狂热爱好者 | n.扇子，风扇 vt.扇,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,fine,voc_fine,fine,"2410,2411",fine | fine,小高,core,,fain | fain,a.美好的；纤细的 | n.罚金，罚款,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,flat,voc_flat,flat,"2443,2444",flat | flat,初中,core,,flæt | (空),a.平的，扁平的 | n.一套房间；单元住宅,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,jam,voc_jam,jam,"3391,3392",jam | jam,高中,core,,dʒæm | (空),n.果酱 | vt.使塞满；使堵塞,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,kind,voc_kind,kind,"3462,3463",kind | kind,小高,core,,kaind | kaind,n.种类 | a.友好的；和蔼的,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,last,voc_last,last,"3513,3514",last | last,小高,core,,lɑːst | lɑːst,a.最后的 ad.最后 | vi.持续，持久；耐久,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,lie,voc_lie,lie,"3595,3596",lie | lie,初中,core,,lai | (空),vi.躺，平放；位于 | vi.说谎，欺骗 n.谎话,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,light,voc_light,light,"3602,3603",light | light,小高,core,,lait | lait,n.光，光线；灯，光源 | a.轻的，少量的,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,like,voc_like,like,"3608,3609",like | like,小高,core,,laik | (空),vt.喜欢；喜爱；希望 | prep.像，如；像要,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,long,voc_long,long,"3670,3671",long | long,小高,core,,lɔŋ | (空),a.长的；远的 ad.长久 | vi.渴望，极想念,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,match,voc_match,match,"3791,3792",match | match,初中,core,,mæt∫ | (空),n.比赛，竞赛；对手 | n.(一根)火柴,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,mean,voc_mean,mean,"3811,3812,3813",mean | mean | mean,初中,core,,miːn | (空) | (空),vt.作…解释；意指 | a.自私的；吝啬的 | a.平均的 n.平均值,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,might,voc_might,might,"3890,3891",might | might,初中,core,,mait | mait,v.aux.可能，会，也许 | n.力量，威力，能力,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,mine,voc_mine,mine,"3908,3909",mine | mine,初中,core,,main | main,pron.我的 | n.矿，矿山；地雷,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,miss,voc_miss,miss,"3938,3939",miss | miss,小高,core,,mis | (空),n.小姐 | vt.未看到；惦念,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pick,voc_pick,pick,"4597,4598",pick | pick,初中,core,,pik | (空),n.镐，鹤嘴锄 | vt.拾，摘 vi.采摘,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pitch,voc_pitch,pitch,"4629,4630",pitch | pitch,四级,core,,pit∫ | pit∫,n.沥青 | vt.投，掷 vi.投掷,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pole,voc_pole,pole,"4679,4680",pole | pole,高中,core,,pəul | (空),n.杆，柱 | n.极(点)，磁极，电极,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pool,voc_pool,pool,"4696,4697",pool | pool,初中,core,,puːl | (空),n.水塘，游泳池，水池 | n.共用物 vt.共有,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pop,voc_pop,pop,"4699,4700",pop | pop,四级,core,,pɔp | (空),n.流行音乐，流行歌曲 | n.砰的一声，爆破声,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,post,voc_post,post,"4726,4727,4728",post | post | post,初中,core,,pəust | (空) | (空),n.柱，桩，杆 vt.贴出 | n.邮政，邮寄；邮件 | n.岗位，哨所；职位,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pound,voc_pound,pound,"4743,4744",pound | pound,初中,core,,paund | (空),n.磅；英磅 | vt.捣碎；舂烂；猛击,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,punch,voc_punch,punch,"4963,4964",punch | punch,四级,core,,pʌnt∫ | (空),vt.冲出 n.冲压机 | vt.用拳猛击 n.拳打,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,pupil,voc_pupil,pupil,"4968,4969",pupil | pupil,四级,core,,ˈpjuːpil | (空),n.学生，小学生 | n.瞳孔,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,race,voc_race,race,"5022,5023",race | race,初中,core,,reis | (空),n.比赛，竞赛，竞争 | n.人种，种族，民族,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,rack,voc_rack,rack,"5025,5026",rack | rack,四级,core,,ræk | (空),n.搁物架；行李架 | vt.使苦痛，折磨,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,rear,voc_rear,rear,"5100,5101",rear | rear,四级,core,,riə | (空),n.后部，后面；背面 | vt.抚养，培养；栽种,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,rest,voc_rest,rest,"5309,5310",rest | rest,初中,core,,rest | (空),n.休息；安静；静止 | n.剩余部分；其余的人,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,ring,voc_ring,ring,"5372,5373",ring | ring,初中,core,,riŋ | (空),n.环形物(如圈、环等) | vi.鸣；按铃 n.铃声,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,rock,voc_rock,rock,"5396,5397",rock | rock,初中,core,,rɔk | (空),vt.摇，使动摇 vi.摇 | n.岩，岩石；石头,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,safe,voc_safe,safe,"5457,5458",safe | safe,小高,core,,seif | seif,a.安全的；谨慎的 | n.保险箱,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,scale,voc_scale,scale,"5503,5504",scale | scale,高中,core,,skeil | (空),n.天平，磅秤，秤 | n.标度；比例；大小,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,seal,voc_seal,seal,"5550,5551",seal | seal,四级,core,,siːl | (空),n.封蜡；印记 vt.封 | n.海豹,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,second,voc_second,second,"5560,5561",second | second,四级,core,,ˈsekənd | (空),num.第二 a.二等的 | n.秒,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,shed,voc_shed,shed,"5660,5661",shed | shed,四级,core,,∫ed | (空),vt.流出；散发；脱落 | n.棚，小屋；贷棚,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,soil,voc_soil,soil,"5867,5868",soil | soil,初中,core,,sɔil | sɔil,n.泥土，土壤，土地 | vt.弄脏 vi.变脏,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,sole,voc_sole,sole,"5871,5872",sole | sole,四级,core,,səul | səul,n.脚底，鞋底，袜底 | a.单独的，唯一的,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,sound,voc_sound,sound,"5904,5905",sound | sound,初中,core,,saund | (空),a.健康的；完好的 | n.声音 vi.响，发声,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,spring,voc_spring,spring,"5982,5983",spring | spring,小高,core,,spriŋ | (空),vi.跳，跃 n.跳跃；泉 | n.春天，春季,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,stable,voc_stable,stable,"5998,5999",stable | stable,四级,core,,ˈsteibl | (空),a.稳定的，不变的 | n.厩，马厩，牛棚,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,state,voc_state,state,"6026,6027",state | state,初中,core,,steit | (空),n.状态；国家；州 | vt.陈述，说明，阐明,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,stroke,voc_stroke,stroke,"6118,6119",stroke | stroke,四级,core,,strəuk | (空),n.打，击；鸣声；中风 | vt.&n.抚，摩，捋,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,swallow,voc_swallow,swallow,"6251,6252",swallow | swallow,四级,core,,ˈswɔləu | (空),n.燕子 | vt.&vi.吞下，咽下,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,tap,voc_tap,tap,"6310,6311",tap | tap,初中,core,,tæp | (空),vt.&vi.&n.轻叩 | n.塞子；龙头 vt.开发,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,tend,voc_tend,tend,"6358,6359",tend | tend,高中,core,,tend | (空),vt.照管，照料，护理 | vi.走向，趋向；倾向,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,tense,voc_tense,tense,"6363,6364",tense | tense,四级,core,,tens | (空),n.时态，时 | a.拉紧的，绷紧的,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,tip,voc_tip,tip,"6483,6484",tip | tip,高中,core,,tip | (空),n.梢，末端，尖，尖端 | vt.轻击 vi.给小费,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,toast,voc_toast,toast,"6492,6493",toast | toast,高中,core,,təust | (空),n.烤面包 vt.烘，烤 | n.祝酒；祝酒词,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,utter,voc_utter,utter,"6795,6796",utter | utter,四级,core,,ˈʌtə | (空),a.完全的，彻底的 | vt.发出，说，讲,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,vice,voc_vice,vice,"6858,6859",vice | vice,四级,core,,vais | (空),n.罪恶；恶习；缺点 | n.(老)虎钳,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,wage,voc_wage,wage,"6919,6920",wage | wage,高中,core,,weidʒ | (空),n.工资，报酬 | vt.开展(运动),FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,well,voc_well,well,"6993,6994",well | well,小高,core,,wel | (空),n.井 | ad.好；完全地 int.嘿,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致
+72组同形词_待核同音合并,yard,voc_yard,yard,"7129,7130",yard | yard,初中,core,,(空) | jɑːd,n.院子，庭院；场地 | n.码,FALSE,初步判定同音跨词性合并(isPolyphone=false)，送 LLM 复核音标是否一致

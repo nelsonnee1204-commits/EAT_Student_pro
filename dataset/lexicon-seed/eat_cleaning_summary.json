@@ -1,0 +1,36 @@
+{
+  "generatedAt": "2026-12-06T07:39:36.236568+00:00",
+  "sourceFile": "public/assets/aistudio/___EAT_______d99c96a2.csv",
+  "sourceSha256": "d99c96a24f2e025c2f9d83e696f44dc768c5d9956d448d34564ee6f753ee4b33",
+  "outputs": {
+    "seedJson": "dataset/lexicon-seed/eat_core_seed_7071.json",
+    "reviewChecklistCsv": "dataset/lexicon-seed/eat_preclean_review_checklist.csv"
+  },
+  "counts": {
+    "rawRowCount": 7158,
+    "cleanedUniqueLemmaCount": 7071,
+    "checklistRowCount": 142,
+    "byLevel": {
+      "小高": 495,
+      "初中": 1106,
+      "高中": 1498,
+      "六级": 2185,
+      "四级": 1787
+    },
+    "byDictTier": {
+      "core": 7071
+    },
+    "missingPhoneticBeforeLlm": 2540,
+    "missingChineseBeforeLlm": 148,
+    "legacyIpaDetectedCount": 513,
+    "usUkMergedCount": 12,
+    "specialRuleCount": 23,
+    "caseCollisionGroupCount": 4,
+    "duplicateHomographGroupCount": 72,
+    "trueHeteronymCandidateCount": 9,
+    "singleRowHeteronymWatchCount": 35,
+    "aliasCount": 29,
+    "shadowedAliasesSkipped": [],
+    "vocabIdCollisions": []
+  }
+}

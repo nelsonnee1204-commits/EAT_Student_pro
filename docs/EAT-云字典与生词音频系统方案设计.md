@@ -7,7 +7,7 @@
 > **配套参考**：`docs/EAT-资源生产规范.md`、`src/utils/vocabLookup.ts`、`src/services/studentCatalogService.ts`、`src/services/dictionaryService.ts`、`src/services/vocabService.ts`。
 
 > **V1.0 → V1.1 核心变更摘要**：
-> 1. **核心底座扩至 ~4,500 词 + 词库分层（`dict_tier`）**：兼容 K-12 与大学四级（CET-4）基础词汇（`dict_tier = 'core'`，`is_core_dict = true`）；超纲课内新词/低频短语及长尾查词统一归入 `dict_tier = 'extended'`（`is_core_dict = false`），保持 `dict_core.json.gz` 精简（~500–550KB）同时确保超纲课内词具备完整音频与 L1 离线能力。
+> 1. **核心底座扩至 ~7,071 词（覆盖 K-12 + 四级 + 六级）+ 词库分层（`dict_tier`）**：将小学高年级至大学六级核心词纲全量纳入 `dict_tier = 'core'`（`is_core_dict = true`），`dict_core.json.gz` 仅约 ~750–850KB 且音频按使用懒加载；超出大纲的教案生僻词/低频短语及长尾查词统一归入 `dict_tier = 'extended'`（`is_core_dict = false`），兼顾全学段 L2 秒查广度与超纲词 L1/L3 完备性。
 > 2. **音频存储采用「Plan B：DB 权威源（`BYTEA`）+ OSS 加速镜像」**：PostgreSQL `vocab_lexicon` 直接存储 `.mp3` 二进制（`vocab_audio`、`vocab_audio_2`）与校验字段（`audio_sha256`、`oss_synced_version`、`row_version` 乐观锁），保障多人审核、多实例部署与跨系统共享下的数据一致性与灾难一键重发；OSS 仍承担线上高并发 CDN 只读分发。
 > 3. **彻底取消 L3 `pending` 状态与前端轮询（Zero-`pending` 同步直出）**：长尾查词 `POST /api/dictionary/lookup` 在单次请求内并发完成释义翻译与轻量 TTS（10–30KB，~300–600ms），先落库 DB 后尝试直推 OSS；即使 OSS 短暂失败也立即兜底返回 `/api/dictionary/audio/:vocabId`（DB 流直出），前端一次请求即刻播音。
 > 4. **明确同形同音跨词性与多音词边界**：同拼同音不同词性（如 `water` `n./v.`）保持 `is_polyphone = false` 共用 1 份音频；仅真同形异音词（如 `record`、`present`、`read`）启用 `is_polyphone = true` 与 `|` 分隔。
@@ -20,7 +20,7 @@
 1. **彻底脱离前端静态资源**：废弃将 `.mp3` 打包进前端 `public/audio/vocab/` 的做法，新增教案与新词音频**无需重新构建与发布前端程序**。
 2. **生词（`vocab`）与短语（`phrase`）全链路统一**：将短语视为特殊生词，在数据库、云字典、快闪、艾宾浩斯复习与播音引擎中合并为同一实体，统一复用 `pos = 'phrase'` 标识；课文 AST `marks[].type` 可保留 `"vocab" | "phrase"` 视觉区分，但底层指向同一词条记录。
 3. **查词与播音统一（L1 → L2 → L3 三级漏斗，L4 暂缓）**：将「文章听读、单词训练、综合训练、语境释义（Dictionary API）」统一收敛为一套极速链路。
-4. **4,500 核心底座 + 扩展词分层 + 会员按需拓展**：`dict_core.json.gz` 聚焦 **~4,500 词（K-12 + 四级基础，`dict_tier = 'core'`）** 且仅含核心字段与不规则变形（约 500–550KB），实现本地 O(1) 秒查；超纲课内词与长尾词标为 `dict_tier = 'extended'`（仍具备完整 DB 音频与 L1/L3 链路）；耗体积的 4 维拓展（`expansion`）并入主表按需通过 API 拉取并支持高级会员鉴权。
+4. **~7,071 全学段核心底座 + 扩展词分层 + 会员按需拓展**：`dict_core.json.gz` 涵盖 **~7,071 词（K-12 + 四级 + 六级完整核心大纲，`dict_tier = 'core'`）** 且仅含核心字段与不规则变形（约 750–850KB），实现本地 O(1) 秒查；教案超纲词与长尾词标为 `dict_tier = 'extended'`（仍具备完整 DB 音频与 L1/L3 链路）；耗体积的 4 维拓展（`expansion`）并入主表按需通过 API 拉取并支持高级会员鉴权。
 5. **DB 权威原子底座 + OSS 公共加速镜像**：词条释义、审核状态、多维拓展与 `.mp3` 音频二进制统一由 PostgreSQL `vocab_lexicon` 托管（ACID 原子事务 + 乐观锁），发布/同步时通过 `audio_version > oss_synced_version` 增量（或全量灾备重推）镜像至 OSS 公共 CDN，彻底消除多实例并发、多人审核覆盖与库/桶不一致风险。
 6. **极简多音词与规则还原**：`poly: true` 配合 `|` 分隔紧凑表示少数同形异音多音词；90% 规则变形由程序算法（`vocabLookup.ts`）还原，顶层 `forms` 只维护程序猜不出的不规则变化与特例。
 
@@ -61,7 +61,7 @@
 |---|---|---|---|
 | `public/vocab-audio/<audio_file>` | **公开只读（无需签名与授权）** + Referer 白名单防盗链 | 强缓存 `max-age=31536000, immutable` | 存放从 DB `vocab_audio` / `vocab_audio_2` 镜像导出的标准 `.mp3`（10–40KB）；通过 URL 查询参数 `?v=<audio_version>` 控制重录刷新 |
 | `public/vocab-dict/dict_manifest.json` | **公开只读** | **短缓存 `max-age=60`（配合 ETag 304）** | 全局入口清单（< 500 字节），集中定义最新版本、字典包地址、校验哈希与公共音频根路径 |
-| `public/vocab-dict/dict_core_<version>.json.gz` | **公开只读** | 强缓存 `max-age=31536000, immutable` | 带版本号的核心词典 Gzip 压缩快照（~4,500 核心词约 500–550KB） |
+| `public/vocab-dict/dict_core_<version>.json.gz` | **公开只读** | 强缓存 `max-age=31536000, immutable` | 带版本号的核心词典 Gzip 压缩快照（~7,071 核心词约 750–850KB） |
 
 ### 2.2 `dict_manifest.json` 格式定义
 
@@ -135,7 +135,7 @@
 ```
 
 **字段紧凑规范约定**：
-1. `entries` 主键一律为规范小写原形 `lemma`（单词或空格分隔的短语）。仅导出 `dict_tier = 'core'` 且 `is_core_dict = true` 的 ~4,500 核心词（K-12 + CET-4 兼容底座）及高频核心短语；超纲课内扩展词（`dict_tier = 'extended'`）不进入全局快照，避免体积膨胀。
+1. `entries` 主键一律为规范小写原形 `lemma`（单词或空格分隔的短语）。导出 `dict_tier = 'core'` 且 `is_core_dict = true` 的 ~7,071 核心词（K-12 + CET-4 + CET-6 底座）及高频核心短语；超纲课内扩展词与长尾查词（`dict_tier = 'extended'`）不进入全局快照，避免无限膨胀。
 2. **`poly` 多音词规则（严格同形异音）**：
    - 仅当存在**不同读音**（如 `record` `/ˈrekɔːd/|/rɪˈkɔːd/`、`present`、`read`）时，才置 `poly: true` 并按英文竖线 `|` 分隔多个读音义项（下标一一对应，避免用逗号防冲突），第 2 个及后续音频固定命名 `<base>-2.mp3`、`<base>-3.mp3`。
    - **同拼同音不同词性**（如 `water` `n./v.` 同为 `/ˈwɔːtər/`）保持 `poly` 缺省（`is_polyphone = false`），仅存 1 份共享 `.mp3`，词性与释义按普通斜杠合并（如 `"pos": "n./v."`）。
@@ -165,7 +165,7 @@ CREATE TABLE IF NOT EXISTS vocab_lexicon (
   example_sentence    TEXT         NOT NULL DEFAULT '',        -- 代表例句
   level               VARCHAR(16)  NOT NULL DEFAULT '初中',    -- '小高'|'初中'|'高中'|'四级'|'雅思'
   dict_tier           VARCHAR(16)  NOT NULL DEFAULT 'core'
-                      CHECK (dict_tier IN ('core', 'extended')), -- 'core': ~4500核心底座; 'extended': 超纲课内词/长尾词
+                      CHECK (dict_tier IN ('core', 'extended')), -- 'core': ~7071全学段核心底座; 'extended': 超纲课内词/长尾词
   is_polyphone        BOOLEAN      NOT NULL DEFAULT FALSE,     -- 仅同形异音多音词为 TRUE；同音跨词性保持 FALSE
   audio_file          VARCHAR(256) NOT NULL,                   -- 如 'voc_strategy.mp3' 或 'voc_record.mp3|voc_record-2.mp3'
   vocab_audio         BYTEA,                                   -- 权威主发音 .mp3 二进制（~15-35KB）
@@ -251,7 +251,7 @@ CREATE INDEX IF NOT EXISTS idx_vocab_irregular_lemma
 #### 流水线 B：Zero-`pending` 长尾查词与会员拓展流水线（Runtime + Redis）
 
 1. **L3 长尾划词查词（`POST /api/dictionary/lookup`）— 取消 `pending` 与轮询**
-   - 仅当学生端 L1（本课词典）和 L2（本地 `dict_core` ~4,500 词）均未命中时调用。
+   - 仅当学生端 L1（本课词典）和 L2（本地 `dict_core` ~7,071 词）均未命中时调用。
    - **执行顺序**：
      1. 查 Redis `dict:lookup:<word_lower>`（TTL 30 天），命中直接返回（含就绪 `audioUrl`）；
      2. 查 DB `vocab_lexicon`（含 `vocab_irregular_forms` 还原，不投影二进制列；若命中且 `vocab_audio IS NOT NULL`，检查 `oss_synced_version >= audio_version`，已同步直接拼 OSS CDN URL，未同步返回 `/api/dictionary/audio/:vocabId` 并异步补推 OSS）；
@@ -300,7 +300,7 @@ CREATE INDEX IF NOT EXISTS idx_vocab_irregular_lemma
 3. **工作台新增「系统词典管理」子模块（与现有文章/课程管理并列）**：
    - **DB 草稿直接试听与重录闭环**：对某词条发音不满意时，工作台通过 `GET /api/workbench/lexicon/:vocabId/audio` **直接试听 DB 内当前音频**；上传人工录音 `.mp3` 或重调 TTS 后先写入 DB（`audio_version + 1`、`row_version + 1`），试听满意后再随发布或点击「同步至 OSS」将 `audio_version > oss_synced_version` 的差量推送到线上 CDN（无需前端维护音频历史版本）。
    - **多音词编辑器**：勾选「多音词（`isPolyphone`）」后，提供多组 `词性 + 音标 + 汉语释义 + 搭配 + 音频文件(主/-2/-3)` 行编辑，自动拼装为 `|` 分隔格式并逐组从 DB 试听；同音跨词性词保持单音，不勾选多音词。
-   - **核心/扩展分层管理**：支持查看与调整词条 `dict_tier`（`core` 4,500 底座 vs `extended` 扩展词）及 `is_core_dict` 开关，提交编辑须携带 `row_version` 防多人覆盖。
+   - **核心/扩展分层管理**：支持查看与调整词条 `dict_tier`（`core` ~7,071 全学段核心底座 vs `extended` 扩展词）及 `is_core_dict` 开关，提交编辑须携带 `row_version` 防多人覆盖。
    - **多维拓展人工精校**：支持编辑 4 维拓展卡片并保存为 `curated`，防止后续 AI 教案重生成覆盖人工精校成果。
    - **不规则变形表维护**：增删极少数规则算法无法还原的不规则词形映射到 `lemma`。
 
@@ -352,7 +352,7 @@ CREATE INDEX IF NOT EXISTS idx_vocab_irregular_lemma
 
 | 阶段 | 核心目标 | 交付物与关键动作 | 验收标准 |
 |---|---|---|---|
-| **Phase 1：契约落地与 4,500 核心底座建立** | 建库、DB 存音 + OSS 镜像机制、双轨初始化核心库、前端切入双通道 | 1. 后端建 `vocab_lexicon`（含 `vocab_audio` `BYTEA`、`dict_tier`、`oss_synced_version`、`row_version`）与 `vocab_irregular_forms` 表，严格隔离默认查询投影<br>2. **双轨初始化 4,500 核心词**：主干一次性批量导入 K-12（小高/初中/高中）+ 大学四级（CET-4）标准词纲并预合成 `.mp3` 存库，标为 `dict_tier='core'` + `is_core_dict=true`；同时导入现有教案词音及 ~200 条不规则变形，同步至 OSS 生成首个 `dict_manifest.json` 与 `dict_core.json.gz`<br>3. 前端上线 `cloudDictService` + `CacheStorage` 播音优先逻辑（兼容过渡期） | 启动可秒拉 `dict_manifest` 同步 ~4,500 词 `dict_core`（~500KB）；点词/多音词/不规则词 O(1) 命中并走 OSS CDN 播放 + 自动本地缓存 |
+| **Phase 1：契约落地与 ~7,071 核心底座建立** | 建库、DB 存音 + OSS 镜像机制、双轨初始化核心库、前端切入双通道 | 1. 后端建 `vocab_lexicon`（含 `vocab_audio` `BYTEA`、`dict_tier`、`oss_synced_version`、`row_version`）与 `vocab_irregular_forms` 表，严格隔离默认查询投影<br>2. **双轨初始化 ~7,071 核心词**：主干一次性批量导入 K-12（小高/初中/高中）+ 大学四级（CET-4）+ 六级（CET-6）标准词纲并预合成 `.mp3` 存库，全部标为 `dict_tier='core'` + `is_core_dict=true`；同时导入现有教案词音及不规则变形/别名，同步至 OSS 生成首个 `dict_manifest.json` 与 `dict_core.json.gz`<br>3. 前端上线 `cloudDictService` + `CacheStorage` 播音优先逻辑（兼容过渡期） | 启动可秒拉 `dict_manifest` 同步 ~7,071 词 `dict_core`（~750–850KB）；点词/多音词/不规则词 O(1) 命中并走 OSS CDN 播放 + 自动本地缓存 |
 | **Phase 2：生产流水线、L3 同步查词与会员拓展打通** | 跑通 DB→OSS 增量同步流、Zero-`pending` L3 查词流与 VIP 拓展 API | 1. 后端上线教案发布自动入库（超纲词标 `extended`）+ TTS 写 DB + 增量推送 OSS（`audio_version > oss_synced_version`）+ 防抖重打包流水线，并提供全量灾备重推接口<br>2. 上线 `POST /api/dictionary/lookup`（Zero-`pending` 同步 TTS + DB 直出兜底）与 `GET /api/lexicon/expansion/:vocabId`（VIP 鉴权）<br>3. 教案工作台上线系统词典管理（DB 草稿直接试听、乐观锁、多音词编辑）<br>4. 前端接入 L3 与会员拓展 UI，移除硬编码 `vocabExpansions` | 工作台发布新文章无需重打包前端，学生端 1 分钟内即可查到新词与音频；L3 长尾生僻词首次点击即刻发声无等待；非会员访问拓展接口返回 `403` |
 | **Phase 3：去静态化清理与全量验收** | 彻底卸除前端历史静态音频包并完善高频动态晋升机制 | 1. 确认线上 L1–L3 命中率与音频可用率达 100%<br>2. 从前端工程删除 `public/audio/vocab/*.mp3` 静态资源与旧硬编码路径<br>3. 建立教研定期巡检：将多课高频出现的 `extended` 实用短语/词汇勾选晋升为 `core`，保持词库鲜活 | 前端构建包体积显著下降；新词与重录发音全量由 DB 权威驱动 → OSS + `dict_manifest` 增量热分发 |
 
@@ -367,7 +367,7 @@ CREATE INDEX IF NOT EXISTS idx_vocab_irregular_lemma
    - 变更为：**教案发布时提交归一化词表至后端流水线，由后端统一校验并在 `vocab_lexicon` 持久化权威 `.mp3` 二进制（`vocab_audio`），再增量镜像发布至 OSS `public/vocab-audio/`**，前端工程不再提交任何静态词音文件。
 2. **统一 `vocab` 与 `phrase` 的词典模型，区分 `core` / `extended` 分层**：
    - 明确短语即特殊生词（`pos = 'phrase'`），统一进入 `vocab_lexicon`、快闪复习、音频生成；仅允许在 `article_ast.json` 保留 `type: "vocab" | "phrase"` 作高亮语义标记。
-   - 课内出现但超出 4,500 底座的超纲词汇/低频短语照常生成完整释义与音频随单课包下发（L1 离线可用），入库时自动标为 `dict_tier = 'extended'`（`is_core_dict = false`），不撑大全局 `dict_core.json.gz`。
+   - 课内出现但超出 ~7,071 核心底座的超纲词汇/低频短语照常生成完整释义与音频随单课包下发（L1 离线可用），入库时自动标为 `dict_tier = 'extended'`（`is_core_dict = false`），不撑大全局 `dict_core.json.gz`。
 3. **新增「多音词（`isPolyphone`）」生产标注要求（区分同音跨词性）**：
    - 当课文选词遇到**同拼异音词**（如 `record`、`present`、`read`）时，教研与大模型选词单须明确标注具体读音与词性；若主库录入多音词，须按 `|` 分隔规范补齐对应音标与 `-2.mp3`（`vocab_audio_2`）音频。
    - 同拼同音跨词性词（如 `water` `n./v.`）保持 `is_polyphone = false`，共用 1 份音频。
