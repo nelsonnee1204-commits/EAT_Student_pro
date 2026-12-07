@@ -11,7 +11,10 @@ import {
   type LlmTokenUsage,
 } from './llmAdapter.ts';
 
-export const LEXICON_PROMPT_VERSION = 'v2.0';
+export const LEXICON_PROMPT_VERSION = 'v2.1'
+
+const CEFR_LEVELS = ['PRE_A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+export type CefrLevel = (typeof CEFR_LEVELS)[number];
 
 export interface LexiconSeedItem {
   clientItemId: string;
@@ -40,7 +43,7 @@ export interface LexiconEnrichedItem {
   vocabId: string;
   lemma: string;
   level: string;
-  dictTier: 'core' | 'extended';
+  cefrLevel?: CefrLevel;
   isPolyphone: boolean;
   pos: string;
   phonetic: string;
@@ -87,7 +90,7 @@ export const LEXICON_SYSTEM_INSTRUCTION = `你是一名服务中国 K-12 及大�
 【必须严格遵守的 7 条编辑规范】
 
 1. 锚点不可篡改：
-   - 每个输出对象必须原样保留输入中的 "clientItemId"、"vocabId"、"lemma"、"level"、"dictTier"，严禁修改或漏掉任何一条。
+   - 每个输出对象必须原样保留输入中的 "clientItemId"、"vocabId"、"lemma"、"level"，严禁修改或漏掉任何一条。
 
 2. 真多音词（isPolyphone）与“同音跨词性”的严格边界：
    - 只有【拼写相同但读音不同（音标不同）】的词，才设 "isPolyphone": true（例如 lead /liːd/|/led/、wind /wɪnd/|/waɪnd/、present /ˈpreznt/|/prɪˈzent/、record /ˈrekɔːrd/|/rɪˈkɔːrd/、live /lɪv/|/laɪv/、close /kloʊz/|/kloʊs/、desert /ˈdezərt/|/dɪˈzɜːrt/、permit /pərˈmɪt/|/ˈpɜːrmɪt/、content /ˈkɑːntent/|/kənˈtent/、object /ˈɑːbdʒɪkt/|/əbˈdʒekt/、tear /tɪr/|/ter/、minute /ˈmɪnɪt/|/maɪˈnuːt/、used /juːzd/|/juːst/ 等）。
@@ -95,8 +98,8 @@ export const LEXICON_SYSTEM_INSTRUCTION = `你是一名服务中国 K-12 及大�
    - 若某词多个义项/词性【读音完全相同】（例如 bear 熊/容忍、fair 公平/集市、flat 平的/公寓、fine 美好的/罚款、well 井/好地），即使有多个词性，也必须保持 "isPolyphone": false，将词性用英文斜杠合并（如 "n./v."），中文用空格分隔各词性，只保留 1 组字段和 1 个音频文件名。
 
 3. 多音词 '|' 对齐硬规则与词性（pos）规范：
-   - 当 isPolyphone = true 时，"pos"、"phonetic"、"chinese"、"audioFile" 四个字段必须使用英文竖线 "|" 分隔，且各字段拆分后的段数必须严格相等（均为 2 段或 3 段，顺序一一对应）！
-   - 多音词 "audioFile" 格式固定为："<vocabId>.mp3|<vocabId>-2.mp3"（3 音则加 "|<vocabId>-3.mp3"）；单音词固定为 "<vocabId>.mp3"。
+   - 当 isPolyphone = true 时，"pos"、"phonetic"、"chinese"、"englishDef"、"collocation"、"audioFile" 六个字段必须使用英文竖线 "|" 分隔，且各字段拆分后的段数必须严格相等（均为 2 段，顺序一一对应）！
+   - 多音词 "audioFile" 格式固定为："<vocabId>.mp3|<vocabId>-2.mp3"；单音词固定为 "<vocabId>.mp3"。
    - 仅当两音各自在当前阶段课标/四六级均有明确常用义项时拆多音；若如 row 原表中文只收录了同音义项，保持 "isPolyphone": false 合并输出，切勿生造冷僻异音。
    - 【短语词性统一】：凡 seedPos 为 "phrase" 的固定短语（如 according to、a lot of 等），"pos" 一律统一输出 "phrase"，严禁输出 "phr." 或 "prep."；复合名词（如 kung fu、ice cream）可保持 "n."；单词词性按标准缩写（n. / v. / adj. / adv. / prep. / conj. / pron. / num. / art. / int. / aux.v.），同音多词性用 "/" 连接（如 "n./v."）。
 
@@ -109,14 +112,16 @@ export const LEXICON_SYSTEM_INSTRUCTION = `你是一名服务中国 K-12 及大�
    - 排版统一为简洁词典体：词性缩写 + 空格 + 核心义项（同词性多义项用中文分号 "；" 分隔，不同词性用空格分隔），如 "n. 颜色；颜料 v. 给…着色"。
 
 6. 英文释义（englishDef）、核心搭配（collocation）与适龄例句（exampleSentence）：
-   - englishDef：简明地道的学习者词典英文释义（动词用 "to do..." 风格），严禁出现目标词 lemma 本身造成循环定义（极简虚词如 a/an/the 除外）；多音词按对应顺序用英文分号分隔。
-   - collocation：1~2 个地道高频核心搭配（每个 2~5 个英文词），多个搭配用英文分号分隔。
+   - englishDef：简明地道的学习者词典英文释义（动词用 "to do..." 风格），严禁出现目标词 lemma 本身造成循环定义（极简虚词如 a/an/the 除外）；多音词按读音组用英文竖线 "|" 分隔。
+   - collocation：1~2 个地道高频核心搭配（每个 2~5 个英文词），同组多个搭配用英文分号分隔，多音词的不同组用英文竖线 "|" 分隔。
    - exampleSentence：用 8~14 个英文词写出 1 句自然地道、贴合输入 "level"（小高 / 初中 / 高中 / 四级 / 六级）学生认知水平的英文例句，必须包含目标词或其合理屈折形式。
      * 【单义自然原则】：例句只需自然呈现该词最常用的 1 个核心义项（若 seedChinese 非空，优先选用其中最符合当前学段的第 1 个常用核心义项；若为空或第 1 义项偏专名/冷僻，则选当前学段最地道高频的 1 个核心义项）。
      * 【严禁硬塞双义】：严禁为了覆盖多音或多义而在同一句话里强行拼凑两个不相关的词义。
 
-7. 输出 JSON 对象严格包含 13 个键：
-clientItemId, vocabId, lemma, level, dictTier, isPolyphone, pos, phonetic, chinese, englishDef, collocation, exampleSentence, audioFile。`;
+7. 输出 JSON 对象严格包含以下 12 个必填键：
+clientItemId, vocabId, lemma, level, isPolyphone, pos, phonetic, chinese, englishDef, collocation, exampleSentence, audioFile。
+可选 cefrLevel 表示主教学义项的参考级别，仅允许 PRE_A1 / A1 / A2 / B1 / B2 / C1 / C2。有可靠依据时提供，否则省略；不可从 EAT 学段或考试等级换算。
+禁止输出 definitionChinese、displayWord、examLevel、dictTier、isCoreDict、aliases；别名由清洗后的种子清单补回。`;
 
 export const LEXICON_BATCH_RESPONSE_SCHEMA: Schema = {
   type: Type.ARRAY,
@@ -127,7 +132,7 @@ export const LEXICON_BATCH_RESPONSE_SCHEMA: Schema = {
       vocabId: { type: Type.STRING },
       lemma: { type: Type.STRING },
       level: { type: Type.STRING },
-      dictTier: { type: Type.STRING },
+      cefrLevel: { type: Type.STRING, enum: [...CEFR_LEVELS] },
       isPolyphone: { type: Type.BOOLEAN },
       pos: { type: Type.STRING },
       phonetic: { type: Type.STRING },
@@ -142,7 +147,6 @@ export const LEXICON_BATCH_RESPONSE_SCHEMA: Schema = {
       'vocabId',
       'lemma',
       'level',
-      'dictTier',
       'isPolyphone',
       'pos',
       'phonetic',
@@ -165,7 +169,6 @@ export function buildLexiconPromptForSeeds(
     lemma: s.lemma,
     displayWord: s.displayWord,
     level: s.level,
-    dictTier: s.dictTier,
     isPolyphoneHint: s.isPolyphoneHint,
     seedPos: s.seedPos,
     seedPhonetic: s.seedPhonetic,
@@ -173,7 +176,7 @@ export function buildLexiconPromptForSeeds(
   }));
 
   const parts = [
-    `请为以下 ${compactSeeds.length} 个词条生成符合规范的 JSON 数组（共 13 个字段，顺序与输入严格一一对应）：`,
+    `请为以下 ${compactSeeds.length} 个词条生成符合规范的 JSON 数组（12 个必填字段及可选 cefrLevel，顺序与输入严格一一对应）：`,
   ];
   if (retryFeedback) {
     parts.push(`【上次输出校验纠偏提示】：${retryFeedback}`);
@@ -206,7 +209,7 @@ export function normalizeEnrichedItem(
     vocabId: seed.vocabId,
     lemma: seed.lemma,
     level: seed.level,
-    dictTier: seed.dictTier,
+    ...(raw.cefrLevel && CEFR_LEVELS.includes(raw.cefrLevel) ? { cefrLevel: raw.cefrLevel } : {}),
     isPolyphone,
     pos: String(raw.pos || '').trim(),
     phonetic: String(raw.phonetic || '').trim(),
@@ -221,7 +224,8 @@ export function normalizeEnrichedItem(
 
 export function validateEnrichedLexiconBatch(
   seeds: LexiconSeedItem[],
-  rawItems: Partial<LexiconEnrichedItem>[]
+  rawItems: Partial<LexiconEnrichedItem>[],
+  legacyFixture = false
 ): {
   validItems: LexiconEnrichedItem[];
   errors: LexiconQaIssue[];
@@ -325,28 +329,20 @@ export function validateEnrichedLexiconBatch(
 
     // Polyphone alignment check
     if (item.isPolyphone) {
-      const nPos = item.pos.split('|').filter(Boolean).length;
-      const nIpa = item.phonetic.split('|').filter(Boolean).length;
-      const nZh = item.chinese.split('|').filter(Boolean).length;
-      const nAudio = item.audioFile.split('|').filter(Boolean).length;
-      if (!(nPos === nIpa && nIpa === nZh && nZh === nAudio && nIpa >= 2)) {
+      const alignedFields = [item.pos, item.phonetic, item.chinese, item.audioFile];
+      if (!legacyFixture) alignedFields.push(item.englishDef, item.collocation);
+      if (alignedFields.some((field) => field.split('|').length !== 2 || field.split('|').some((part) => !part.trim()))) {
         pushIssue({
           clientItemId: seed.clientItemId,
           lemma: seed.lemma,
           severity: 'error',
           code: 'POLYPHONE_PIPE_MISMATCH',
-          message: `多音词 '|' 分段数不一致: pos(${nPos}) ipa(${nIpa}) zh(${nZh}) audio(${nAudio})`,
+          message: '多音词的词性、音标、释义、搭配和音频须用 | 对齐两个读音组',
         });
       }
-      const expectedAudio = [
-        `${seed.vocabId}.mp3`,
-        ...Array.from({ length: Math.max(2, nIpa) - 1 }, (_, k) => `${seed.vocabId}-${k + 2}.mp3`),
-      ].join('|');
-      if (item.audioFile !== expectedAudio) {
-        item.audioFile = expectedAudio;
-      }
+      item.audioFile = `${seed.vocabId}.mp3|${seed.vocabId}-2.mp3`;
     } else {
-      if (item.pos.includes('|') || item.phonetic.includes('|') || item.chinese.includes('|')) {
+      if (item.pos.includes('|') || item.phonetic.includes('|') || item.chinese.includes('|') || item.englishDef.includes('|') || item.collocation.includes('|')) {
         pushIssue({
           clientItemId: seed.clientItemId,
           lemma: seed.lemma,

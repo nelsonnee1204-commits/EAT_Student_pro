@@ -11,10 +11,7 @@
 
 ## 一、已拍板的业务与数据口径
 
-1. **核心底座覆盖范围（全学段 7,071 词纳入 Core）**：
-   - 将 **`小高`（495）、`初中`（1,106）、`高中`（1,498）、`四级`（1,787）与`六级`（2,185）全部 7,071 个去重词条**统一标为 **`dict_tier = 'core'`、`is_core_dict = true`**，共同进入前端本地离线 `dict_core.json.gz`。
-   - **依据**：文本扩展仅增大 `dict_core.json.gz` 约 ~250KB（全包控制在 ~750–850KB），但学生端 L2 本地查词可一步覆盖小学至六级全学段；**音频不会全量预下载**，而是继续严格按“课程 L1 预热 + 点词 L2 按需懒缓存 + L3 实时补充”调度。
-   - **扩展层留白**：`dict_tier = 'extended'`（`is_core_dict = false`）专门用于承接后续**教案超纲新词/长尾划词（`ai_lookup`）**与待筛选低频短语；高频实用短语可由教研按需晋升 `core`。
+1. **核心底座覆盖范围**：7,071 是本批清洗词条总数。新增词由 Backend 按 `level` 初始化 `is_core_dict`：小高、初中、高中、四级为 `true`，六级、扩展为 `false`。重复导入保留已有人工设置。只有已发布且 `is_core_dict = true` 的词进入离线快照。
 2. **英美拼写变体统一口径（12 组以美式为主词）**：
    - 凡原表形如 `colour (color)`、`apologise (apologize)` 的英美双拼条目，一律**以美式拼写为主词 `lemma`**，将英式拼写提取为别名（`vocab_irregular_forms.form_type = 'alias'`）。
 3. **大小写专名碰撞口径（4 组小写合并）**：
@@ -117,8 +114,8 @@ export interface NormalizedSeedEntry {
   seedChinese: string;         // 原表中文合并锚点（4 组专名带 [China] 标记）
   level: '小高' | '初中' | '高中' | '四级' | '六级' | '雅思';
   examLevel: string;           // '四级' | '六级' | ''
-  dictTier: 'core';            // V1.0 已定全量 7,071 词为 'core'
-  isCoreDict: true;            // 全部纳入 dict_core.json.gz 离线底座
+  dictTier: 'core';            // 历史种子元数据，生成与导入时忽略
+  isCoreDict: true;            // 历史种子元数据，生成与导入时忽略
   isPolyphoneHint: boolean;    // 是否为同形异音候选/单行多音预警词
   aliases: string[];           // 安全无冲突别名，待写 vocab_irregular_forms(alias)
   sourceTag: string;           // 如 '四级原表+课标补充'
@@ -139,7 +136,8 @@ export interface NormalizedSeedEntry {
 | `seedChinese` → LLM 规范排版 | `vocab_lexicon.chinese` | 不丢失原表核心义项 |
 | LLM 产出 | `english_def` / `collocation` / `example_sentence` | 严格匹配原形与对应学段难度 |
 | `level` | `vocab_lexicon.level` | 合并词继承最早学段 |
-| `'core'` / `true` | `vocab_lexicon.dict_tier` / `is_core_dict` | 7,071 词全量为 Core |
+| 导入程序按 `level` 推导 | `vocab_lexicon.is_core_dict` | 新增词初始化，重复导入保留已有人工设置 |
+| `cefrLevel`（可选） | `vocab_lexicon.cefr_level`（拟新增） | 仅接受审核后的主教学义项级别 |
 | `isPolyphoneHint` → LLM 核定 | `vocab_lexicon.is_polyphone` / `audio_file` | `voc_xxx.mp3` 或 `voc_lead.mp3\|voc_lead-2.mp3` |
 | 初始置 `'draft'` / `'pending'` | `vocab_lexicon.review_status` / `audio_status` | 等审校与 TTS 补音后再置 `approved` 并同步 OSS |
-| `aliases[]` | `vocab_irregular_forms (surface_form, lemma, form_type='alias')` | `ON CONFLICT (surface_form) DO NOTHING` |
+| `aliases[]` | `vocab_irregular_forms (surface_form, lemma, form_type='alias')` | 相同映射幂等，映射冲突报错并交教研审核 |

@@ -7,6 +7,15 @@
 
 ---
 
+## 分卷与导入 JSON 契约 v2.1
+
+- `npm run lexicon:enrich -- --volume=A01` 使用 v2.1 提示词和校验。分卷保存 `clientItemId` 与词条字段，供断点续跑及追溯。现有完成卷可用 `npm run lexicon:merge` 重新导出，无需再次生成。
+- 分卷和合并包均不输出 `definitionChinese`、`displayWord`、`examLevel`、`dictTier`、`isCoreDict`。源清单保留原始拼写与考试级别。合并包移除 `clientItemId`，从种子清单补回 `aliases`。
+- `cefrLevel` 可选，表示主教学义项的参考级别，允许 `PRE_A1 / A1 / A2 / B1 / B2 / C1 / C2`。生成建议需在入库前审核，无依据时省略。
+- 多音词只支持两个读音，`pos`、`phonetic`、`chinese`、`englishDef`、`collocation`、`audioFile` 必须按两个读音组用英文竖线对齐。
+- Backend 导入程序负责来源、别名和快照资格。预置词来源为 `syllabus_init`，保留首次来源。新增词根据 `level` 初始化 `is_core_dict`，小高、初中、高中、四级为 `true`，六级、扩展为 `false`。重复导入保留人工设置，未知学段在预检报错。别名写入 `vocab_irregular_forms`。学生快照只包含已发布且有核心快照资格的词。
+- 正式入库依赖 Backend 补齐上述导入规则及可空的 `cefr_level` 列。按审核批次从 RDS 调度缺失词音，试听通过后再增量发布到 OSS。
+
 ## 一、《词表_EAT_核心字典词.csv》实测体检与预处理规范
 
 基于对 `词表_EAT_核心字典词.csv` 的全量扫描，当前原始数据特征如下：
@@ -15,7 +24,7 @@
 |---|---|---|
 | 原始总行数 | **7,158 行** | 导入前在预处理阶段按规范清洗、并合并同形词与英美变体 |
 | 小写去重后唯一 `lemma` | **7,083 词**（合并 12 组英美变体后为 **7,071 词**） | 严格对齐 Backend `vocab_lexicon.lemma` UNIQUE 约束 |
-| `小高 / 初中 / 高中 / 四级 / 六级` 全量 | **7,071 词**（495 / 1,106 / 1,498 / 1,787 / 2,185） | **已确认全部设为 `dict_tier = 'core'`、`is_core_dict = true`**，一次覆盖小学至六级（`dict_core.json.gz` 仅约 750–850KB，音频按需加载）；`extended` 留给教案超纲新词与长尾 `ai_lookup` |
+| `小高 / 初中 / 高中 / 四级 / 六级` 全量 | **7,071 词**（495 / 1,106 / 1,498 / 1,787 / 2,185） | 小高至四级 4,886 词默认纳入已发布核心快照，六级 2,185 词默认保留为在线词条 |
 | `同形序号 > 1` 的重复词组 | **72 组** | **入库前必须按 `lemma` 预聚合为 1 条记录**，并核查原有音标错误（如 `wind`、`row`、`present`、`lead`、`content`、`object`） |
 | 缺失字段现状 | 缺音标 **2,610 行**（六级新增 2,379、课标补充 160、四级原表 71）；缺中文 **160 行**（全为课标补充）；**全部 7,158 行缺 `english_def` / `collocation` / `example_sentence`** | CSV 已有音标/释义作为「保留锚点」，其余全部由 LLM 结构化补全 |
 | 特殊符号与大小写专名 | 非纯字母/连字符词形 **32 条**（含 12 组英美变体、7 条缩略注释、标点与短语）；首字母大写专名 66 条（含 4 组大小写碰撞）；另含老式 DJ 音标 `∫` | 执行确定性规则清洗（美式为主词、英式/缩略提取为 `aliases[]` 写 `vocab_irregular_forms`） |
@@ -78,14 +87,10 @@ export interface BatchLexiconInputItem {
   rawWord: string;                // CSV 原始词形（如 "colour (color)"）
   lemma: string;                  // 清洗后规范小写原形（如 "colour"）
   vocabId?: string;               // 规范 ID，缺省时后端按 `voc_${snakeCase(lemma)}` 生成
-  displayWord?: string;           // 展示词形（如 "AI"、"China"、"o'clock"）
   seedPos?: string;               // CSV 已有或预聚合词性（多个可用 ';' 或 '|' 提示）
   seedPhonetic?: string;          // CSV 已有音标（作为 Gemini 参考锚点，非空时优先保留语义）
   seedChinese?: string;           // CSV 已有中文释义（作为 Gemini 校准锚点）
-  level?: '小高' | '初中' | '高中' | '四级' | '六级' | '雅思';
-  examLevel?: string;             // '四级' | '六级' | ''
-  dictTier?: 'core' | 'extended'; // 默认规则：核心大纲 7,071 词（含六级）均为 'core'；教案超纲词/长尾查词为 'extended'
-  isCoreDict?: boolean;           // 与 dictTier 一致：core -> true, extended -> false
+  level?: '小高' | '初中' | '高中' | '四级' | '六级' | '扩展';
   isPolyphoneHint?: boolean;      // 前端预检标出的多音嫌疑标记
   aliases?: string[];             // 预处理拆出的美式变体/缩略别名 -> 写入 vocab_irregular_forms(alias)
   sourceTag?: string;             // 如 'syllabus_init'
@@ -174,8 +179,7 @@ export interface BatchLexiconGeneratedPayload {
   collocation: string;
   exampleSentence: string;
   level: string;
-  dictTier: 'core' | 'extended';
-  isCoreDict: boolean;
+  cefrLevel?: 'PRE_A1' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
   isPolyphone: boolean;
   audioFile: string;
   aliases: string[];
@@ -326,10 +330,10 @@ export interface BatchLexiconItemResult {
 在现有 `TeacherWorkbenchView`（文章管理 / 课程管理 / 教案审核）旁新增第四个主模块 **「系统词典」（`subView = 'lexicon'`）**，内部包含 **三个协同标签页**：
 
 #### Tab 1：词库总览与精审列表（对应已上线 `GET / PUT / regenerate-audio / audio`）
-- **多维筛选条**：搜索词形/中文、`dictTier` (`core` / `extended`)、`level`（小高/初中/高中/四级/六级）、`reviewStatus` (`draft` / `approved`)、`audioStatus` (`pending` / `ready` / `failed`)、`unsyncedOss`（待同步 OSS）、`isPolyphone`（仅看多音词）、`batchJobId`（按某次批量建词任务过滤）。
+- **多维筛选条**：搜索词形/中文、核心快照资格（`isCoreDict`，工作台状态）、`level`（小高/初中/高中/四级/六级）、`reviewStatus` (`draft` / `approved`)、`audioStatus` (`pending` / `ready` / `failed`)、`unsyncedOss`（待同步 OSS）、`isPolyphone`（仅看多音词）、`batchJobId`（按某次批量建词任务过滤）。
 - **列表核心列**：词条 `lemma` + `vocab_id`、分层徽标（`Core` / `Extended` + `level`）、音标与多音标签、中文释义、音频试听按钮（**直连 `GET /api/workbench/lexicon/:vocabId/audio` 试听 DB 最新草稿，多音词提供 🔊1 / 🔊2 两个试听键**）、审校状态、OSS 同步状态（已同步 `v3` / 草稿待发布）。
 - **右侧/弹窗精审抽屉（Detail Editor）**：
-  - 编辑 `pos`、`phonetic`、`chinese`、`englishDef`、`collocation`、`exampleSentence`、`dictTier`、`isCoreDict`；
+  - 编辑 `pos`、`phonetic`、`chinese`、`englishDef`、`collocation`、`exampleSentence`、`cefrLevel`、`isCoreDict`（工作台维护）；
   - **多音词开关编辑器**：开启 `isPolyphone` 后切换为结构化多行表（第 1 音 / 第 2 音），自动校验并用 `|` 拼接各字段长度是否严格相等；
   - **独立草稿重录与上传**：点击「重调 TTS」或上传本地 `.mp3`，写入 DB 草稿并立即用草稿试听流验证，确认无误再保存；
   - **乐观锁提示**：提交带 `expectedRowVersion`，若遇到 HTTP `409` 提示「该词条已被其他教研更新，请刷新后合并」。

@@ -1,24 +1,24 @@
 {
   "schemaVersion": "2.0",
   "outputLayout": "by-letter-only (max 150 words/volume, pure JSON array)",
-  "promptVersion": "v2.0",
-  "generatedAt": "2026-12-06T11:25:55.039Z",
+  "promptVersion": "v2.1",
+  "generatedAt": "2026-12-07T12:10:37.756Z",
   "volumeMaxWords": 150,
   "apiCallBatchSize": 25,
   "dailyTargetWords": 1800,
   "totalSeeds": 7071,
   "totalVolumes": 62,
-  "completedVolumes": 0,
-  "completedWords": 0,
+  "completedVolumes": 1,
+  "completedWords": 150,
   "days": [
     {
       "dayIndex": 1,
       "volumeRange": "A01..D03",
       "wordRange": "0001-1932",
       "totalVolumes": 15,
-      "completedVolumes": 0,
+      "completedVolumes": 1,
       "totalWords": 1932,
-      "completedWords": 0
+      "completedWords": 150
     },
     {
       "dayIndex": 2,
@@ -59,9 +59,17 @@
       "firstLemma": "a",
       "lastLemma": "aggressive",
       "filename": "A01_0001-0150.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen",
+      "updatedAt": "2026-12-06T13:18:51.917Z",
+      "usage": {
+        "inputTokens": 29355,
+        "outputTokens": 26019,
+        "totalTokens": 61778
+      }
     },
     {
       "volumeId": "A02",

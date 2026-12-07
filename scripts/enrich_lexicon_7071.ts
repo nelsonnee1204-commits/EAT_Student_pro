@@ -124,8 +124,14 @@ async function readVolumeItemsSafe(filename: string): Promise<LexiconEnrichedIte
   const fullPath = path.join(BY_LETTER_DIR, filename);
   try {
     const text = await fs.readFile(fullPath, 'utf8');
-    const parsed = JSON.parse(text);
-    return Array.isArray(parsed) ? (parsed as LexiconEnrichedItem[]) : [];
+    const parsed: Array<LexiconEnrichedItem & Record<string, unknown>> = JSON.parse(text);
+    if (!Array.isArray(parsed)) return [];
+    for (const item of parsed) {
+      for (const key of ['definitionChinese', 'displayWord', 'examLevel', 'dictTier', 'isCoreDict']) {
+        delete item[key];
+      }
+    }
+    return parsed;
   } catch {
     return [];
   }
@@ -319,18 +325,14 @@ async function mergeOutputs(
     return {
       vocabId: item.vocabId,
       lemma: item.lemma,
-      displayWord: seed?.displayWord || item.lemma,
       pos: item.pos,
       phonetic: item.phonetic,
       chinese: item.chinese,
-      definitionChinese: item.chinese,
       englishDef: item.englishDef,
       collocation: item.collocation,
       exampleSentence: item.exampleSentence,
       level: item.level,
-      examLevel: seed?.examLevel || '',
-      dictTier: item.dictTier,
-      isCoreDict: true,
+      ...(item.cefrLevel ? { cefrLevel: item.cefrLevel } : {}),
       isPolyphone: item.isPolyphone,
       audioFile: item.audioFile,
       aliases: seed?.aliases || [],
@@ -354,7 +356,8 @@ async function runQaSelfCheckOnEvalFixture(seeds: LexiconSeedItem[]): Promise<vo
   const h2Items = JSON.parse(clean) as LexiconEnrichedItem[];
   const seedById = new Map(seeds.map((s) => [s.clientItemId, s]));
   const matchedSeeds = h2Items.map((it) => seedById.get(it.clientItemId)!).filter(Boolean);
-  const qa = validateEnrichedLexiconBatch(matchedSeeds, h2Items);
+  // The historical evaluation fixture predates two-group fields in prompt v2.1.
+  const qa = validateEnrichedLexiconBatch(matchedSeeds, h2Items, true);
   console.log(
     `[qa-selfcheck] hydrogen-2 40词验证: valid=${qa.validItems.length}/${matchedSeeds.length}, errors=${qa.errors.length}, warnings=${qa.warnings.length}`
   );
@@ -403,16 +406,6 @@ async function main() {
   const force = Boolean(args.has('force'));
   const retryFailedOnly = Boolean(args.has('retry-failed'));
 
-  const providerStatus = listLlmProviderStatuses().find((p) => p.provider === provider);
-  if (!providerStatus?.configured) {
-    console.error(
-      `\n❌ 尚未检测到 [${provider}] 的 API 密钥。请在项目根目录 .env（或 AI Studio Secrets）中设置 GEMINI_API_KEY 后重试。\n`
-    );
-    printStatusSummary(plans);
-    process.exitCode = 1;
-    return;
-  }
-
   let targetPlans: VolumePlanEntry[] = [];
   if (retryFailedOnly) {
     targetPlans = plans.filter((p) => p.status !== 'completed');
@@ -448,6 +441,16 @@ async function main() {
   if (targetPlans.length === 0) {
     console.log('✅ 目标范围内所有分卷均已完成，无需重复调用 API。可用 --merge 合并导出总包。');
     printStatusSummary(plans);
+    return;
+  }
+
+  const providerStatus = listLlmProviderStatuses().find((p) => p.provider === provider);
+  if (!providerStatus?.configured) {
+    console.error(
+      `\n❌ 尚未检测到 [${provider}] 的 API 密钥。请在项目根目录 .env（或 AI Studio Secrets）中设置 GEMINI_API_KEY 后重试。\n`
+    );
+    printStatusSummary(plans);
+    process.exitCode = 1;
     return;
   }
 
