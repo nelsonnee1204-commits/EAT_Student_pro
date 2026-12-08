@@ -159,6 +159,7 @@ export const HeaderNav: React.FC<HeaderNavProps> = ({
   const workbenchSubMenuItems: { id: WorkbenchSubView; label: string; title: string }[] = [
     { id: 'articles', label: 'Articles 教案库', title: 'Articles 教案库列表、详情主页、8 资源与 OSS 交付' },
     { id: 'courses', label: 'Courses 课程管理', title: 'Courses 新建课程、排课顺序、阶段与教案关联管理' },
+    { id: 'lexicon', label: '云字典', title: '云字典批量建词预检、原表对照审校、词音试听与 OSS 快照发布' },
     { id: 'audit', label: '时间轴审计 (本地原型)', title: '本地教案时间轴审计与系统设计 V2.0 文档下载' },
   ];
 

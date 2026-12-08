@@ -18,6 +18,7 @@ import { ArticleDetailView } from './ArticleDetailView';
 import { CoursesListView } from './CoursesListView';
 import { CourseDetailView } from './CourseDetailView';
 import { TeacherReviewView } from '../views/TeacherReviewView';
+import { LexiconWorkbenchView } from './lexicon/LexiconWorkbenchView';
 
 interface TeacherWorkbenchViewProps {
   theme: ThemeStyle;
@@ -155,6 +156,8 @@ export const TeacherWorkbenchView: React.FC<TeacherWorkbenchViewProps> = ({
       <div className="workbench-scroll min-h-0 min-w-0 flex-1 overflow-y-auto">
         {subView === 'audit' ? (
           <TeacherReviewView theme={theme} device={device} onNavigateView={onNavigateView} />
+        ) : subView === 'lexicon' ? (
+          <LexiconWorkbenchView theme={theme} />
         ) : subView === 'articles' ? (
           selectedArticleId ? (
             <ArticleDetailView

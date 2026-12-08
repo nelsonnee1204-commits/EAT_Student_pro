@@ -24,7 +24,7 @@ export type ReadingSubView = 'article' | 'difficult' | 'structure' | 'quiz'; // 
 export type VocabSubView = 'learn' | 'autoFlash' | 'spaced' | 'quiz' | 'expansion';
 export type ListeningSubView = 'fill' | 'spell'; // 填空 (fill) | 拼写 (spell)
 export type WritingSubView = 'patterns' | 'structure'; // 句型仿写 (patterns) | 结构仿写 (structure)
-export type WorkbenchSubView = 'articles' | 'courses' | 'audit'; // Articles 教案库 | Courses 课程管理 | 本地时间轴审计
+export type WorkbenchSubView = 'articles' | 'courses' | 'lexicon' | 'audit'; // Articles 教案库 | Courses 课程管理 | 云字典 | 本地时间轴审计
 
 export interface SemanticMark {
   type: 'vocab' | 'phrase' | 'pattern' | 'blank';

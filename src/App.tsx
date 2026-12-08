@@ -52,7 +52,8 @@ function readInitialUrlFlags(): { isWorkbenchUrl: boolean; workbenchSub: Workben
     const sub = params.get('sub');
     return {
       isWorkbenchUrl: view === 'workbench',
-      workbenchSub: sub === 'courses' || sub === 'audit' ? sub : 'articles',
+      workbenchSub:
+        sub === 'courses' || sub === 'lexicon' || sub === 'audit' ? sub : 'articles',
     };
   } catch {
     return { isWorkbenchUrl: false, workbenchSub: 'articles' };
@@ -251,7 +252,9 @@ export default function App() {
 
   const handleEnterWorkbench = () => {
     if (!canManageLessons(session)) return;
-    if (session?.mode === 'offline_demo') setWorkbenchSubView('audit');
+    if (session?.mode === 'offline_demo' && workbenchSubView !== 'lexicon' && workbenchSubView !== 'audit') {
+      setWorkbenchSubView('lexicon');
+    }
     speechEngine.stop();
     audioEngine.clearPlaybackCache();
     setActiveView('workbench');
@@ -264,7 +267,9 @@ export default function App() {
 
   const handleNavigateView = (view: ActiveView) => {
     if ((view === 'review' || view === 'workbench') && !canManageLessons(session)) return;
-    if (view === 'workbench' && session?.mode === 'offline_demo') setWorkbenchSubView('audit');
+    if (view === 'workbench' && session?.mode === 'offline_demo' && workbenchSubView !== 'lexicon' && workbenchSubView !== 'audit') {
+      setWorkbenchSubView('lexicon');
+    }
     if (view !== 'workbench') {
       clearWorkbenchUrlParams();
     }
@@ -377,8 +382,8 @@ export default function App() {
                   <TeacherWorkbenchView
                     theme={theme}
                     device={device}
-                    subView={session.mode === 'offline_demo' ? 'audit' : workbenchSubView}
-                    onSubViewChange={session.mode === 'offline_demo' ? () => undefined : setWorkbenchSubView}
+                    subView={workbenchSubView}
+                    onSubViewChange={setWorkbenchSubView}
                     onNavigateView={handleNavigateView}
                   />
                 )

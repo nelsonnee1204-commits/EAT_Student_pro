@@ -7,6 +7,7 @@ import 'dotenv/config';
 import express from 'express';
 import type { Request, Response } from 'express';
 import path from 'node:path';
+import { promises as fs } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer } from 'vite';
 import crypto from 'node:crypto';
@@ -23,6 +24,7 @@ import {
 } from './server/lessonGenerator.ts';
 import { createTrainingRouter } from './server/trainingRouter.ts';
 import { translateDictionaryEntry } from './server/dictionaryTranslator.ts';
+import { getAzureTtsStatus, synthesizeWithAzureTts } from './server/azureTtsClient.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -101,6 +103,135 @@ async function startServer() {
       ok: true,
       geminiConfigured: hasGeminiApiKey(),
     });
+  });
+
+  app.get('/api/local-lexicon/manifest', async (_req: Request, res: Response) => {
+    try {
+      const manifestPath = path.resolve(__dirname, 'dataset', 'lexicon-output', 'lexicon_batch_manifest.json');
+      const raw = await fs.readFile(manifestPath, 'utf8');
+      res.json(JSON.parse(raw));
+    } catch (err) {
+      res.status(404).json({
+        error: err instanceof Error ? err.message : '未找到本地 dataset/lexicon-output/lexicon_batch_manifest.json',
+      });
+    }
+  });
+
+  app.get('/api/local-lexicon/volume/:volumeId', async (req: Request, res: Response) => {
+    try {
+      const volumeId = String(req.params.volumeId || '').trim().toUpperCase();
+      if (!/^(?:SYLLABUS|[A-Z]{1,5}\d{2})$/.test(volumeId)) {
+        res.status(400).json({ error: '无效分卷标识，仅支持 A01/A02 或 SYLLABUS。' });
+        return;
+      }
+
+      const outputRoot = path.resolve(__dirname, 'dataset', 'lexicon-output');
+      const seedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_core_seed_7071.json');
+      const seedPayload = JSON.parse(await fs.readFile(seedPath, 'utf8')) as {
+        items: Array<Record<string, unknown>>;
+      };
+      const seedByClientId = new Map(seedPayload.items.map((s) => [String(s.clientItemId), s]));
+      const seedByVocabId = new Map(seedPayload.items.map((s) => [String(s.vocabId), s]));
+
+      let chunkItems: Array<Record<string, unknown>> = [];
+      let syllabusItems: Array<Record<string, unknown>> = [];
+      let filename = '';
+
+      if (volumeId === 'SYLLABUS') {
+        filename = 'eat_lexicon_core_7071.syllabus.json';
+        syllabusItems = JSON.parse(await fs.readFile(path.join(outputRoot, filename), 'utf8'));
+      } else {
+        const manifest = JSON.parse(
+          await fs.readFile(path.join(outputRoot, 'lexicon_batch_manifest.json'), 'utf8')
+        ) as { volumes?: Array<{ volumeId: string; filename: string }> };
+        const vol = (manifest.volumes || []).find((v) => v.volumeId === volumeId);
+        if (!vol) {
+          res.status(404).json({ error: `分卷 ${volumeId} 不存在于清单中。` });
+          return;
+        }
+        filename = vol.filename;
+        chunkItems = JSON.parse(
+          await fs.readFile(path.join(outputRoot, 'by-letter', filename), 'utf8')
+        );
+        // Also try matching entries from syllabus file
+        try {
+          const allSyl = JSON.parse(
+            await fs.readFile(path.join(outputRoot, 'eat_lexicon_core_7071.syllabus.json'), 'utf8')
+          ) as Array<Record<string, unknown>>;
+          const sylByVocab = new Map(allSyl.map((item) => [String(item.vocabId), item]));
+          syllabusItems = chunkItems.map((c) => {
+            const matched = sylByVocab.get(String(c.vocabId));
+            if (matched) return matched;
+            const s = seedByVocabId.get(String(c.vocabId));
+            const copy = { ...c };
+            delete copy.clientItemId;
+            return { ...copy, aliases: Array.isArray(s?.aliases) ? s.aliases : [] };
+          });
+        } catch {
+          syllabusItems = [];
+        }
+      }
+
+      const sourceList = chunkItems.length > 0 ? chunkItems : syllabusItems;
+      const seedProvenance = sourceList
+        .map((it) => {
+          const s =
+            (it.clientItemId ? seedByClientId.get(String(it.clientItemId)) : undefined) ||
+            seedByVocabId.get(String(it.vocabId));
+          if (!s) return null;
+          return {
+            clientItemId: s.clientItemId,
+            vocabId: s.vocabId,
+            lemma: s.lemma,
+            rawWord: s.rawWord,
+            displayWord: s.displayWord,
+            seedPos: s.seedPos,
+            seedPhonetic: s.seedPhonetic,
+            seedChinese: s.seedChinese,
+            level: s.level,
+            aliases: Array.isArray(s.aliases) ? s.aliases : [],
+            sourceTag: s.sourceTag || '',
+            sourceRowNumbers: Array.isArray(s.sourceRowNumbers) ? s.sourceRowNumbers : [],
+            isPolyphoneHint: Boolean(s.isPolyphoneHint),
+          };
+        })
+        .filter(Boolean);
+
+      res.json({
+        volumeId,
+        filename,
+        chunkItems,
+        syllabusItems,
+        seedProvenance,
+      });
+    } catch (err) {
+      res.status(404).json({
+        error: err instanceof Error ? err.message : '读取本地分卷文件失败',
+      });
+    }
+  });
+
+  app.get('/api/local-lexicon/azure-tts/status', (_req: Request, res: Response) => {
+    res.json(getAzureTtsStatus());
+  });
+
+  app.post('/api/local-lexicon/azure-tts/synthesize', async (req: Request, res: Response) => {
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const result = await synthesizeWithAzureTts({
+        text: typeof body.text === 'string' ? body.text : '',
+        ipa: typeof body.ipa === 'string' ? body.ipa : undefined,
+        voiceName: typeof body.voiceName === 'string' ? body.voiceName : undefined,
+        region: typeof body.region === 'string' ? body.region : undefined,
+        proxyUrl: typeof body.proxyUrl === 'string' ? body.proxyUrl : undefined,
+        usePhoneme: Boolean(body.usePhoneme),
+      });
+      res.json(result);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const status = message.includes('AZURE_SPEECH_KEY') ? 503 : 400;
+      res.status(status).json({ error: message });
+    }
   });
 
   app.use('/api/training', createTrainingRouter(__dirname));
