@@ -960,9 +960,8 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
   ): Promise<{ source: 'backend-rds' | 'mock-tts'; detail: string }> => {
     if (dataSource === 'backend') {
       const cleanBase = api.getBaseUrl().replace(/\/+$/, '');
-      const url = `${cleanBase}/api/workbench/lexicon/${encodeURIComponent(vocabId)}/audio${
-        pron === 2 ? '?pron=2' : ''
-      }&_t=${Date.now()}`;
+      const query = pron === 2 ? `?pron=2&_t=${Date.now()}` : `?_t=${Date.now()}`;
+      const url = `${cleanBase}/api/workbench/lexicon/${encodeURIComponent(vocabId)}/audio${query}`;
       const resp = await fetch(url, {
         headers: {
           'x-eat-auth-uid': api.getAuthUid().trim(),
@@ -1069,15 +1068,35 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     viaProxy: boolean;
   }> => {
     const prefs = getAzureTtsPrefs();
-    const res = await fetch('/api/local-lexicon/azure-tts/synthesize', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...params,
-        voiceName: params.voiceName || prefs.voiceName,
-        proxyUrl: params.proxyUrl !== undefined ? params.proxyUrl : prefs.proxyUrl,
-      }),
+    const requestBody = JSON.stringify({
+      ...params,
+      voiceName: params.voiceName || prefs.voiceName,
+      proxyUrl: params.proxyUrl !== undefined ? params.proxyUrl : prefs.proxyUrl,
     });
+
+    let res: Response | null = null;
+    let lastNetworkErr: unknown = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        res = await fetch('/api/local-lexicon/azure-tts/synthesize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: requestBody,
+        });
+        break;
+      } catch (err) {
+        lastNetworkErr = err;
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 400));
+        }
+      }
+    }
+    if (!res) {
+      const detail = lastNetworkErr instanceof Error ? lastNetworkErr.message : String(lastNetworkErr);
+      throw new Error(
+        `连接本地代理 TTS 服务失败 (${detail})：请确认本地 npm run dev 仍在运行且网络代理可用。`
+      );
+    }
     const ct = res.headers.get('content-type') || '';
     if (!ct.includes('application/json')) {
       throw new Error('当前运行环境未挂载本地 Node 服务端，请在本地运行 npm run dev 使用代理 TTS。');
@@ -1676,6 +1695,8 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
       const mode = options.mode || 'local_azure_proxy';
       let ready = 0;
       let failed = 0;
+      let consecutiveLocalConnFailures = 0;
+      const MAX_CONSECUTIVE_LOCAL_CONN_FAILURES = 5;
       const errors: Array<{ vocabId: string; message: string }> = [];
 
       for (let idx = 0; idx < targetItems.length; idx++) {
@@ -1706,10 +1727,19 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
             }
           }
           ready += 1;
+          consecutiveLocalConnFailures = 0;
         } catch (err) {
           failed += 1;
           stepError = err instanceof Error ? err.message : String(err);
           errors.push({ vocabId: item.vocabId, message: stepError });
+          if (
+            mode === 'local_azure_proxy' &&
+            /连接本地代理 TTS 服务失败|Load failed|Failed to fetch/i.test(stepError)
+          ) {
+            consecutiveLocalConnFailures += 1;
+          } else {
+            consecutiveLocalConnFailures = 0;
+          }
         }
 
         options.onProgress?.({
@@ -1720,8 +1750,23 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
           currentLemma: item.lemma,
           ...(stepError ? { lastError: stepError } : {}),
         });
+
+        if (consecutiveLocalConnFailures >= MAX_CONSECUTIVE_LOCAL_CONN_FAILURES) {
+          const remaining = targetItems.length - (idx + 1);
+          if (remaining > 0) {
+            errors.push({
+              vocabId: 'circuit_breaker',
+              message: `连续 ${MAX_CONSECUTIVE_LOCAL_CONN_FAILURES} 次连接本地代理服务失败，已提前中止剩余 ${remaining} 词，请检查 npm run dev 与代理后重试。`,
+            });
+          }
+          break;
+        }
+
+        if (mode === 'local_azure_proxy' && idx + 1 < targetItems.length) {
+          await new Promise((r) => setTimeout(r, 150));
+        }
       }
-      return { processed: targetItems.length, ready, failed, errors };
+      return { processed: ready + failed, ready, failed, errors };
     }
 
     const targets = mockState.items.filter((it) => {

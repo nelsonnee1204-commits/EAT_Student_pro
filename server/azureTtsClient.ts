@@ -148,6 +148,18 @@ function postHttpsDirect(params: {
   timeoutMs: number;
 }): Promise<{ status: number; buffer: Buffer }> {
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const done = (result: { status: number; buffer: Buffer }) => {
+      if (settled) return;
+      settled = true;
+      resolve(result);
+    };
+    const fail = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
+
     const req = https.request(
       {
         hostname: params.hostname,
@@ -159,15 +171,16 @@ function postHttpsDirect(params: {
       (res) => {
         const chunks: Buffer[] = [];
         res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('error', (err) => fail(err));
         res.on('end', () => {
-          resolve({ status: res.statusCode || 500, buffer: Buffer.concat(chunks) });
+          done({ status: res.statusCode || 500, buffer: Buffer.concat(chunks) });
         });
       }
     );
     req.setTimeout(params.timeoutMs, () => {
       req.destroy(new Error('Azure TTS 直连请求超时'));
     });
-    req.on('error', reject);
+    req.on('error', (err) => fail(err));
     req.write(params.body);
     req.end();
   });
@@ -195,9 +208,22 @@ function postHttpsViaHttpProxy(params: {
     }
 
     let settled = false;
+    let rawSocket: import('node:net').Socket | null = null;
+    let activeTlsSocket: tls.TLSSocket | null = null;
+
+    const cleanupSockets = () => {
+      if (activeTlsSocket && !activeTlsSocket.destroyed) {
+        activeTlsSocket.destroy();
+      }
+      if (rawSocket && !rawSocket.destroyed) {
+        rawSocket.destroy();
+      }
+    };
+
     const fail = (err: Error) => {
       if (settled) return;
       settled = true;
+      cleanupSockets();
       reject(err);
     };
 
@@ -219,8 +245,12 @@ function postHttpsViaHttpProxy(params: {
     });
 
     connectReq.on('connect', (res, socket) => {
+      rawSocket = socket;
+      socket.on('error', (err) => {
+        fail(new Error(`代理隧道 TCP 连接异常 (${proxy.hostname}:${proxyPort})：${err.message}`));
+      });
+
       if (res.statusCode !== 200) {
-        socket.destroy();
         fail(new Error(`代理握手失败 (HTTP ${res.statusCode})`));
         return;
       }
@@ -228,6 +258,10 @@ function postHttpsViaHttpProxy(params: {
       const tlsSocket = tls.connect({
         socket,
         servername: params.targetHost,
+      });
+      activeTlsSocket = tlsSocket;
+      tlsSocket.on('error', (err) => {
+        fail(new Error(`经代理建立 TLS 连接失败：${err.message}`));
       });
 
       const httpsReq = https.request(
@@ -243,6 +277,9 @@ function postHttpsViaHttpProxy(params: {
         (targetRes) => {
           const chunks: Buffer[] = [];
           targetRes.on('data', (chunk: Buffer) => chunks.push(chunk));
+          targetRes.on('error', (err) => {
+            fail(new Error(`经代理读取 Azure TTS 响应失败：${err.message}`));
+          });
           targetRes.on('end', () => {
             if (settled) return;
             settled = true;
@@ -323,14 +360,14 @@ export async function synthesizeWithAzureTts(
             targetPath,
             headers,
             body: ssml,
-            timeoutMs: 20_000,
+            timeoutMs: 12_000,
           })
         : await postHttpsDirect({
             hostname: targetHost,
             path: targetPath,
             headers,
             body: ssml,
-            timeoutMs: 20_000,
+            timeoutMs: 12_000,
           });
 
       if (resp.status >= 200 && resp.status < 300) {
