@@ -21,6 +21,7 @@ import {
 import { defaultApiClient, EatApiClient } from './apiClient';
 import { computeSha256Hex } from '../utils/workbenchExport';
 import { articleCacheKey, readArticleCache, writeArticleCache } from './articleCache';
+import { cloudDictService } from './cloudDictService';
 import type { ArticlePackageDocument } from '../contracts/backend/apiContracts';
 import { validateSentenceTranslations } from '../contracts/backend/contentSchema';
 import type { ArticleCacheEntry, ArticleCacheScope } from './articleCache';
@@ -246,7 +247,10 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
       } catch {
         // A previously stored resource that no longer passes verification is treated as a miss.
       }
-      if (bundle) return { ...bundle, audioUrl: URL.createObjectURL(cached.audio) };
+      if (bundle) {
+        void cloudDictService.prewarmArticleVocabAudio(bundle.vocabDictionary);
+        return { ...bundle, audioUrl: URL.createObjectURL(cached.audio) };
+      }
     }
 
     const path = `/api/articles/${encodeURIComponent(articleId)}`;
@@ -293,6 +297,7 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
     const persisted = await writeArticleCache(key, entry);
     verifyScope();
     temporaryCache = persisted ? undefined : { key, entry };
+    void cloudDictService.prewarmArticleVocabAudio(bundle.vocabDictionary);
     return { ...bundle, audioUrl: URL.createObjectURL(audio) };
   };
 

@@ -20,11 +20,13 @@ import { themeMap } from '../../../utils/themeConfig';
 import { LexiconPipelineTab } from './LexiconPipelineTab';
 import { LexiconReviewTab } from './LexiconReviewTab';
 import { LexiconPublishTab } from './LexiconPublishTab';
+import { LexiconVolumeMatrixView, type LexiconReviewDrilldownScope } from './LexiconVolumeMatrixView';
 import {
   BookMarked,
   CheckCircle2,
   Database,
   FileCheck2,
+  LayoutGrid,
   Loader2,
   RefreshCw,
   RotateCcw,
@@ -41,8 +43,29 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
   const isDark = currentTheme.isDarkTheme;
   const borderCls = isDark ? 'border-slate-800' : 'border-slate-200';
 
-  const [activeTab, setActiveTab] = useState<LexiconWorkbenchTab>('pipeline');
-  const [reviewPreset, setReviewPreset] = useState<'all' | 'cet6' | 'aliases' | 'polyphone' | 'draft'>('all');
+  const STORAGE_KEY_ACTIVE_TAB = 'eat_workbench_lexicon_active_tab_v1';
+
+  const [activeTab, setActiveTabState] = useState<LexiconWorkbenchTab>(() => {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY_ACTIVE_TAB);
+      if (saved === 'matrix' || saved === 'pipeline' || saved === 'review' || saved === 'publish') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'matrix';
+  });
+  const setActiveTab = useCallback((next: LexiconWorkbenchTab) => {
+    setActiveTabState(next);
+    try {
+      sessionStorage.setItem(STORAGE_KEY_ACTIVE_TAB, next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+  const [reviewPreset, setReviewPreset] = useState<
+    'all' | 'cet6' | 'aliases' | 'polyphone' | 'draft' | 'approved' | 'missing_audio' | 'unsynced_oss'
+  >('all');
+  const [reviewScope, setReviewScope] = useState<LexiconReviewDrilldownScope | null>(null);
   const [dataSource, setDataSource] = useState<LexiconDataSourceMode>(() => teacherLexiconService.getDataSource());
   const [backendStatusNote, setBackendStatusNote] = useState<string>('');
   const [probingBackend, setProbingBackend] = useState(false);
@@ -56,9 +79,9 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
     );
   });
 
-  const [summary, setSummary] = useState<LexiconDashboardSummary>({
-    dataSource: 'mock',
-    datasetLabel: 'A01 分卷 (150 词)',
+  const [summary, setSummary] = useState<LexiconDashboardSummary>(() => ({
+    dataSource: teacherLexiconService.getDataSource(),
+    datasetLabel: teacherLexiconService.getDataSource() === 'backend' ? 'Backend RDS 联调' : 'A01 分卷 (150 词)',
     promptVersion: 'v2.1',
     generatedCount: 150,
     totalTargetCount: 7071,
@@ -76,7 +99,7 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
     latestSnapshotWordCount: 0,
     lastPublishedAt: null,
     aliasCount: 0,
-  });
+  }));
 
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -293,21 +316,27 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
         </div>
       </div>
 
-      {/* 3 Sub-Tabs Navigation */}
+      {/* Sub-Tabs Navigation */}
       <div className={`flex flex-wrap items-center gap-2 border-b ${borderCls} pb-2.5 text-xs`}>
         {(
           [
+            {
+              id: 'matrix',
+              label: '按字母分卷进度矩阵',
+              icon: LayoutGrid,
+              meta: `${summary.importedCount} 词`,
+            },
+            {
+              id: 'review',
+              label: '云字典预览与词条审校',
+              icon: Database,
+              meta: `${summary.draftCount} 待审 / ${summary.approvedCount} 通过`,
+            },
             {
               id: 'pipeline',
               label: '批量建词与导入预检',
               icon: FileCheck2,
               meta: preflightReport ? `${preflightReport.validCount}/${preflightReport.totalCount}` : '',
-            },
-            {
-              id: 'review',
-              label: '原表对照与词条审校',
-              icon: Database,
-              meta: `${summary.draftCount} 待审 / ${summary.approvedCount} 通过`,
             },
             {
               id: 'publish',
@@ -343,7 +372,20 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
       </div>
 
       {/* Tab Body */}
-      {activeTab === 'pipeline' ? (
+      {activeTab === 'matrix' ? (
+        <LexiconVolumeMatrixView
+          theme={theme}
+          dataSource={dataSource}
+          summary={summary}
+          onDataChanged={() => void refreshSummary()}
+          onOpenPreview={(scope) => {
+            setReviewScope(scope);
+            setReviewPreset(scope.preset || 'all');
+            setActiveTab('review');
+          }}
+          onToast={showToast}
+        />
+      ) : activeTab === 'pipeline' ? (
         <LexiconPipelineTab
           theme={theme}
           dataSource={dataSource}
@@ -351,6 +393,7 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
           onPreflightLoaded={setPreflightReport}
           onDataChanged={() => void refreshSummary()}
           onJumpToReview={(preset) => {
+            setReviewScope(null);
             setReviewPreset(preset || 'all');
             setActiveTab('review');
           }}
@@ -361,6 +404,9 @@ export const LexiconWorkbenchView: React.FC<LexiconWorkbenchViewProps> = ({ them
           theme={theme}
           dataSource={dataSource}
           initialPreset={reviewPreset}
+          drilldownScope={reviewScope}
+          onClearScope={() => setReviewScope(null)}
+          onBackToMatrix={() => setActiveTab('matrix')}
           onDataChanged={() => void refreshSummary()}
           onGoToPipeline={() => setActiveTab('pipeline')}
           onToast={showToast}

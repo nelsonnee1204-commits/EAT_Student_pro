@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { DictionaryResult, DictionaryDefinition } from '../types/dictionary';
-import { getBrowserSpeechSynthesis } from './platform';
+import { DictionaryResult, DictionaryDefinition, DictionaryPolyphoneGroup } from '../types/dictionary';
 import { vocabDictionary } from '../data/articleData';
 import { resolveVocabEntry } from '../utils/vocabLookup';
+import { cloudDictService, type CloudDictEntry } from './cloudDictService';
+import { speechEngine } from './vocabService';
 
 // In-memory cache for fast lookup during user session
 const memoryCache = new Map<string, DictionaryResult>();
@@ -27,9 +28,73 @@ export class DictionaryService {
     // Strip quotes, punctuation, brackets, whitespace
     const cleaned = rawText
       .trim()
-      .replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '')
+      .replace(/^[^a-zA-Z0-9\u00C0-\u024F]+|[^a-zA-Z0-9\u00C0-\u024F]+$/g, '')
       .replace(/[.,/#!$%^&*;:{}=\-_`~()?"'“”‘’]/g, '');
     return cleaned;
+  }
+
+  private buildCloudDictionaryResult(
+    entry: CloudDictEntry,
+    audioUrls: string[],
+    source: 'cloud-l2' | 'cloud-l3',
+    queriedWord: string,
+    contextSentence?: string
+  ): DictionaryResult {
+    const posParts = (entry.pos || '').split('|').map((s) => s.trim());
+    const ipaParts = (entry.phonetic || '').split('|').map((s) => s.trim());
+    const zhParts = (entry.chinese || '').split('|').map((s) => s.trim());
+    const enParts = (entry.englishDef || '').split('|').map((s) => s.trim());
+    const colParts = (entry.collocation || '').split('|').map((s) => s.trim());
+
+    const isPolyphone = entry.isPolyphone && (ipaParts.length > 1 || posParts.length > 1);
+    const polyphoneGroups: DictionaryPolyphoneGroup[] | undefined = isPolyphone
+      ? [0, 1].map((idx) => ({
+          pos: posParts[idx] || posParts[0] || '',
+          phonetic: ipaParts[idx] || ipaParts[0] || '',
+          chinese: zhParts[idx] || zhParts[0] || '',
+          englishDef: enParts[idx] || enParts[0] || '',
+          collocation: colParts[idx] || colParts[0] || '',
+          audioUrl: audioUrls[idx] || audioUrls[0],
+        }))
+      : undefined;
+
+    const meanings: DictionaryDefinition[] = isPolyphone
+      ? (polyphoneGroups || []).map((g) => ({
+          partOfSpeech: g.pos.replace(/\.$/, '') || 'word',
+          definition: g.englishDef || entry.englishDef,
+          example: entry.exampleSentence || undefined,
+        }))
+      : [
+          {
+            partOfSpeech: (entry.pos || 'word').replace(/\.$/, ''),
+            definition: entry.englishDef || entry.chinese,
+            example: entry.exampleSentence || undefined,
+          },
+        ];
+
+    const resolvedLemma =
+      entry.lemma.toLowerCase() !== queriedWord.toLowerCase() ? entry.lemma : undefined;
+
+    return {
+      word: entry.lemma,
+      vocabId: entry.vocabId,
+      resolvedLemma,
+      level: entry.level || undefined,
+      phonetic: entry.phonetic || `/${entry.lemma.toLowerCase()}/`,
+      audioUrl: audioUrls[0],
+      audioUrls,
+      isPolyphone,
+      polyphoneGroups,
+      collocation: entry.collocation || undefined,
+      meanings,
+      primaryDefinition: enParts[0] || entry.englishDef || entry.chinese,
+      primaryExample: entry.exampleSentence || contextSentence,
+      chinese: entry.chinese,
+      chineseDefinition: entry.chinese,
+      isTranslating: false,
+      contextSentence,
+      source,
+    };
   }
 
   /**
@@ -66,25 +131,80 @@ export class DictionaryService {
     }
 
     const localVocab = this.findLocalVocab(clean);
+    const cloudL2 = cloudDictService.lookupCloudLexicon(clean, localVocab?.id);
 
-    // Initial fallback constructed from local vocab if matched
+    // L1: Active article vocabDictionary hit (enriched with latest Cloud OSS audio URLs if available)
+    if (localVocab) {
+      const localAudioUrls = cloudL2?.audioUrls || [];
+      const localResult: DictionaryResult = {
+        word: localVocab.word || clean,
+        vocabId: localVocab.id,
+        resolvedLemma:
+          localVocab.word && localVocab.word.toLowerCase() !== clean.toLowerCase()
+            ? localVocab.word
+            : undefined,
+        phonetic: localVocab.phonetic || cloudL2?.entry.phonetic || `/${lower}/`,
+        audioUrl: localAudioUrls[0],
+        audioUrls: localAudioUrls,
+        isPolyphone: cloudL2?.entry.isPolyphone,
+        polyphoneGroups: cloudL2?.entry.isPolyphone
+          ? this.buildCloudDictionaryResult(cloudL2.entry, localAudioUrls, 'cloud-l2', clean, contextSentence)
+              .polyphoneGroups
+          : undefined,
+        collocation: localVocab.collocation || cloudL2?.entry.collocation,
+        primaryDefinition: localVocab.englishDef || cloudL2?.entry.englishDef || '',
+        primaryExample: localVocab.exampleSentence || cloudL2?.entry.exampleSentence || contextSentence,
+        chinese: localVocab.chinese || cloudL2?.entry.chinese,
+        chineseDefinition: localVocab.chinese || cloudL2?.entry.chinese,
+        meanings: [
+          {
+            partOfSpeech: localVocab.pos.replace('.', ''),
+            definition: localVocab.englishDef || cloudL2?.entry.englishDef || '',
+            example: localVocab.exampleSentence,
+          },
+        ],
+        source: 'local',
+        contextSentence,
+      };
+      memoryCache.set(lower, localResult);
+      return localResult;
+    }
+
+    // L2: Local IndexedDB 7,070-word Cloud Core Dictionary (0ms offline hit!)
+    if (cloudL2) {
+      const cloudResult = this.buildCloudDictionaryResult(
+        cloudL2.entry,
+        cloudL2.audioUrls,
+        'cloud-l2',
+        clean,
+        contextSentence
+      );
+      memoryCache.set(lower, cloudResult);
+      return cloudResult;
+    }
+
+    // L3: Backend Online Dictionary (POST /api/dictionary/lookup for extended/out-of-core words)
+    const cloudL3 = await cloudDictService.lookupOnlineDictionary(clean, contextSentence);
+    if (cloudL3) {
+      const onlineResult = this.buildCloudDictionaryResult(
+        cloudL3.entry,
+        cloudL3.audioUrls,
+        'cloud-l3',
+        clean,
+        contextSentence
+      );
+      memoryCache.set(lower, onlineResult);
+      return onlineResult;
+    }
+
+    // Initial fallback constructed when L1/L2/L3 all miss
     const initialResult: DictionaryResult = {
       word: clean,
-      phonetic: localVocab?.phonetic || `/${lower}/`,
-      primaryDefinition: localVocab?.englishDef || `Looking up definition for "${clean}"...`,
-      primaryExample: localVocab?.exampleSentence || (contextSentence ? contextSentence : undefined),
-      chinese: localVocab?.chinese,
-      chineseDefinition: localVocab?.chinese,
-      meanings: localVocab
-        ? [
-            {
-              partOfSpeech: localVocab.pos.replace('.', ''),
-              definition: localVocab.englishDef,
-              example: localVocab.exampleSentence,
-            },
-          ]
-        : [],
-      source: localVocab ? 'local' : 'api',
+      phonetic: `/${lower}/`,
+      primaryDefinition: `Looking up definition for "${clean}"...`,
+      primaryExample: contextSentence ? contextSentence : undefined,
+      meanings: [],
+      source: 'api',
       contextSentence,
     };
 
@@ -148,20 +268,18 @@ export class DictionaryService {
             }
           }
 
-          const finalDef = apiPrimaryDef || localVocab?.englishDef || 'Definition unavailable';
-          const needsTranslation = !localVocab?.chinese || Boolean(apiPrimaryDef);
+          const finalDef = apiPrimaryDef || 'Definition unavailable';
+          const needsTranslation = true;
           const finalResult: DictionaryResult = {
             word: entry.word || clean,
-            phonetic: phoneticText || localVocab?.phonetic || `/${lower}/`,
+            phonetic: phoneticText || `/${lower}/`,
             audioUrl: audioUrl,
             meanings: meanings.length > 0 ? meanings.slice(0, 4) : initialResult.meanings,
             primaryDefinition: finalDef,
-            primaryExample: apiPrimaryExample || localVocab?.exampleSentence || contextSentence,
-            chinese: localVocab?.chinese,
-            chineseDefinition: localVocab?.chinese,
+            primaryExample: apiPrimaryExample || contextSentence,
             isTranslating: needsTranslation,
             contextSentence,
-            source: localVocab ? 'hybrid' : 'api',
+            source: 'api',
           };
 
           if (needsTranslation) {
@@ -180,12 +298,6 @@ export class DictionaryService {
     } catch {
       // In case of network error, rate limit or offline mode, fall back smoothly
       console.warn(`[DictionaryService] Live API lookup timed out or failed for "${clean}", using fallback.`);
-    }
-
-    // If API failed but we have local vocab or sentence context
-    if (localVocab) {
-      memoryCache.set(lower, initialResult);
-      return initialResult;
     }
 
     // Default graceful fallback (still translate the word itself for Chinese gloss)
@@ -309,47 +421,15 @@ export class DictionaryService {
   }
 
   /**
-   * Pronounce word using audioUrl or SpeechSynthesis
+   * Pronounce word using unified AudioPronounceEngine (CacheStorage -> OSS CDN -> fallback)
    */
-  public pronounceWord(word: string, audioUrl?: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (audioUrl) {
-        try {
-          const audio = new Audio(audioUrl);
-          audio.onended = () => resolve(true);
-          audio.onerror = () => {
-            this.speakWithSpeechSynthesis(word).then(resolve);
-          };
-          audio.play().catch(() => {
-            this.speakWithSpeechSynthesis(word).then(resolve);
-          });
-          return;
-        } catch {
-          // Fall through
-        }
-      }
-
-      this.speakWithSpeechSynthesis(word).then(resolve);
-    });
-  }
-
-  private speakWithSpeechSynthesis(word: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      const synth = getBrowserSpeechSynthesis();
-      if (!synth) {
-        resolve(false);
-        return;
-      }
-
-      synth.cancel();
-      const utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.9;
-      utterance.onend = () => resolve(true);
-      utterance.onerror = () => resolve(false);
-
-      synth.speak(utterance);
-    });
+  public pronounceWord(
+    word: string,
+    audioUrl?: string,
+    vocabId?: string,
+    pronIndex?: 0 | 1
+  ): Promise<boolean> {
+    return speechEngine.speak(word, 1.0, { vocabId, audioUrl, pronIndex });
   }
 }
 

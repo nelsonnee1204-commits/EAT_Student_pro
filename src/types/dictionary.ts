@@ -10,10 +10,26 @@ export interface DictionaryDefinition {
   synonyms?: string[];
 }
 
+export interface DictionaryPolyphoneGroup {
+  pos: string;
+  phonetic: string;
+  chinese: string;
+  englishDef?: string;
+  collocation?: string;
+  audioUrl?: string;
+}
+
 export interface DictionaryResult {
   word: string;
+  vocabId?: string;
+  resolvedLemma?: string;
+  level?: string;
   phonetic: string;
   audioUrl?: string;
+  audioUrls?: string[];
+  isPolyphone?: boolean;
+  polyphoneGroups?: DictionaryPolyphoneGroup[];
+  collocation?: string;
   meanings: DictionaryDefinition[];
   primaryDefinition: string;
   primaryExample?: string;
@@ -21,7 +37,7 @@ export interface DictionaryResult {
   chineseDefinition?: string;
   isTranslating?: boolean;
   contextSentence?: string;
-  source: 'api' | 'local' | 'hybrid';
+  source: 'api' | 'local' | 'hybrid' | 'cloud-l2' | 'cloud-l3';
   isLoading?: boolean;
   error?: string;
 }

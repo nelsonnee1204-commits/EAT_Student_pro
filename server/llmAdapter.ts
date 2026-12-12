@@ -59,7 +59,7 @@ export function resolveDefaultModel(provider: LlmProviderId): string {
     return (process.env.LEXICON_GEMINI_MODEL || '').trim() || 'gemini-4-hydrogen';
   }
   if (provider === 'deepseek') {
-    return (process.env.DEEPSEEK_MODEL || '').trim() || 'deepseek-chat';
+    return (process.env.DEEPSEEK_MODEL || '').trim() || 'deepseek-flash';
   }
   if (provider === 'openai') {
     return (process.env.OPENAI_MODEL || '').trim() || 'gpt-4o-mini';
@@ -78,7 +78,7 @@ export function listLlmProviderStatuses(): LlmProviderStatus[] {
       provider: 'deepseek',
       configured: Boolean((process.env.DEEPSEEK_API_KEY || '').trim()),
       defaultModel: resolveDefaultModel('deepseek'),
-      baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1').trim(),
+      baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').trim(),
     },
     {
       provider: 'openai',
@@ -162,7 +162,7 @@ function resolveOpenAiCompatibleEndpoint(provider: Exclude<LlmProviderId, 'gemin
   if (provider === 'deepseek') {
     return {
       apiKey: (process.env.DEEPSEEK_API_KEY || '').trim(),
-      baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1').replace(/\/+$/, ''),
+      baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/+$/, ''),
       envHint: 'DEEPSEEK_API_KEY',
     };
   }
@@ -202,6 +202,10 @@ async function callOpenAiCompatibleJson<T>(
     ],
     temperature: 0.2,
   };
+
+  if (provider === 'deepseek' && model === 'deepseek-flash') {
+    payload.thinking = { type: 'disabled' };
+  }
 
   // Many OpenAI-compatible APIs require json_object with object prompt hint; still allow direct JSON text
   const forceJsonObject = (process.env.OPENAI_COMPAT_JSON_OBJECT || '').trim() === 'true';

@@ -20531,12 +20531,14 @@
       "seedPos": "n.",
       "seedPhonetic": "ˈkæfei",
       "seedChinese": "n.咖啡馆；小餐厅",
-      "level": "四级",
+      "level": "高中",
       "examLevel": "四级",
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "café"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -20589,7 +20591,8 @@
       "aliases": [],
       "sourceTag": "课标补充",
       "needsLlmEnrich": true,
-      "hasLegacyIpa": false
+      "hasLegacyIpa": false,
+      "mergedInto": "voc_cafe"
     },
     {
       "clientItemId": "seed_0812",
@@ -64677,19 +64680,21 @@
       "rawWords": [
         "fro"
       ],
-      "rawWord": "fro",
-      "lemma": "fro",
-      "vocabId": "voc_fro",
-      "displayWord": "fro",
-      "seedPos": "adv.",
+      "rawWord": "to and fro",
+      "lemma": "to and fro",
+      "vocabId": "voc_to_and_fro",
+      "displayWord": "to and fro",
+      "seedPos": "phrase",
       "seedPhonetic": "",
-      "seedChinese": "adv. 往，去，回，向后",
+      "seedChinese": "phrase 来来回回；反复地",
       "level": "六级",
       "examLevel": "六级",
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "fro"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -148036,7 +148041,7 @@
       "examLevel": "四级",
       "dictTier": "core",
       "isCoreDict": true,
-      "isPolyphoneHint": true,
+      "isPolyphoneHint": false,
       "aliases": [],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,

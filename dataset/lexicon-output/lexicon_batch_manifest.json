@@ -2,50 +2,50 @@
   "schemaVersion": "2.0",
   "outputLayout": "by-letter-only (max 150 words/volume, pure JSON array)",
   "promptVersion": "v2.1",
-  "generatedAt": "2026-12-07T12:10:37.756Z",
+  "generatedAt": "2026-12-11T12:46:53.839Z",
   "volumeMaxWords": 150,
   "apiCallBatchSize": 25,
   "dailyTargetWords": 1800,
-  "totalSeeds": 7071,
+  "totalSeeds": 7070,
   "totalVolumes": 62,
-  "completedVolumes": 1,
-  "completedWords": 150,
+  "completedVolumes": 62,
+  "completedWords": 7070,
   "days": [
     {
       "dayIndex": 1,
       "volumeRange": "A01..D03",
       "wordRange": "0001-1932",
       "totalVolumes": 15,
-      "completedVolumes": 1,
-      "totalWords": 1932,
-      "completedWords": 150
+      "completedVolumes": 15,
+      "totalWords": 1931,
+      "completedWords": 1931
     },
     {
       "dayIndex": 2,
       "volumeRange": "E01..L01",
       "wordRange": "1933-3613",
       "totalVolumes": 16,
-      "completedVolumes": 0,
+      "completedVolumes": 16,
       "totalWords": 1681,
-      "completedWords": 0
+      "completedWords": 1681
     },
     {
       "dayIndex": 3,
       "volumeRange": "L02..S01",
       "wordRange": "3614-5537",
       "totalVolumes": 16,
-      "completedVolumes": 0,
+      "completedVolumes": 16,
       "totalWords": 1924,
-      "completedWords": 0
+      "completedWords": 1924
     },
     {
       "dayIndex": 4,
       "volumeRange": "S02..Z01",
       "wordRange": "5538-7071",
       "totalVolumes": 15,
-      "completedVolumes": 0,
+      "completedVolumes": 15,
       "totalWords": 1534,
-      "completedWords": 0
+      "completedWords": 1534
     }
   ],
   "volumes": [
@@ -81,9 +81,17 @@
       "firstLemma": "agitation",
       "lastLemma": "appreciable",
       "filename": "A02_0151-0300.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen",
+      "updatedAt": "2026-12-10T05:06:55.985Z",
+      "usage": {
+        "inputTokens": 44734,
+        "outputTokens": 33462,
+        "totalTokens": 87821
+      }
     },
     {
       "volumeId": "A03",
@@ -95,9 +103,17 @@
       "firstLemma": "appreciate",
       "lastLemma": "avoid",
       "filename": "A03_0301-0450.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen",
+      "updatedAt": "2026-12-10T06:18:38.486Z",
+      "usage": {
+        "inputTokens": 33582,
+        "outputTokens": 30577,
+        "totalTokens": 67261
+      }
     },
     {
       "volumeId": "A04",
@@ -109,9 +125,17 @@
       "firstLemma": "await",
       "lastLemma": "axle",
       "filename": "A04_0451-0464.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 14,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen",
+      "updatedAt": "2026-12-10T07:30:09.933Z",
+      "usage": {
+        "inputTokens": 3170,
+        "outputTokens": 2317,
+        "totalTokens": 5618
+      }
     },
     {
       "volumeId": "B01",
@@ -123,9 +147,17 @@
       "firstLemma": "b.c.",
       "lastLemma": "bipartisan",
       "filename": "B01_0465-0614.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-4-hydrogen",
+      "updatedAt": "2026-12-10T08:28:00.265Z",
+      "usage": {
+        "inputTokens": 27609,
+        "outputTokens": 25857,
+        "totalTokens": 59348
+      }
     },
     {
       "volumeId": "B02",
@@ -137,9 +169,17 @@
       "firstLemma": "bird",
       "lastLemma": "budget",
       "filename": "B02_0615-0764.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-10T11:52:28.984Z",
+      "usage": {
+        "inputTokens": 39315,
+        "outputTokens": 34496,
+        "totalTokens": 75213
+      }
     },
     {
       "volumeId": "B03",
@@ -151,9 +191,17 @@
       "firstLemma": "buffalo",
       "lastLemma": "bypass",
       "filename": "B03_0765-0804.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 40,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T12:10:07.031Z",
+      "usage": {
+        "inputTokens": 7170,
+        "outputTokens": 6486,
+        "totalTokens": 13656
+      }
     },
     {
       "volumeId": "C01",
@@ -161,13 +209,21 @@
       "dayIndex": 1,
       "startWordIndex": 805,
       "endWordIndex": 954,
-      "wordCount": 150,
+      "wordCount": 149,
       "firstLemma": "cabbage",
       "lastLemma": "cheap",
       "filename": "C01_0805-0954.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 149,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T12:12:13.219Z",
+      "usage": {
+        "inputTokens": 47083,
+        "outputTokens": 32353,
+        "totalTokens": 79436
+      }
     },
     {
       "volumeId": "C02",
@@ -179,9 +235,17 @@
       "firstLemma": "cheat",
       "lastLemma": "collect",
       "filename": "C02_0955-1104.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T16:28:24.949Z",
+      "usage": {
+        "inputTokens": 24340,
+        "outputTokens": 24494,
+        "totalTokens": 48834
+      }
     },
     {
       "volumeId": "C03",
@@ -193,9 +257,17 @@
       "firstLemma": "collection",
       "lastLemma": "conqueror",
       "filename": "C03_1105-1254.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T16:31:57.306Z",
+      "usage": {
+        "inputTokens": 24368,
+        "outputTokens": 24105,
+        "totalTokens": 48473
+      }
     },
     {
       "volumeId": "C04",
@@ -207,9 +279,17 @@
       "firstLemma": "conquest",
       "lastLemma": "cousin",
       "filename": "C04_1255-1404.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T17:15:53.641Z",
+      "usage": {
+        "inputTokens": 70487,
+        "outputTokens": 41814,
+        "totalTokens": 112301
+      }
     },
     {
       "volumeId": "C05",
@@ -221,9 +301,17 @@
       "firstLemma": "cover",
       "lastLemma": "cynical",
       "filename": "C05_1405-1493.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 89,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T17:33:18.292Z",
+      "usage": {
+        "inputTokens": 15073,
+        "outputTokens": 14501,
+        "totalTokens": 29574
+      }
     },
     {
       "volumeId": "D01",
@@ -235,9 +323,17 @@
       "firstLemma": "daily",
       "lastLemma": "designate",
       "filename": "D01_1494-1643.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-10T18:13:06.581Z",
+      "usage": {
+        "inputTokens": 24165,
+        "outputTokens": 24012,
+        "totalTokens": 48177
+      }
     },
     {
       "volumeId": "D02",
@@ -249,9 +345,17 @@
       "firstLemma": "desirable",
       "lastLemma": "dispute",
       "filename": "D02_1644-1793.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T05:53:21.283Z",
+      "usage": {
+        "inputTokens": 24268,
+        "outputTokens": 24316,
+        "totalTokens": 48584
+      }
     },
     {
       "volumeId": "D03",
@@ -263,9 +367,17 @@
       "firstLemma": "disregard",
       "lastLemma": "dysfunction",
       "filename": "D03_1794-1932.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 139,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T05:58:19.949Z",
+      "usage": {
+        "inputTokens": 43682,
+        "outputTokens": 34438,
+        "totalTokens": 78120
+      }
     },
     {
       "volumeId": "E01",
@@ -277,9 +389,17 @@
       "firstLemma": "each",
       "lastLemma": "enjoy",
       "filename": "E01_1933-2082.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:09:37.726Z",
+      "usage": {
+        "inputTokens": 24165,
+        "outputTokens": 23692,
+        "totalTokens": 47857
+      }
     },
     {
       "volumeId": "E02",
@@ -291,9 +411,17 @@
       "firstLemma": "enlarge",
       "lastLemma": "experience",
       "filename": "E02_2083-2232.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:11:19.784Z",
+      "usage": {
+        "inputTokens": 24274,
+        "outputTokens": 23941,
+        "totalTokens": 48215
+      }
     },
     {
       "volumeId": "E03",
@@ -305,9 +433,17 @@
       "firstLemma": "experiment",
       "lastLemma": "eyewitness",
       "filename": "E03_2233-2276.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 44,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:17:24.969Z",
+      "usage": {
+        "inputTokens": 7583,
+        "outputTokens": 7117,
+        "totalTokens": 14700
+      }
     },
     {
       "volumeId": "F01",
@@ -319,9 +455,17 @@
       "firstLemma": "fable",
       "lastLemma": "flat",
       "filename": "F01_2277-2426.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:21:14.531Z",
+      "usage": {
+        "inputTokens": 45495,
+        "outputTokens": 31899,
+        "totalTokens": 77394
+      }
     },
     {
       "volumeId": "F02",
@@ -333,9 +477,17 @@
       "firstLemma": "flatten",
       "lastLemma": "fulfil",
       "filename": "F02_2427-2576.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:23:59.532Z",
+      "usage": {
+        "inputTokens": 47057,
+        "outputTokens": 31756,
+        "totalTokens": 78813
+      }
     },
     {
       "volumeId": "F03",
@@ -347,9 +499,17 @@
       "firstLemma": "fulfill",
       "lastLemma": "future",
       "filename": "F03_2577-2596.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 20,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:24:27.301Z",
+      "usage": {
+        "inputTokens": 3608,
+        "outputTokens": 3199,
+        "totalTokens": 6807
+      }
     },
     {
       "volumeId": "G01",
@@ -361,9 +521,17 @@
       "firstLemma": "gain",
       "lastLemma": "greedy",
       "filename": "G01_2597-2746.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:29:27.077Z",
+      "usage": {
+        "inputTokens": 29864,
+        "outputTokens": 28221,
+        "totalTokens": 58085
+      }
     },
     {
       "volumeId": "G02",
@@ -375,9 +543,17 @@
       "firstLemma": "greek",
       "lastLemma": "gymnastics",
       "filename": "G02_2747-2795.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 49,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:33:08.202Z",
+      "usage": {
+        "inputTokens": 13598,
+        "outputTokens": 11883,
+        "totalTokens": 25481
+      }
     },
     {
       "volumeId": "H01",
@@ -389,9 +565,17 @@
       "firstLemma": "habit",
       "lastLemma": "holy",
       "filename": "H01_2796-2945.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:38:27.337Z",
+      "usage": {
+        "inputTokens": 29762,
+        "outputTokens": 27827,
+        "totalTokens": 57589
+      }
     },
     {
       "volumeId": "H02",
@@ -403,9 +587,17 @@
       "firstLemma": "home",
       "lastLemma": "hysterical",
       "filename": "H02_2946-3025.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 80,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:41:01.368Z",
+      "usage": {
+        "inputTokens": 14235,
+        "outputTokens": 12819,
+        "totalTokens": 27054
+      }
     },
     {
       "volumeId": "I01",
@@ -417,9 +609,17 @@
       "firstLemma": "i",
       "lastLemma": "infection",
       "filename": "I01_3026-3175.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:43:28.008Z",
+      "usage": {
+        "inputTokens": 24215,
+        "outputTokens": 24104,
+        "totalTokens": 48319
+      }
     },
     {
       "volumeId": "I02",
@@ -431,9 +631,17 @@
       "firstLemma": "infectious",
       "lastLemma": "invalid",
       "filename": "I02_3176-3325.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:46:45.951Z",
+      "usage": {
+        "inputTokens": 24237,
+        "outputTokens": 24255,
+        "totalTokens": 48492
+      }
     },
     {
       "volumeId": "I03",
@@ -445,9 +653,17 @@
       "firstLemma": "invaluable",
       "lastLemma": "ivory",
       "filename": "I03_3326-3369.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 44,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:47:13.462Z",
+      "usage": {
+        "inputTokens": 7460,
+        "outputTokens": 7062,
+        "totalTokens": 14522
+      }
     },
     {
       "volumeId": "J01",
@@ -459,9 +675,17 @@
       "firstLemma": "jack",
       "lastLemma": "juvenile",
       "filename": "J01_3370-3424.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 55,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:52:33.202Z",
+      "usage": {
+        "inputTokens": 29470,
+        "outputTokens": 16495,
+        "totalTokens": 45965
+      }
     },
     {
       "volumeId": "K01",
@@ -473,9 +697,17 @@
       "firstLemma": "kangaroo",
       "lastLemma": "kung fu",
       "filename": "K01_3425-3463.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 39,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T06:53:19.077Z",
+      "usage": {
+        "inputTokens": 6924,
+        "outputTokens": 6151,
+        "totalTokens": 13075
+      }
     },
     {
       "volumeId": "L01",
@@ -487,9 +719,17 @@
       "firstLemma": "lab",
       "lastLemma": "literal",
       "filename": "L01_3464-3613.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:05:44.719Z",
+      "usage": {
+        "inputTokens": 29789,
+        "outputTokens": 27770,
+        "totalTokens": 57559
+      }
     },
     {
       "volumeId": "L02",
@@ -501,9 +741,17 @@
       "firstLemma": "literally",
       "lastLemma": "luxury",
       "filename": "L02_3614-3683.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 70,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:09:51.577Z",
+      "usage": {
+        "inputTokens": 11620,
+        "outputTokens": 11136,
+        "totalTokens": 22756
+      }
     },
     {
       "volumeId": "M01",
@@ -515,9 +763,17 @@
       "firstLemma": "machine",
       "lastLemma": "mesh",
       "filename": "M01_3684-3833.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:16:28.926Z",
+      "usage": {
+        "inputTokens": 47118,
+        "outputTokens": 31777,
+        "totalTokens": 78895
+      }
     },
     {
       "volumeId": "M02",
@@ -529,9 +785,17 @@
       "firstLemma": "mess",
       "lastLemma": "mount",
       "filename": "M02_3834-3983.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:20:28.929Z",
+      "usage": {
+        "inputTokens": 29814,
+        "outputTokens": 28181,
+        "totalTokens": 57995
+      }
     },
     {
       "volumeId": "M03",
@@ -543,9 +807,17 @@
       "firstLemma": "mountain",
       "lastLemma": "myth",
       "filename": "M03_3984-4028.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 45,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:22:19.788Z",
+      "usage": {
+        "inputTokens": 7552,
+        "outputTokens": 7120,
+        "totalTokens": 14672
+      }
     },
     {
       "volumeId": "N01",
@@ -557,9 +829,17 @@
       "firstLemma": "nail",
       "lastLemma": "nylon",
       "filename": "N01_4029-4168.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 140,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:25:10.222Z",
+      "usage": {
+        "inputTokens": 23141,
+        "outputTokens": 22104,
+        "totalTokens": 45245
+      }
     },
     {
       "volumeId": "O01",
@@ -571,9 +851,17 @@
       "firstLemma": "o",
       "lastLemma": "outstanding",
       "filename": "O01_4169-4318.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T07:49:53.990Z",
+      "usage": {
+        "inputTokens": 39865,
+        "outputTokens": 33713,
+        "totalTokens": 73578
+      }
     },
     {
       "volumeId": "O02",
@@ -585,9 +873,17 @@
       "firstLemma": "outward",
       "lastLemma": "ozone",
       "filename": "O02_4319-4359.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 41,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:37:02.560Z",
+      "usage": {
+        "inputTokens": 7829,
+        "outputTokens": 7136,
+        "totalTokens": 14965
+      }
     },
     {
       "volumeId": "P01",
@@ -599,9 +895,17 @@
       "firstLemma": "p.m.",
       "lastLemma": "permanently",
       "filename": "P01_4360-4509.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T10:46:22.821Z",
+      "usage": {
+        "inputTokens": 35524,
+        "outputTokens": 32222,
+        "totalTokens": 67746
+      }
     },
     {
       "volumeId": "P02",
@@ -613,9 +917,17 @@
       "firstLemma": "permeate",
       "lastLemma": "population",
       "filename": "P02_4510-4659.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T10:50:03.375Z",
+      "usage": {
+        "inputTokens": 73526,
+        "outputTokens": 40721,
+        "totalTokens": 114247
+      }
     },
     {
       "volumeId": "P03",
@@ -627,9 +939,17 @@
       "firstLemma": "porcelain",
       "lastLemma": "problem",
       "filename": "P03_4660-4809.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T10:52:47.340Z",
+      "usage": {
+        "inputTokens": 24238,
+        "outputTokens": 23874,
+        "totalTokens": 48112
+      }
     },
     {
       "volumeId": "P04",
@@ -641,9 +961,17 @@
       "firstLemma": "procedure",
       "lastLemma": "pyramid",
       "filename": "P04_4810-4934.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 125,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T10:54:33.714Z",
+      "usage": {
+        "inputTokens": 37945,
+        "outputTokens": 28013,
+        "totalTokens": 65958
+      }
     },
     {
       "volumeId": "Q01",
@@ -655,9 +983,17 @@
       "firstLemma": "qualification",
       "lastLemma": "quote",
       "filename": "Q01_4935-4967.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 33,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:42:47.198Z",
+      "usage": {
+        "inputTokens": 8565,
+        "outputTokens": 5651,
+        "totalTokens": 14216
+      }
     },
     {
       "volumeId": "R01",
@@ -669,9 +1005,17 @@
       "firstLemma": "rabbit",
       "lastLemma": "refusal",
       "filename": "R01_4968-5117.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T11:04:22.908Z",
+      "usage": {
+        "inputTokens": 57220,
+        "outputTokens": 38287,
+        "totalTokens": 95507
+      }
     },
     {
       "volumeId": "R02",
@@ -683,9 +1027,17 @@
       "firstLemma": "refuse",
       "lastLemma": "retell",
       "filename": "R02_5118-5267.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T11:07:53.026Z",
+      "usage": {
+        "inputTokens": 45638,
+        "outputTokens": 32454,
+        "totalTokens": 78092
+      }
     },
     {
       "volumeId": "R03",
@@ -697,9 +1049,17 @@
       "firstLemma": "retention",
       "lastLemma": "ruthless",
       "filename": "R03_5268-5387.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 120,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-11T11:09:32.570Z",
+      "usage": {
+        "inputTokens": 19696,
+        "outputTokens": 19174,
+        "totalTokens": 38870
+      }
     },
     {
       "volumeId": "S01",
@@ -711,9 +1071,17 @@
       "firstLemma": "sack",
       "lastLemma": "separate",
       "filename": "S01_5388-5537.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:29:51.859Z",
+      "usage": {
+        "inputTokens": 26261,
+        "outputTokens": 25647,
+        "totalTokens": 51908
+      }
     },
     {
       "volumeId": "S02",
@@ -725,9 +1093,17 @@
       "firstLemma": "separately",
       "lastLemma": "singer",
       "filename": "S02_5538-5687.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:32:30.922Z",
+      "usage": {
+        "inputTokens": 36995,
+        "outputTokens": 31866,
+        "totalTokens": 68861
+      }
     },
     {
       "volumeId": "S03",
@@ -739,9 +1115,17 @@
       "firstLemma": "single",
       "lastLemma": "sour",
       "filename": "S03_5688-5837.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:33:55.003Z",
+      "usage": {
+        "inputTokens": 37299,
+        "outputTokens": 32044,
+        "totalTokens": 69343
+      }
     },
     {
       "volumeId": "S04",
@@ -753,9 +1137,17 @@
       "firstLemma": "source",
       "lastLemma": "stiffen",
       "filename": "S04_5838-5987.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:36:13.591Z",
+      "usage": {
+        "inputTokens": 52196,
+        "outputTokens": 34334,
+        "totalTokens": 86530
+      }
     },
     {
       "volumeId": "S05",
@@ -767,9 +1159,17 @@
       "firstLemma": "stiffness",
       "lastLemma": "supersonic",
       "filename": "S05_5988-6137.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:38:07.106Z",
+      "usage": {
+        "inputTokens": 32500,
+        "outputTokens": 29966,
+        "totalTokens": 62466
+      }
     },
     {
       "volumeId": "S06",
@@ -781,9 +1181,17 @@
       "firstLemma": "superstition",
       "lastLemma": "systematically",
       "filename": "S06_6138-6212.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 75,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:39:27.575Z",
+      "usage": {
+        "inputTokens": 28249,
+        "outputTokens": 20826,
+        "totalTokens": 49075
+      }
     },
     {
       "volumeId": "T01",
@@ -795,9 +1203,17 @@
       "firstLemma": "t-shirt",
       "lastLemma": "thrash",
       "filename": "T01_6213-6362.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:42:53.175Z",
+      "usage": {
+        "inputTokens": 38108,
+        "outputTokens": 33814,
+        "totalTokens": 71922
+      }
     },
     {
       "volumeId": "T02",
@@ -809,9 +1225,17 @@
       "firstLemma": "thread",
       "lastLemma": "tree",
       "filename": "T02_6363-6512.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T11:43:59.664Z",
+      "usage": {
+        "inputTokens": 26213,
+        "outputTokens": 25465,
+        "totalTokens": 51678
+      }
     },
     {
       "volumeId": "T03",
@@ -823,9 +1247,17 @@
       "firstLemma": "tremble",
       "lastLemma": "tyre",
       "filename": "T03_6513-6587.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 75,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:07:47.775Z",
+      "usage": {
+        "inputTokens": 14797,
+        "outputTokens": 12844,
+        "totalTokens": 27641
+      }
     },
     {
       "volumeId": "U01",
@@ -837,9 +1269,17 @@
       "firstLemma": "ugly",
       "lastLemma": "utterly",
       "filename": "U01_6588-6714.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 127,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:21:56.829Z",
+      "usage": {
+        "inputTokens": 23862,
+        "outputTokens": 21953,
+        "totalTokens": 45815
+      }
     },
     {
       "volumeId": "V01",
@@ -851,9 +1291,17 @@
       "firstLemma": "vacant",
       "lastLemma": "vulnerable",
       "filename": "V01_6715-6832.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 118,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:25:27.265Z",
+      "usage": {
+        "inputTokens": 22808,
+        "outputTokens": 20310,
+        "totalTokens": 43118
+      }
     },
     {
       "volumeId": "W01",
@@ -865,9 +1313,17 @@
       "firstLemma": "wade",
       "lastLemma": "wishful",
       "filename": "W01_6833-6982.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:27:44.001Z",
+      "usage": {
+        "inputTokens": 46808,
+        "outputTokens": 37178,
+        "totalTokens": 83986
+      }
     },
     {
       "volumeId": "W02",
@@ -879,9 +1335,17 @@
       "firstLemma": "wit",
       "lastLemma": "wrong",
       "filename": "W02_6983-7038.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 56,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:33:55.454Z",
+      "usage": {
+        "inputTokens": 30291,
+        "outputTokens": 15821,
+        "totalTokens": 46112
+      }
     },
     {
       "volumeId": "X01",
@@ -893,9 +1357,17 @@
       "firstLemma": "x-ray",
       "lastLemma": "xerox",
       "filename": "X01_7039-7040.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 2,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:45:34.185Z",
+      "usage": {
+        "inputTokens": 1908,
+        "outputTokens": 370,
+        "totalTokens": 2278
+      }
     },
     {
       "volumeId": "Y01",
@@ -907,9 +1379,17 @@
       "firstLemma": "yacht",
       "lastLemma": "youthful",
       "filename": "Y01_7041-7064.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 24,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:45:56.103Z",
+      "usage": {
+        "inputTokens": 4233,
+        "outputTokens": 4076,
+        "totalTokens": 8309
+      }
     },
     {
       "volumeId": "Z01",
@@ -921,9 +1401,17 @@
       "firstLemma": "zeal",
       "lastLemma": "zoo",
       "filename": "Z01_7065-7071.json",
-      "status": "pending",
-      "completedCount": 0,
-      "failedCount": 0
+      "status": "completed",
+      "completedCount": 7,
+      "failedCount": 0,
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "updatedAt": "2026-12-11T12:46:53.789Z",
+      "usage": {
+        "inputTokens": 2428,
+        "outputTokens": 1182,
+        "totalTokens": 3610
+      }
     }
   ]
 }

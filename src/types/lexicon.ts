@@ -19,7 +19,7 @@ export const ONLINE_ONLY_EAT_LEVELS = new Set<string>(['扩展']);
 export type LexiconReviewStatus = 'draft' | 'approved';
 export type LexiconAudioStatus = 'pending' | 'ready' | 'failed';
 export type LexiconDataSourceMode = 'mock' | 'backend';
-export type LexiconWorkbenchTab = 'pipeline' | 'review' | 'publish';
+export type LexiconWorkbenchTab = 'matrix' | 'pipeline' | 'review' | 'publish';
 
 export type LexiconBatchJobStatus = 'queued' | 'running' | 'completed' | 'partial_failed' | 'failed';
 export type LexiconBatchItemStatus =
@@ -143,6 +143,8 @@ export interface LexiconListQuery {
   isPolyphone?: boolean | '';
   unsyncedOss?: boolean | '';
   batchJobId?: string;
+  vocabIds?: string[];
+  sourceFilter?: 'curated';
   page?: number;
   pageSize?: number;
 }
@@ -285,6 +287,36 @@ export interface AzureTtsStatus {
   envProxyConfigured: boolean;
   envProxyDisplay: string;
   outputFormat: string;
+}
+
+export interface LexiconVolumeSeedRef {
+  vocabId: string;
+  lemma: string;
+}
+
+export interface LexiconVolumeIndexEntry {
+  volumeId: string;
+  letter: string;
+  dayIndex: number;
+  startWordIndex: number;
+  endWordIndex: number;
+  wordCount: number;
+  firstLemma: string;
+  lastLemma: string;
+  filename: string;
+  status: 'pending' | 'partial' | 'completed' | string;
+  completedCount: number;
+  failedCount: number;
+  seedEntries: LexiconVolumeSeedRef[];
+}
+
+export interface LexiconVolumeIndexResponse {
+  promptVersion: string;
+  totalSeeds: number;
+  totalVolumes: number;
+  completedVolumes: number;
+  completedWords: number;
+  volumes: LexiconVolumeIndexEntry[];
 }
 
 export const AZURE_TTS_VOICE_OPTIONS = [

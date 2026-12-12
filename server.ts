@@ -117,6 +117,71 @@ async function startServer() {
     }
   });
 
+  app.get('/api/local-lexicon/volume-index', async (_req: Request, res: Response) => {
+    try {
+      const manifestPath = path.resolve(__dirname, 'dataset', 'lexicon-output', 'lexicon_batch_manifest.json');
+      const seedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_core_seed_7071.json');
+      const [manifestRaw, seedRaw] = await Promise.all([
+        fs.readFile(manifestPath, 'utf8'),
+        fs.readFile(seedPath, 'utf8'),
+      ]);
+      const manifest = JSON.parse(manifestRaw) as {
+        promptVersion?: string;
+        totalSeeds?: number;
+        totalVolumes?: number;
+        completedVolumes?: number;
+        completedWords?: number;
+        volumes?: Array<{
+          volumeId: string;
+          letter: string;
+          dayIndex: number;
+          startWordIndex: number;
+          endWordIndex: number;
+          wordCount: number;
+          firstLemma: string;
+          lastLemma: string;
+          filename: string;
+          status: string;
+          completedCount: number;
+          failedCount: number;
+        }>;
+      };
+      const seedPayload = JSON.parse(seedRaw) as {
+        items: Array<{ vocabId?: string; lemma?: string; rawWord?: string; mergedInto?: string }>;
+      };
+      const allSeeds = Array.isArray(seedPayload.items) ? seedPayload.items : [];
+      const volumes = (manifest.volumes || []).map((v) => {
+        const startIdx = Math.max(0, Number(v.startWordIndex || 1) - 1);
+        const endIdx = Math.max(startIdx, Number(v.endWordIndex || startIdx));
+        const seedEntries = allSeeds
+          .slice(startIdx, endIdx)
+          .filter((s) => !s.mergedInto)
+          .map((s) => ({
+            vocabId: String(s.vocabId || ''),
+            lemma: String(s.lemma || s.rawWord || ''),
+          }));
+        return {
+          ...v,
+          wordCount: seedEntries.length || v.wordCount,
+          seedEntries,
+        };
+      });
+
+      res.json({
+        promptVersion: manifest.promptVersion || 'v2.1',
+        totalSeeds: Number(manifest.totalSeeds || allSeeds.length),
+        totalVolumes: Number(manifest.totalVolumes || volumes.length),
+        completedVolumes: Number(manifest.completedVolumes || 0),
+        completedWords: Number(manifest.completedWords || 0),
+        volumes,
+      });
+    } catch (err) {
+      res.status(404).json({
+        error: err instanceof Error ? err.message : '读取本地分卷索引失败',
+      });
+    }
+  });
+
   app.get('/api/local-lexicon/volume/:volumeId', async (req: Request, res: Response) => {
     try {
       const volumeId = String(req.params.volumeId || '').trim().toUpperCase();

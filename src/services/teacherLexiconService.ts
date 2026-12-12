@@ -25,6 +25,7 @@ import {
   LexiconPreflightReport,
   LexiconReviewStatus,
   LexiconSeedProvenance,
+  LexiconVolumeIndexResponse,
   LexiconWorkbenchItem,
 } from '../types/lexicon';
 import { defaultApiClient, EatApiClient } from './apiClient';
@@ -86,6 +87,18 @@ export async function fetchLocalDiskManifest(): Promise<{
     const ct = res.headers.get('content-type') || '';
     if (!ct.includes('application/json')) return null;
     return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchLocalVolumeIndex(): Promise<LexiconVolumeIndexResponse | null> {
+  try {
+    const res = await fetch('/api/local-lexicon/volume-index');
+    if (!res.ok) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) return null;
+    return (await res.json()) as LexiconVolumeIndexResponse;
   } catch {
     return null;
   }
@@ -517,6 +530,13 @@ function applyListFilters(items: LexiconWorkbenchItem[], query: LexiconListQuery
   if (query.batchJobId) {
     out = out.filter((it) => it.batchJobId === query.batchJobId);
   }
+  if (query.vocabIds && query.vocabIds.length > 0) {
+    const idSet = new Set(query.vocabIds);
+    out = out.filter((it) => idSet.has(it.vocabId));
+  }
+  if (query.sourceFilter === 'curated') {
+    out = out.filter((it) => it.source.toLowerCase() === 'curated');
+  }
   return out;
 }
 
@@ -543,15 +563,37 @@ function speakWordInBrowser(text: string, pron: 1 | 2): Promise<{ method: 'speec
   });
 }
 
+const STORAGE_KEY_DATASOURCE = 'eat_workbench_lexicon_datasource_v1';
+
+function loadStoredDataSource(): LexiconDataSourceMode {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const raw = sessionStorage.getItem(STORAGE_KEY_DATASOURCE);
+      if (raw === 'backend' || raw === 'mock') return raw;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'mock';
+}
+
 export function createTeacherLexiconService(api: EatApiClient = defaultApiClient) {
   let mockState: MockLexiconStoreState = loadMockState();
-  let dataSource: LexiconDataSourceMode = 'mock';
+  let dataSource: LexiconDataSourceMode = loadStoredDataSource();
+  let lastBackendSummary: LexiconDashboardSummary | null = null;
 
   const persistMock = () => saveMockState(mockState);
 
   const getDataSource = (): LexiconDataSourceMode => dataSource;
   const setDataSource = (mode: LexiconDataSourceMode) => {
     dataSource = mode;
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(STORAGE_KEY_DATASOURCE, mode);
+      }
+    } catch {
+      // ignore storage errors
+    }
   };
 
   const resetMockWorkspace = () => {
@@ -608,31 +650,70 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
 
   const fetchBackendPages = async (
     query: Record<string, string | number | boolean | undefined> = {},
-    maxPages = 10
+    maxPages = 100
   ): Promise<{ items: LexiconWorkbenchItem[]; total: number }> => {
-    const collected: LexiconWorkbenchItem[] = [];
-    let reportedTotal = 0;
-    for (let p = 1; p <= maxPages; p++) {
-      const res = await api.request<{ items?: Record<string, unknown>[]; total?: number }>(
-        '/api/workbench/lexicon',
-        { method: 'GET', query: { ...query, page: p, pageSize: 100 } }
-      );
-      const batch = (res.items || []).map(normalizeBackendItem);
-      reportedTotal = Number(res.total ?? batch.length);
-      collected.push(...batch);
-      if (collected.length >= reportedTotal || batch.length < 100) break;
+    const firstRes = await api.request<{ items?: Record<string, unknown>[]; total?: number }>(
+      '/api/workbench/lexicon',
+      { method: 'GET', query: { ...query, page: 1, pageSize: 100 } }
+    );
+    const firstBatch = (firstRes.items || []).map(normalizeBackendItem);
+    const reportedTotal = Number(firstRes.total ?? firstBatch.length);
+    const collected: LexiconWorkbenchItem[] = [...firstBatch];
+
+    if (collected.length >= reportedTotal || firstBatch.length < 100 || maxPages <= 1) {
+      return { items: collected, total: reportedTotal || collected.length };
     }
+
+    const totalPages = Math.min(maxPages, Math.ceil(reportedTotal / 100));
+    const CONCURRENCY = 4;
+    for (let startPage = 2; startPage <= totalPages; startPage += CONCURRENCY) {
+      const pageNums: number[] = [];
+      for (let p = startPage; p < startPage + CONCURRENCY && p <= totalPages; p++) {
+        pageNums.push(p);
+      }
+      const batches = await Promise.all(
+        pageNums.map(async (p) => {
+          const res = await api.request<{ items?: Record<string, unknown>[]; total?: number }>(
+            '/api/workbench/lexicon',
+            { method: 'GET', query: { ...query, page: p, pageSize: 100 } }
+          );
+          return (res.items || []).map(normalizeBackendItem);
+        })
+      );
+      for (const batch of batches) {
+        collected.push(...batch);
+      }
+    }
+
     return { items: collected, total: reportedTotal || collected.length };
   };
 
+  const fetchAllWorkbenchItems = async (): Promise<{ items: LexiconWorkbenchItem[]; total: number }> => {
+    if (dataSource === 'backend') {
+      return fetchBackendPages({}, 100);
+    }
+    return {
+      items: mockState.items.map((it) => ({ ...it, aliases: [...it.aliases] })),
+      total: mockState.items.length,
+    };
+  };
+
   const getDashboardSummary = async (): Promise<LexiconDashboardSummary> => {
+    const localIdx = await fetchLocalVolumeIndex().catch(() => null);
+    const realGeneratedCount = localIdx ? localIdx.completedWords : mockState.generatedCount;
+    const realTotalTarget = localIdx ? localIdx.totalSeeds : mockState.totalTargetCount;
+
     if (dataSource === 'backend') {
       try {
-        const { items, total: totalInRds } = await fetchBackendPages({}, 10);
-        const manifest = await api.request<Record<string, unknown>>('/api/lexicon/manifest', {
-          method: 'GET',
-          skipAuthHeader: true,
-        }).catch(() => null);
+        const [{ items, total: totalInRds }, manifest] = await Promise.all([
+          fetchBackendPages({}, 100),
+          api
+            .request<Record<string, unknown>>('/api/lexicon/manifest', {
+              method: 'GET',
+              skipAuthHeader: true,
+            })
+            .catch(() => null),
+        ]);
         const draftCount = items.filter((i) => i.reviewStatus === 'draft').length;
         const approvedCount = items.filter((i) => i.reviewStatus === 'approved').length;
         const audioReadyCount = items.filter((i) => i.audioStatus === 'ready').length;
@@ -642,12 +723,25 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
           (i) => i.reviewStatus === 'approved' && i.audioStatus === 'ready' && !i.unsyncedOss
         ).length;
         const unsyncedOssCount = items.filter((i) => i.unsyncedOss).length;
-        return {
+        const manifestSnap =
+          manifest?.snapshot && typeof manifest.snapshot === 'object'
+            ? (manifest.snapshot as Record<string, unknown>)
+            : null;
+        const latestSnapshotWordCount = Number(
+          manifest?.wordCount ??
+            manifest?.totalWords ??
+            manifest?.coreWordCount ??
+            manifest?.count ??
+            manifestSnap?.wordCount ??
+            manifestSnap?.totalWords ??
+            0
+        );
+        const backendSummary: LexiconDashboardSummary = {
           dataSource: 'backend',
           datasetLabel: `Backend RDS (${api.getBaseUrl()})`,
-          promptVersion: mockState.promptVersion,
-          generatedCount: mockState.generatedCount,
-          totalTargetCount: mockState.totalTargetCount,
+          promptVersion: localIdx?.promptVersion || mockState.promptVersion,
+          generatedCount: realGeneratedCount,
+          totalTargetCount: realTotalTarget,
           importedCount: totalInRds,
           draftCount,
           approvedCount,
@@ -659,12 +753,38 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
           publishedCount,
           unsyncedOssCount,
           latestSnapshotVersion: String(manifest?.version ?? manifest?.snapshotVersion ?? 'online'),
-          latestSnapshotWordCount: Number(manifest?.wordCount ?? manifest?.count ?? 0),
+          latestSnapshotWordCount,
           lastPublishedAt: manifest?.updatedAt ? String(manifest.updatedAt) : null,
           aliasCount: items.reduce((s, i) => s + i.aliases.length, 0),
         };
-      } catch {
-        // Fallback smoothly if backend request fails temporarily
+        lastBackendSummary = backendSummary;
+        return backendSummary;
+      } catch (err) {
+        console.warn('[teacherLexiconService] getDashboardSummary backend fetch failed, keeping backend state:', err);
+        if (lastBackendSummary) {
+          return { ...lastBackendSummary, generatedCount: realGeneratedCount, totalTargetCount: realTotalTarget };
+        }
+        return {
+          dataSource: 'backend',
+          datasetLabel: `Backend RDS (${api.getBaseUrl()})`,
+          promptVersion: localIdx?.promptVersion || mockState.promptVersion,
+          generatedCount: realGeneratedCount,
+          totalTargetCount: realTotalTarget,
+          importedCount: 0,
+          draftCount: 0,
+          approvedCount: 0,
+          coreSnapshotEligibleCount: 0,
+          onlineOnlyCount: 0,
+          audioReadyCount: 0,
+          audioPendingCount: 0,
+          audioFailedCount: 0,
+          publishedCount: 0,
+          unsyncedOssCount: 0,
+          latestSnapshotVersion: '加载中',
+          latestSnapshotWordCount: 0,
+          lastPublishedAt: null,
+          aliasCount: 0,
+        };
       }
     }
 
@@ -672,9 +792,9 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     return {
       dataSource: 'mock',
       datasetLabel: mockState.datasetLabel,
-      promptVersion: mockState.promptVersion,
-      generatedCount: mockState.generatedCount,
-      totalTargetCount: mockState.totalTargetCount,
+      promptVersion: localIdx?.promptVersion || mockState.promptVersion,
+      generatedCount: realGeneratedCount,
+      totalTargetCount: realTotalTarget,
       importedCount: items.length,
       draftCount: items.filter((i) => i.reviewStatus === 'draft').length,
       approvedCount: items.filter((i) => i.reviewStatus === 'approved').length,
@@ -706,7 +826,9 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
         query.preset === 'missing_audio' ||
         query.preset === 'unsynced_oss' ||
         Boolean(query.unsyncedOss) ||
-        Boolean(query.batchJobId);
+        Boolean(query.batchJobId) ||
+        Boolean(query.vocabIds && query.vocabIds.length > 0) ||
+        Boolean(query.sourceFilter);
 
       const resolvedLevel = query.level || (query.preset === 'cet6' ? '六级' : undefined);
 
@@ -727,7 +849,7 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
       };
 
       if (needsClientFallbackFilter) {
-        const { items: allItems } = await fetchBackendPages(backendQuery, 10);
+        const { items: allItems } = await fetchBackendPages(backendQuery, 100);
         const filtered = applyListFilters(allItems, query);
         const start = (page - 1) * pageSize;
         return {
@@ -1001,13 +1123,13 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
         const parsed = JSON.parse(raw) as { voiceName?: string; proxyUrl?: string };
         return {
           voiceName: parsed.voiceName || 'en-US-JennyNeural',
-          proxyUrl: parsed.proxyUrl ?? 'http://127.0.0.1:7890',
+          proxyUrl: parsed.proxyUrl ?? '',
         };
       }
     } catch {
       // ignore storage errors
     }
-    return { voiceName: 'en-US-JennyNeural', proxyUrl: 'http://127.0.0.1:7890' };
+    return { voiceName: 'en-US-JennyNeural', proxyUrl: '' };
   };
 
   const saveAzureTtsPrefs = (prefs: { voiceName: string; proxyUrl: string }) => {
@@ -1649,19 +1771,98 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     return { ...job, items: [...job.items], counts: { ...job.counts } };
   };
 
+  const normalizeBackendBatchJob = (raw: Record<string, unknown>): LexiconBatchJob => {
+    const rawItems = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
+    const items: LexiconBatchJobItem[] = rawItems.map((it, idx) => ({
+      clientItemId: String(it.clientItemId ?? it.itemId ?? it.client_item_id ?? `row_${idx + 1}`),
+      vocabId: String(it.vocabId ?? it.vocab_id ?? ''),
+      lemma: String(it.lemma ?? ''),
+      level: String(it.level ?? ''),
+      isPolyphone: Boolean(it.isPolyphone ?? it.is_polyphone ?? false),
+      aliasesCount: Number(it.aliasesCount ?? it.aliases_count ?? 0),
+      status: (it.status === 'ready' ? 'saved_draft' : String(it.status ?? 'queued')) as LexiconBatchJobItem['status'],
+      audioStatus: (String(it.audioStatus ?? it.dbAudioStatus ?? it.audio_status ?? 'pending') as LexiconAudioStatus),
+      errorCode: typeof it.errorCode === 'string' ? it.errorCode : undefined,
+      errorMessage: typeof (it.errorMessage ?? it.error_message) === 'string'
+        ? String(it.errorMessage ?? it.error_message)
+        : undefined,
+      updatedAt: String(it.updatedAt ?? it.updated_at ?? nowIso()),
+    }));
+
+    const rawCounts =
+      raw.counts && typeof raw.counts === 'object'
+        ? (raw.counts as Record<string, unknown>)
+        : {};
+    const total = Number(rawCounts.total ?? raw.totalCount ?? raw.total_count ?? raw.total ?? items.length);
+    const succeeded = Number(
+      rawCounts.succeeded ?? raw.succeededCount ?? raw.completedCount ?? raw.completed_count ?? raw.readyCount ?? 0
+    );
+    const skippedApproved = Number(rawCounts.skippedApproved ?? raw.skippedApprovedCount ?? 0);
+    const conflicts = Number(rawCounts.conflicts ?? raw.conflictCount ?? 0);
+    const failed = Number(rawCounts.failed ?? raw.failedCount ?? raw.failed_count ?? 0);
+    const audioReady = Number(rawCounts.audioReady ?? raw.audioReadyCount ?? raw.readyCount ?? succeeded);
+    const audioFailed = Number(rawCounts.audioFailed ?? raw.audioFailedCount ?? failed);
+
+    const rawStatus = String(raw.status ?? 'completed');
+    const status: LexiconBatchJob['status'] =
+      rawStatus === 'queued' ||
+      rawStatus === 'running' ||
+      rawStatus === 'completed' ||
+      rawStatus === 'partial_failed' ||
+      rawStatus === 'failed'
+        ? rawStatus
+        : failed > 0
+        ? 'partial_failed'
+        : 'completed';
+
+    return {
+      jobId: String(raw.jobId ?? raw.job_id ?? raw.id ?? `job_${Date.now().toString(36)}`),
+      sourceLabel: String(raw.sourceLabel ?? raw.jobName ?? raw.job_name ?? raw.source_label ?? 'Backend Batch Job'),
+      status,
+      conflictPolicy: raw.conflictPolicy === 'stage_conflict' ? 'stage_conflict' : 'skip_approved',
+      synthesizeAudio: Boolean(raw.synthesizeAudio ?? raw.synthesize_audio ?? true),
+      simulateFailuresForTest: false,
+      createdAt: String(raw.createdAt ?? raw.created_at ?? nowIso()),
+      updatedAt: String(raw.updatedAt ?? raw.updated_at ?? nowIso()),
+      counts: {
+        total,
+        succeeded,
+        skippedApproved,
+        conflicts,
+        failed,
+        audioReady,
+        audioFailed,
+      },
+      items,
+    };
+  };
+
+  const getBatchJob = async (jobId: string): Promise<LexiconBatchJob> => {
+    const detail = await api.request<Record<string, unknown>>(
+      `/api/workbench/lexicon/batch-jobs/${encodeURIComponent(jobId)}?pageSize=150`,
+      { method: 'GET' }
+    );
+    return normalizeBackendBatchJob(detail);
+  };
+
   const listBatchJobs = async (): Promise<LexiconBatchJob[]> => {
     if (dataSource === 'backend') {
       try {
-        const res = await api.request<{ items?: LexiconBatchJob[] } | LexiconBatchJob[]>(
+        const res = await api.request<{ items?: Record<string, unknown>[] } | Record<string, unknown>[]>(
           '/api/workbench/lexicon/batch-jobs',
           { method: 'GET' }
         );
-        return Array.isArray(res) ? res : res.items || [];
+        const rawList = Array.isArray(res) ? res : Array.isArray(res?.items) ? res.items : [];
+        return rawList.map((row) => normalizeBackendBatchJob(row || {}));
       } catch {
         return [];
       }
     }
-    return mockState.batchJobs.map((j) => ({ ...j, items: [...j.items], counts: { ...j.counts } }));
+    return mockState.batchJobs.map((j) => ({
+      ...j,
+      items: Array.isArray(j.items) ? [...j.items] : [],
+      counts: { ...j.counts },
+    }));
   };
 
   const batchSynthesizeAudio = async (options: {
@@ -1682,11 +1883,14 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
   } = {}): Promise<{ processed: number; ready: number; failed: number; errors?: Array<{ vocabId: string; message: string }> }> => {
     if (dataSource === 'backend') {
       let targetItems: LexiconWorkbenchItem[] = [];
+      const { items: allBackend } = await fetchBackendPages({}, 100);
       if (options.vocabIds && options.vocabIds.length > 0) {
-        const fetched = await Promise.all(options.vocabIds.map((id) => getLexiconDetail(id)));
-        targetItems = fetched;
+        const idSet = new Set(options.vocabIds);
+        const scoped = allBackend.filter((i) => idSet.has(i.vocabId));
+        targetItems = options.onlyMissingOrFailed
+          ? scoped.filter((i) => i.audioStatus !== 'ready')
+          : scoped;
       } else {
-        const { items: allBackend } = await fetchBackendPages({}, 20);
         targetItems = options.onlyMissingOrFailed
           ? allBackend.filter((i) => i.audioStatus !== 'ready')
           : allBackend;
@@ -2059,6 +2263,7 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     updateGeneratedMeta,
     probeBackendLexiconSupport,
     getDashboardSummary,
+    fetchAllWorkbenchItems,
     listLexicon,
     getLexiconDetail,
     updateLexiconItem,
@@ -2072,6 +2277,7 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     submitBatchImport,
     retryBatchJobItems,
     listBatchJobs,
+    getBatchJob,
     batchSynthesizeAudio,
     batchApproveItems,
     syncOss,

@@ -265,7 +265,7 @@ function generateSingleWordCandidates(word: string): string[] {
   return out;
 }
 
-function generatePhraseCandidates(rawInput: string): string[] {
+export function generatePhraseCandidates(rawInput: string): string[] {
   const normalized = rawInput
     .trim()
     .toLowerCase()

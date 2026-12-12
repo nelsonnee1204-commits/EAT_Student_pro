@@ -1,0 +1,32 @@
+[
+  {
+    "clientItemId": "seed_7039",
+    "vocabId": "voc_x_ray",
+    "lemma": "x-ray",
+    "level": "初中",
+    "cefrLevel": "B1",
+    "isPolyphone": false,
+    "pos": "n.",
+    "phonetic": "/ˈeksˌreɪ/",
+    "chinese": "n. X 射线，X 光",
+    "englishDef": "a type of radiation that can pass through objects to create pictures of bones and inside parts",
+    "collocation": "take an x-ray; x-ray image",
+    "exampleSentence": "The doctor took an x-ray of my broken arm to check the bone.",
+    "audioFile": "voc_x_ray.mp3"
+  },
+  {
+    "clientItemId": "seed_7040",
+    "vocabId": "voc_xerox",
+    "lemma": "xerox",
+    "level": "六级",
+    "cefrLevel": "B2",
+    "isPolyphone": false,
+    "pos": "v.",
+    "phonetic": "/ˈzɪrɑːks/",
+    "chinese": "v. 用静电复印",
+    "englishDef": "to make a paper copy of a document using a machine",
+    "collocation": "xerox a document; xerox copies",
+    "exampleSentence": "Please xerox these important papers before you submit the final report.",
+    "audioFile": "voc_xerox.mp3"
+  }
+]

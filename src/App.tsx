@@ -41,6 +41,7 @@ import { DesignComparisonModal } from './components/common/DesignComparisonModal
 import { LearningRecordsProvider, LearningSyncStatus } from './components/LearningRecordsContext';
 import { audioEngine } from './services/audioEngine';
 import { speechEngine } from './services/vocabService';
+import { cloudDictService } from './services/cloudDictService';
 import { activeArticleStore, buildDefaultMockBundle } from './services/activeArticleStore';
 
 const SESSION_STORAGE_KEY = 'eat_console_session_v1';
@@ -137,6 +138,11 @@ export default function App() {
       setActiveBundle(activeArticleStore.getBundle());
     });
   }, []);
+
+  // Hydrate & sync Cloud Core Dictionary (dict_manifest.json -> IndexedDB) in background
+  useEffect(() => {
+    void cloudDictService.initAndSync();
+  }, [session?.authUid]);
 
   // Sync dark theme class on document element
   useEffect(() => {

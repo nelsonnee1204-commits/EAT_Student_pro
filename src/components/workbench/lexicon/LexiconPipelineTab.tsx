@@ -86,9 +86,10 @@ export const LexiconPipelineTab: React.FC<LexiconPipelineTabProps> = ({
   const loadJobs = async () => {
     const list = await teacherLexiconService.listBatchJobs();
     setJobs(list);
-    if (list.length > 0 && !activeJobId) {
-      setActiveJobId(list[0].jobId);
-    }
+    setActiveJobId((prev) => {
+      if (prev && list.some((j) => j.jobId === prev)) return prev;
+      return list.length > 0 ? list[0].jobId : null;
+    });
   };
 
   useEffect(() => {
@@ -238,6 +239,17 @@ export const LexiconPipelineTab: React.FC<LexiconPipelineTabProps> = ({
 
   const activeJob = jobs.find((j) => j.jobId === activeJobId) || jobs[0] || null;
 
+  useEffect(() => {
+    if (dataSource !== 'backend' || !activeJobId) return;
+    let cancelled = false;
+    void teacherLexiconService.getBatchJob(activeJobId).then((detail) => {
+      if (!cancelled) setJobs((previous) => previous.map((job) => job.jobId === detail.jobId ? detail : job));
+    }).catch((error: unknown) => {
+      if (!cancelled) onToast('err', error instanceof Error ? error.message : String(error));
+    });
+    return () => { cancelled = true; };
+  }, [dataSource, activeJobId]);
+
   const handleRetryFailed = async (selectedOnly: boolean) => {
     if (!activeJob || !preflightReport) return;
     setRetrying(true);
@@ -259,7 +271,7 @@ export const LexiconPipelineTab: React.FC<LexiconPipelineTabProps> = ({
   };
 
   const filteredJobItems = activeJob
-    ? activeJob.items.filter((item) => {
+    ? (Array.isArray(activeJob.items) ? activeJob.items : []).filter((item) => {
         if (jobItemFilter === 'failed') return item.status === 'failed';
         if (jobItemFilter === 'issues') return item.status === 'staged_conflict' || item.status === 'skipped_approved';
         if (jobItemFilter === 'succeeded') return item.status === 'saved_draft';
@@ -802,7 +814,7 @@ export const LexiconPipelineTab: React.FC<LexiconPipelineTabProps> = ({
                           </span>
                         </td>
                         <td className={`py-1.5 px-2.5 ${it.errorMessage ? 'text-rose-600 dark:text-rose-400' : currentTheme.textMuted}`}>
-                          {it.errorMessage || (it.level === '六级' ? '仅在线查询 (isCoreDict=false)' : '正常')}
+                          {it.errorMessage || (it.level === '扩展' ? '仅在线查询 (isCoreDict=false)' : '正常')}
                         </td>
                       </tr>
                     );

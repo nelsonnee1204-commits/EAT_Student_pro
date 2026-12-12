@@ -99,11 +99,16 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
     };
   }, [onClose]);
 
-  // Pronounce audio
-  const handlePronounce = async () => {
+  // Pronounce audio (supports polyphone pronIndex 0 | 1)
+  const handlePronounce = async (pronIndex?: 0 | 1, overrideUrl?: string) => {
     if (!data) return;
     setIsPlayingAudio(true);
-    await dictionaryService.pronounceWord(data.word, data.audioUrl);
+    await dictionaryService.pronounceWord(
+      data.word,
+      overrideUrl || data.audioUrl,
+      data.vocabId,
+      pronIndex
+    );
     setTimeout(() => setIsPlayingAudio(false), 800);
   };
 
@@ -147,7 +152,20 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
       <div className="flex items-center justify-between px-3.5 py-2 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/70 dark:border-slate-800 text-[11px]">
         <div className="flex items-center gap-1.5 font-medium text-indigo-600 dark:text-indigo-400">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-semibold tracking-wide">语境释义 · Dictionary API</span>
+          <span className="font-semibold tracking-wide">
+            {data?.source === 'cloud-l2'
+              ? '云字典 · 离线核心库'
+              : data?.source === 'cloud-l3'
+              ? '云字典 · 在线实时'
+              : data?.source === 'local'
+              ? '语境释义 · 课文词汇'
+              : '语境释义 · Dictionary API'}
+          </span>
+          {data?.resolvedLemma && (
+            <span className="px-1.5 py-0.5 rounded bg-indigo-100/80 dark:bg-indigo-900/50 text-[10px] font-mono">
+              原形: {data.resolvedLemma}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -198,24 +216,42 @@ export const ContextPopupDictionary: React.FC<ContextPopupDictionaryProps> = ({
                   )}
                 </div>
 
-                {/* Phonetics & Audio Button */}
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                    {data.phonetic}
-                  </span>
-                  <button
-                    onClick={handlePronounce}
-                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
-                      isPlayingAudio
-                        ? 'bg-indigo-600 text-white ring-2 ring-indigo-400/40'
-                        : 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200'
-                    }`}
-                    title="播放真人朗读发音"
-                  >
-                    <Volume2 className={`w-3 h-3 ${isPlayingAudio ? 'animate-pulse' : ''}`} />
-                    <span>发音</span>
-                  </button>
-                </div>
+                {/* Phonetics & Audio Button (Polyphone dual-pronunciation aware) */}
+                {data.isPolyphone && data.polyphoneGroups && data.polyphoneGroups.length >= 2 ? (
+                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                    {data.polyphoneGroups.map((grp, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => void handlePronounce(idx === 1 ? 1 : 0, grp.audioUrl)}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60 transition-colors cursor-pointer"
+                        title={`播放第 ${idx + 1} 音 (${grp.pos})`}
+                      >
+                        <span className="font-semibold">{grp.pos}</span>
+                        <span>{grp.phonetic}</span>
+                        <Volume2 className="w-3 h-3 shrink-0" />
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                      {data.phonetic}
+                    </span>
+                    <button
+                      onClick={() => void handlePronounce(0)}
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
+                        isPlayingAudio
+                          ? 'bg-indigo-600 text-white ring-2 ring-indigo-400/40'
+                          : 'bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200'
+                      }`}
+                      title="播放真人朗读发音"
+                    >
+                      <Volume2 className={`w-3 h-3 ${isPlayingAudio ? 'animate-pulse' : ''}`} />
+                      <span>发音</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 

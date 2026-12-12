@@ -30,11 +30,15 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import type { LexiconReviewDrilldownScope } from './LexiconVolumeMatrixView';
 
 interface LexiconReviewTabProps {
   theme: ThemeStyle;
   dataSource: LexiconDataSourceMode;
-  initialPreset?: 'all' | 'cet6' | 'aliases' | 'polyphone' | 'draft';
+  initialPreset?: PresetKey;
+  drilldownScope?: LexiconReviewDrilldownScope | null;
+  onClearScope?: () => void;
+  onBackToMatrix?: () => void;
   onDataChanged: () => void;
   onGoToPipeline: () => void;
   onToast: (type: 'ok' | 'err', text: string) => void;
@@ -110,6 +114,9 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
   theme,
   dataSource,
   initialPreset = 'all',
+  drilldownScope = null,
+  onClearScope,
+  onBackToMatrix,
   onDataChanged,
   onGoToPipeline,
   onToast,
@@ -144,9 +151,10 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
   }, []);
 
   useEffect(() => {
-    setPreset(initialPreset);
+    setPreset(drilldownScope?.preset || initialPreset);
     setPage(1);
-  }, [initialPreset]);
+    setSelectedVocabIds([]);
+  }, [initialPreset, drilldownScope]);
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
@@ -155,6 +163,8 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
         search,
         level: levelFilter,
         preset,
+        vocabIds: drilldownScope?.vocabIds,
+        sourceFilter: drilldownScope?.sourceFilter,
         page,
         pageSize,
       });
@@ -165,7 +175,7 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [search, levelFilter, preset, page, dataSource]);
+  }, [search, levelFilter, preset, page, dataSource, drilldownScope]);
 
   useEffect(() => {
     void fetchItems();
@@ -379,6 +389,36 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
 
   return (
     <div className="space-y-4">
+      {drilldownScope && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/30 text-xs`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {onBackToMatrix && (
+              <button
+                type="button"
+                onClick={onBackToMatrix}
+                className="px-2.5 py-1 rounded-md font-semibold border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200 hover:bg-indigo-100/70 dark:hover:bg-indigo-900/40 cursor-pointer"
+              >
+                ← 返回分卷矩阵
+              </button>
+            )}
+            <span className="font-semibold text-indigo-800 dark:text-indigo-200">
+              当前预览范围：{drilldownScope.label}
+            </span>
+          </div>
+          {onClearScope && (
+            <button
+              type="button"
+              onClick={onClearScope}
+              className="text-indigo-700 dark:text-indigo-300 underline cursor-pointer"
+            >
+              切换为查看全量词库
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Filter & Search Toolbar */}
       <section className={`${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-xl p-4 space-y-3`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -408,7 +448,7 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
               <option value="">全部学段</option>
               {KNOWN_EAT_LEVELS.map((lvl) => (
                 <option key={lvl} value={lvl}>
-                  {lvl} {lvl === '六级' || lvl === '扩展' ? '(仅在线)' : '(核心快照)'}
+                  {lvl} {lvl === '扩展' ? '(仅在线)' : '(核心快照)'}
                 </option>
               ))}
             </select>
@@ -752,7 +792,7 @@ export const LexiconReviewTab: React.FC<LexiconReviewTabProps> = ({
                   学段：{editingItem.level} ·{' '}
                   {editingItem.isCoreDict
                     ? 'isCoreDict=true（纳入离线快照）'
-                    : 'isCoreDict=false（六级/扩展仅在线，不进入离线 dict_core.json.gz）'}{' '}
+                    : 'isCoreDict=false（扩展词仅在线，不进入离线 dict_core.json.gz）'}{' '}
                   · 来源：{editingItem.source}
                 </div>
               </div>

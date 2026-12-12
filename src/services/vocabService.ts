@@ -4,6 +4,7 @@
  */
 
 import { getBrowserSpeechSynthesis } from './platform';
+import { cloudDictService } from './cloudDictService';
 import vocabMockRaw from '../data/mock/vocab_mock.json';
 import {
   VocabItem,
@@ -380,14 +381,15 @@ class AudioPronounceEngine {
 
   /**
    * Main pronounce method:
-   * 1. First Priority: Local high-fidelity studio MP3 (same-origin, 100% reliable across all devices)
-   * 2. Second Priority: Online authoritative dictionary human audio stream (no-cors HTML5 Audio)
-   * 3. Third Priority: Hardened Web Speech API fallback
+   * 1. First Priority: Cloud Dictionary OSS MP3 via CacheStorage (`eat.student-pro.vocab-audio.v1`, 0ms offline hit -> stream + background cache)
+   * 2. Second Priority: Local high-fidelity studio MP3 (same-origin)
+   * 3. Third Priority: Online authoritative dictionary human audio stream (no-cors HTML5 Audio)
+   * 4. Fourth Priority: Hardened Web Speech API fallback
    */
   public async speak(
     text: string,
     rate = 1.0,
-    options?: { vocabId?: string }
+    options?: { vocabId?: string; pronIndex?: 0 | 1; audioUrl?: string }
   ): Promise<boolean> {
     const clean = this.cleanText(text);
     if (!clean) return false;
@@ -405,6 +407,47 @@ class AudioPronounceEngine {
       options?.vocabId && /^voc_[a-z0-9_]{1,64}$/i.test(options.vocabId.trim())
         ? options.vocabId.trim().toLowerCase()
         : '';
+
+    // 0. Cloud Dictionary OSS URLs (CacheStorage 0ms hit -> OSS stream + background cache)
+    const cloudUrls: string[] = [];
+    const pushCloudUrl = (u: string) => {
+      if (u && /^https?:\/\//i.test(u) && !cloudUrls.includes(u)) {
+        cloudUrls.push(u);
+      }
+    };
+    if (options?.audioUrl) {
+      pushCloudUrl(options.audioUrl);
+    }
+    const resolvedCloud = cloudDictService.resolveCloudAudioUrls({
+      vocabId: safeVocabId || undefined,
+      word: clean,
+    });
+    if (resolvedCloud.length > 0) {
+      const idx = options?.pronIndex ?? 0;
+      if (resolvedCloud[idx]) pushCloudUrl(resolvedCloud[idx]);
+      resolvedCloud.forEach(pushCloudUrl);
+    }
+
+    for (const remoteUrl of cloudUrls) {
+      if (gen !== this.activeGeneration) return false;
+      const cachedBlobUrl = await cloudDictService.getCachedAudioObjectUrl(remoteUrl);
+      if (gen !== this.activeGeneration) {
+        if (cachedBlobUrl) URL.revokeObjectURL(cachedBlobUrl);
+        return false;
+      }
+      if (cachedBlobUrl) {
+        const ok = await this.playAudioUrl(cachedBlobUrl, rate, gen);
+        URL.revokeObjectURL(cachedBlobUrl);
+        if (gen !== this.activeGeneration) return false;
+        if (ok) return true;
+      }
+      const streamed = await this.playAudioUrl(remoteUrl, rate, gen);
+      if (gen !== this.activeGeneration) return false;
+      if (streamed) {
+        void cloudDictService.cacheAudioUrl(remoteUrl);
+        return true;
+      }
+    }
 
     const candidateUrls: string[] = [];
     const pushUrl = (url: string) => {

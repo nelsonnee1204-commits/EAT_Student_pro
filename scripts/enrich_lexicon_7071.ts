@@ -4,6 +4,7 @@
  */
 
 import 'dotenv/config';
+import { ThinkingLevel } from '@google/genai';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import {
@@ -30,6 +31,7 @@ const MANIFEST_FILE = path.join(OUTPUT_ROOT, 'lexicon_batch_manifest.json');
 const MERGED_SYLLABUS_FILE = path.join(OUTPUT_ROOT, 'eat_lexicon_core_7071.syllabus.json');
 const FAILURES_REPORT_FILE = path.join(OUTPUT_ROOT, 'qa_failures_report.json');
 
+const DEFAULT_LEXICON_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const VOLUME_MAX_WORDS = 150;
 const API_CALL_BATCH_SIZE = 25;
 const DAILY_TARGET_WORDS = 1800; // ~4 days for full 7,071 words
@@ -400,7 +402,14 @@ async function main() {
   }
 
   const provider = (String(args.get('provider') || '') || resolveDefaultProvider()) as LlmProviderId;
-  const model = String(args.get('model') || '') || resolveDefaultModel(provider);
+  const defaultModel = provider === 'gemini'
+    ? process.env.LEXICON_GEMINI_MODEL?.trim() || DEFAULT_LEXICON_GEMINI_MODEL
+    : resolveDefaultModel(provider);
+  const model = String(args.get('model') || '') || defaultModel;
+  const thinkingLevel = provider === 'gemini' &&
+    (model === DEFAULT_LEXICON_GEMINI_MODEL || model === 'gemini-2.5-flash')
+    ? ThinkingLevel.MINIMAL
+    : undefined;
   const rpm = Math.max(1, Number(args.get('rpm') || 6));
   const minIntervalMs = Math.ceil(60_000 / rpm);
   const force = Boolean(args.has('force'));
@@ -446,9 +455,16 @@ async function main() {
 
   const providerStatus = listLlmProviderStatuses().find((p) => p.provider === provider);
   if (!providerStatus?.configured) {
-    console.error(
-      `\n❌ 尚未检测到 [${provider}] 的 API 密钥。请在项目根目录 .env（或 AI Studio Secrets）中设置 GEMINI_API_KEY 后重试。\n`
-    );
+    const requiredSettings = {
+      gemini: 'GEMINI_API_KEY',
+      deepseek: 'DEEPSEEK_API_KEY',
+      openai: 'OPENAI_API_KEY',
+      openai_compatible: 'LLM_API_KEY 和 LLM_BASE_URL',
+    };
+    const settings = requiredSettings[provider];
+    console.error(settings
+      ? `\n❌ [${provider}] 缺少配置，请在项目根目录 .env 或环境变量中设置 ${settings} 后重试。\n`
+      : `\n❌ 未知模型供应商：${provider}。\n`);
     printStatusSummary(plans);
     process.exitCode = 1;
     return;
@@ -494,6 +510,7 @@ async function main() {
       const result = await enrichSeedBatchResilient(subSeeds, {
         provider,
         model,
+        thinkingLevel,
         label: `lexicon.${plan.volumeId}.${b + 1}`,
       });
 
