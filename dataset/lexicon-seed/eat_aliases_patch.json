@@ -1,0 +1,1583 @@
+{
+  "schemaVersion": "1.0",
+  "description": "模式 1：纯 aliases / vocab_irregular_forms 补齐表（同音英美拼写变体 + 缺失核心别名 + 极低频拉丁/希腊复数）",
+  "totalForms": 98,
+  "totalVocabEntries": 98,
+  "categoryBreakdown": {
+    "missing_core_alias": 3,
+    "rare_irregular_plural": 15,
+    "uk_us_spelling": 80
+  },
+  "forms": [
+    {
+      "surfaceForm": "café",
+      "vocabId": "voc_cafe",
+      "lemma": "cafe",
+      "category": "missing_core_alias"
+    },
+    {
+      "surfaceForm": "o’clock",
+      "vocabId": "voc_o_clock",
+      "lemma": "o'clock",
+      "category": "missing_core_alias"
+    },
+    {
+      "surfaceForm": "realise",
+      "vocabId": "voc_realize",
+      "lemma": "realize",
+      "category": "missing_core_alias"
+    },
+    {
+      "surfaceForm": "antennae",
+      "vocabId": "voc_antenna",
+      "lemma": "antenna",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "appendices",
+      "vocabId": "voc_appendix",
+      "lemma": "appendix",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "axes",
+      "vocabId": "voc_axis",
+      "lemma": "axis",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "curricula",
+      "vocabId": "voc_curriculum",
+      "lemma": "curriculum",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "foci",
+      "vocabId": "voc_focus",
+      "lemma": "focus",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "formulae",
+      "vocabId": "voc_formula",
+      "lemma": "formula",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "indices",
+      "vocabId": "voc_index",
+      "lemma": "index",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "memoranda",
+      "vocabId": "voc_memorandum",
+      "lemma": "memorandum",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "nuclei",
+      "vocabId": "voc_nucleus",
+      "lemma": "nucleus",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "oxen",
+      "vocabId": "voc_ox",
+      "lemma": "ox",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "radii",
+      "vocabId": "voc_radius",
+      "lemma": "radius",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "stadia",
+      "vocabId": "voc_stadium",
+      "lemma": "stadium",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "stimuli",
+      "vocabId": "voc_stimulus",
+      "lemma": "stimulus",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "syntheses",
+      "vocabId": "voc_synthesis",
+      "lemma": "synthesis",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "theses",
+      "vocabId": "voc_thesis",
+      "lemma": "thesis",
+      "category": "rare_irregular_plural"
+    },
+    {
+      "surfaceForm": "agonise",
+      "vocabId": "voc_agonize",
+      "lemma": "agonize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "aluminum",
+      "vocabId": "voc_aluminium",
+      "lemma": "aluminium",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "analog",
+      "vocabId": "voc_analogue",
+      "lemma": "analogue",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "analyze",
+      "vocabId": "voc_analyse",
+      "lemma": "analyse",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "armour",
+      "vocabId": "voc_armor",
+      "lemma": "armor",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "authorisation",
+      "vocabId": "voc_authorization",
+      "lemma": "authorization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "authorise",
+      "vocabId": "voc_authorize",
+      "lemma": "authorize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "axe",
+      "vocabId": "voc_ax",
+      "lemma": "ax",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "center",
+      "vocabId": "voc_centre",
+      "lemma": "centre",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "centimeter",
+      "vocabId": "voc_centimetre",
+      "lemma": "centimetre",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "characterise",
+      "vocabId": "voc_characterize",
+      "lemma": "characterize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "civilise",
+      "vocabId": "voc_civilize",
+      "lemma": "civilize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "cosy",
+      "vocabId": "voc_cozy",
+      "lemma": "cozy",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "crystallise",
+      "vocabId": "voc_crystallize",
+      "lemma": "crystallize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "defense",
+      "vocabId": "voc_defence",
+      "lemma": "defence",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "denationalise",
+      "vocabId": "voc_denationalize",
+      "lemma": "denationalize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "draught",
+      "vocabId": "voc_draft",
+      "lemma": "draft",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "emphasise",
+      "vocabId": "voc_emphasize",
+      "lemma": "emphasize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "endeavour",
+      "vocabId": "voc_endeavor",
+      "lemma": "endeavor",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "energise",
+      "vocabId": "voc_energize",
+      "lemma": "energize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "enrol",
+      "vocabId": "voc_enroll",
+      "lemma": "enroll",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "enrolment",
+      "vocabId": "voc_enrollment",
+      "lemma": "enrollment",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "favorable",
+      "vocabId": "voc_favourable",
+      "lemma": "favourable",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "favorite",
+      "vocabId": "voc_favourite",
+      "lemma": "favourite",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "fiber",
+      "vocabId": "voc_fibre",
+      "lemma": "fibre",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "generalisation",
+      "vocabId": "voc_generalization",
+      "lemma": "generalization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "generalise",
+      "vocabId": "voc_generalize",
+      "lemma": "generalize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "glamour",
+      "vocabId": "voc_glamor",
+      "lemma": "glamor",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "harbor",
+      "vocabId": "voc_harbour",
+      "lemma": "harbour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "honor",
+      "vocabId": "voc_honour",
+      "lemma": "honour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "honorable",
+      "vocabId": "voc_honourable",
+      "lemma": "honourable",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "humor",
+      "vocabId": "voc_humour",
+      "lemma": "humour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "industrialise",
+      "vocabId": "voc_industrialize",
+      "lemma": "industrialize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "instalment",
+      "vocabId": "voc_installment",
+      "lemma": "installment",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "jeopardise",
+      "vocabId": "voc_jeopardize",
+      "lemma": "jeopardize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "jewelry",
+      "vocabId": "voc_jewellery",
+      "lemma": "jewellery",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "judgment",
+      "vocabId": "voc_judgement",
+      "lemma": "judgement",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "labor",
+      "vocabId": "voc_labour",
+      "lemma": "labour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "legalise",
+      "vocabId": "voc_legalize",
+      "lemma": "legalize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "licence",
+      "vocabId": "voc_license",
+      "lemma": "license",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "litre",
+      "vocabId": "voc_liter",
+      "lemma": "liter",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "manoeuvre",
+      "vocabId": "voc_maneuver",
+      "lemma": "maneuver",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "marvellous",
+      "vocabId": "voc_marvelous",
+      "lemma": "marvelous",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "materialise",
+      "vocabId": "voc_materialize",
+      "lemma": "materialize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "math",
+      "vocabId": "voc_maths",
+      "lemma": "maths",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "memorise",
+      "vocabId": "voc_memorize",
+      "lemma": "memorize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "millimeter",
+      "vocabId": "voc_millimetre",
+      "lemma": "millimetre",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "minimise",
+      "vocabId": "voc_minimize",
+      "lemma": "minimize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "mobilise",
+      "vocabId": "voc_mobilize",
+      "lemma": "mobilize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "modernisation",
+      "vocabId": "voc_modernization",
+      "lemma": "modernization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "modernise",
+      "vocabId": "voc_modernize",
+      "lemma": "modernize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "mold",
+      "vocabId": "voc_mould",
+      "lemma": "mould",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "monopolise",
+      "vocabId": "voc_monopolize",
+      "lemma": "monopolize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "neighbor",
+      "vocabId": "voc_neighbour",
+      "lemma": "neighbour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "normalisation",
+      "vocabId": "voc_normalization",
+      "lemma": "normalization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "oxidise",
+      "vocabId": "voc_oxidize",
+      "lemma": "oxidize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "pajamas",
+      "vocabId": "voc_pyjamas",
+      "lemma": "pyjamas",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "plow",
+      "vocabId": "voc_plough",
+      "lemma": "plough",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "prioritise",
+      "vocabId": "voc_prioritize",
+      "lemma": "prioritize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "publicise",
+      "vocabId": "voc_publicize",
+      "lemma": "publicize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "realisation",
+      "vocabId": "voc_realization",
+      "lemma": "realization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "revolutionise",
+      "vocabId": "voc_revolutionize",
+      "lemma": "revolutionize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "rumor",
+      "vocabId": "voc_rumour",
+      "lemma": "rumour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "sceptical",
+      "vocabId": "voc_skeptical",
+      "lemma": "skeptical",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "skilful",
+      "vocabId": "voc_skillful",
+      "lemma": "skillful",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "specialise",
+      "vocabId": "voc_specialize",
+      "lemma": "specialize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "stabilise",
+      "vocabId": "voc_stabilize",
+      "lemma": "stabilize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "standardise",
+      "vocabId": "voc_standardize",
+      "lemma": "standardize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "summarise",
+      "vocabId": "voc_summarize",
+      "lemma": "summarize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "sympathise",
+      "vocabId": "voc_sympathize",
+      "lemma": "sympathize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "theater",
+      "vocabId": "voc_theatre",
+      "lemma": "theatre",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "urbanisation",
+      "vocabId": "voc_urbanization",
+      "lemma": "urbanization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "utilisation",
+      "vocabId": "voc_utilization",
+      "lemma": "utilization",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "utilise",
+      "vocabId": "voc_utilize",
+      "lemma": "utilize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "vapor",
+      "vocabId": "voc_vapour",
+      "lemma": "vapour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "vigor",
+      "vocabId": "voc_vigour",
+      "lemma": "vigour",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "visualise",
+      "vocabId": "voc_visualize",
+      "lemma": "visualize",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "wilful",
+      "vocabId": "voc_willful",
+      "lemma": "willful",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "woolen",
+      "vocabId": "voc_woollen",
+      "lemma": "woollen",
+      "category": "uk_us_spelling"
+    },
+    {
+      "surfaceForm": "yogurt",
+      "vocabId": "voc_yoghurt",
+      "lemma": "yoghurt",
+      "category": "uk_us_spelling"
+    }
+  ],
+  "byVocab": [
+    {
+      "vocabId": "voc_agonize",
+      "lemma": "agonize",
+      "addAliases": [
+        "agonise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_aluminium",
+      "lemma": "aluminium",
+      "addAliases": [
+        "aluminum"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_analogue",
+      "lemma": "analogue",
+      "addAliases": [
+        "analog"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_analyse",
+      "lemma": "analyse",
+      "addAliases": [
+        "analyze"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_antenna",
+      "lemma": "antenna",
+      "addAliases": [
+        "antennae"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_appendix",
+      "lemma": "appendix",
+      "addAliases": [
+        "appendices"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_armor",
+      "lemma": "armor",
+      "addAliases": [
+        "armour"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_authorization",
+      "lemma": "authorization",
+      "addAliases": [
+        "authorisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_authorize",
+      "lemma": "authorize",
+      "addAliases": [
+        "authorise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_ax",
+      "lemma": "ax",
+      "addAliases": [
+        "axe"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_axis",
+      "lemma": "axis",
+      "addAliases": [
+        "axes"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_cafe",
+      "lemma": "cafe",
+      "addAliases": [
+        "café"
+      ],
+      "categories": [
+        "missing_core_alias"
+      ]
+    },
+    {
+      "vocabId": "voc_centimetre",
+      "lemma": "centimetre",
+      "addAliases": [
+        "centimeter"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_centre",
+      "lemma": "centre",
+      "addAliases": [
+        "center"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_characterize",
+      "lemma": "characterize",
+      "addAliases": [
+        "characterise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_civilize",
+      "lemma": "civilize",
+      "addAliases": [
+        "civilise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_cozy",
+      "lemma": "cozy",
+      "addAliases": [
+        "cosy"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_crystallize",
+      "lemma": "crystallize",
+      "addAliases": [
+        "crystallise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_curriculum",
+      "lemma": "curriculum",
+      "addAliases": [
+        "curricula"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_defence",
+      "lemma": "defence",
+      "addAliases": [
+        "defense"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_denationalize",
+      "lemma": "denationalize",
+      "addAliases": [
+        "denationalise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_draft",
+      "lemma": "draft",
+      "addAliases": [
+        "draught"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_emphasize",
+      "lemma": "emphasize",
+      "addAliases": [
+        "emphasise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_endeavor",
+      "lemma": "endeavor",
+      "addAliases": [
+        "endeavour"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_energize",
+      "lemma": "energize",
+      "addAliases": [
+        "energise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_enroll",
+      "lemma": "enroll",
+      "addAliases": [
+        "enrol"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_enrollment",
+      "lemma": "enrollment",
+      "addAliases": [
+        "enrolment"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_favourable",
+      "lemma": "favourable",
+      "addAliases": [
+        "favorable"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_favourite",
+      "lemma": "favourite",
+      "addAliases": [
+        "favorite"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_fibre",
+      "lemma": "fibre",
+      "addAliases": [
+        "fiber"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_focus",
+      "lemma": "focus",
+      "addAliases": [
+        "foci"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_formula",
+      "lemma": "formula",
+      "addAliases": [
+        "formulae"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_generalization",
+      "lemma": "generalization",
+      "addAliases": [
+        "generalisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_generalize",
+      "lemma": "generalize",
+      "addAliases": [
+        "generalise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_glamor",
+      "lemma": "glamor",
+      "addAliases": [
+        "glamour"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_harbour",
+      "lemma": "harbour",
+      "addAliases": [
+        "harbor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_honour",
+      "lemma": "honour",
+      "addAliases": [
+        "honor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_honourable",
+      "lemma": "honourable",
+      "addAliases": [
+        "honorable"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_humour",
+      "lemma": "humour",
+      "addAliases": [
+        "humor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_index",
+      "lemma": "index",
+      "addAliases": [
+        "indices"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_industrialize",
+      "lemma": "industrialize",
+      "addAliases": [
+        "industrialise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_installment",
+      "lemma": "installment",
+      "addAliases": [
+        "instalment"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_jeopardize",
+      "lemma": "jeopardize",
+      "addAliases": [
+        "jeopardise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_jewellery",
+      "lemma": "jewellery",
+      "addAliases": [
+        "jewelry"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_judgement",
+      "lemma": "judgement",
+      "addAliases": [
+        "judgment"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_labour",
+      "lemma": "labour",
+      "addAliases": [
+        "labor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_legalize",
+      "lemma": "legalize",
+      "addAliases": [
+        "legalise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_license",
+      "lemma": "license",
+      "addAliases": [
+        "licence"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_liter",
+      "lemma": "liter",
+      "addAliases": [
+        "litre"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_maneuver",
+      "lemma": "maneuver",
+      "addAliases": [
+        "manoeuvre"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_marvelous",
+      "lemma": "marvelous",
+      "addAliases": [
+        "marvellous"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_materialize",
+      "lemma": "materialize",
+      "addAliases": [
+        "materialise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_maths",
+      "lemma": "maths",
+      "addAliases": [
+        "math"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_memorandum",
+      "lemma": "memorandum",
+      "addAliases": [
+        "memoranda"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_memorize",
+      "lemma": "memorize",
+      "addAliases": [
+        "memorise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_millimetre",
+      "lemma": "millimetre",
+      "addAliases": [
+        "millimeter"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_minimize",
+      "lemma": "minimize",
+      "addAliases": [
+        "minimise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_mobilize",
+      "lemma": "mobilize",
+      "addAliases": [
+        "mobilise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_modernization",
+      "lemma": "modernization",
+      "addAliases": [
+        "modernisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_modernize",
+      "lemma": "modernize",
+      "addAliases": [
+        "modernise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_monopolize",
+      "lemma": "monopolize",
+      "addAliases": [
+        "monopolise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_mould",
+      "lemma": "mould",
+      "addAliases": [
+        "mold"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_neighbour",
+      "lemma": "neighbour",
+      "addAliases": [
+        "neighbor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_normalization",
+      "lemma": "normalization",
+      "addAliases": [
+        "normalisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_nucleus",
+      "lemma": "nucleus",
+      "addAliases": [
+        "nuclei"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_o_clock",
+      "lemma": "o'clock",
+      "addAliases": [
+        "o’clock"
+      ],
+      "categories": [
+        "missing_core_alias"
+      ]
+    },
+    {
+      "vocabId": "voc_ox",
+      "lemma": "ox",
+      "addAliases": [
+        "oxen"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_oxidize",
+      "lemma": "oxidize",
+      "addAliases": [
+        "oxidise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_plough",
+      "lemma": "plough",
+      "addAliases": [
+        "plow"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_prioritize",
+      "lemma": "prioritize",
+      "addAliases": [
+        "prioritise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_publicize",
+      "lemma": "publicize",
+      "addAliases": [
+        "publicise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_pyjamas",
+      "lemma": "pyjamas",
+      "addAliases": [
+        "pajamas"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_radius",
+      "lemma": "radius",
+      "addAliases": [
+        "radii"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_realization",
+      "lemma": "realization",
+      "addAliases": [
+        "realisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_realize",
+      "lemma": "realize",
+      "addAliases": [
+        "realise"
+      ],
+      "categories": [
+        "missing_core_alias"
+      ]
+    },
+    {
+      "vocabId": "voc_revolutionize",
+      "lemma": "revolutionize",
+      "addAliases": [
+        "revolutionise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_rumour",
+      "lemma": "rumour",
+      "addAliases": [
+        "rumor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_skeptical",
+      "lemma": "skeptical",
+      "addAliases": [
+        "sceptical"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_skillful",
+      "lemma": "skillful",
+      "addAliases": [
+        "skilful"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_specialize",
+      "lemma": "specialize",
+      "addAliases": [
+        "specialise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_stabilize",
+      "lemma": "stabilize",
+      "addAliases": [
+        "stabilise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_stadium",
+      "lemma": "stadium",
+      "addAliases": [
+        "stadia"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_standardize",
+      "lemma": "standardize",
+      "addAliases": [
+        "standardise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_stimulus",
+      "lemma": "stimulus",
+      "addAliases": [
+        "stimuli"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_summarize",
+      "lemma": "summarize",
+      "addAliases": [
+        "summarise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_sympathize",
+      "lemma": "sympathize",
+      "addAliases": [
+        "sympathise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_synthesis",
+      "lemma": "synthesis",
+      "addAliases": [
+        "syntheses"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_theatre",
+      "lemma": "theatre",
+      "addAliases": [
+        "theater"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_thesis",
+      "lemma": "thesis",
+      "addAliases": [
+        "theses"
+      ],
+      "categories": [
+        "rare_irregular_plural"
+      ]
+    },
+    {
+      "vocabId": "voc_urbanization",
+      "lemma": "urbanization",
+      "addAliases": [
+        "urbanisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_utilization",
+      "lemma": "utilization",
+      "addAliases": [
+        "utilisation"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_utilize",
+      "lemma": "utilize",
+      "addAliases": [
+        "utilise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_vapour",
+      "lemma": "vapour",
+      "addAliases": [
+        "vapor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_vigour",
+      "lemma": "vigour",
+      "addAliases": [
+        "vigor"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_visualize",
+      "lemma": "visualize",
+      "addAliases": [
+        "visualise"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_willful",
+      "lemma": "willful",
+      "addAliases": [
+        "wilful"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_woollen",
+      "lemma": "woollen",
+      "addAliases": [
+        "woolen"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    },
+    {
+      "vocabId": "voc_yoghurt",
+      "lemma": "yoghurt",
+      "addAliases": [
+        "yogurt"
+      ],
+      "categories": [
+        "uk_us_spelling"
+      ]
+    }
+  ]
+}

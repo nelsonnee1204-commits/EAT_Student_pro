@@ -31,10 +31,12 @@ import {
   HardDriveUpload,
   Loader2,
   Mic,
+  Plus,
   RefreshCw,
   ShieldCheck,
   Sparkles,
   Volume2,
+  Wand2,
 } from 'lucide-react';
 
 export interface LexiconReviewDrilldownScope {
@@ -112,6 +114,30 @@ export const LexiconVolumeMatrixView: React.FC<LexiconVolumeMatrixViewProps> = (
   } | null>(null);
   const [syncingOss, setSyncingOss] = useState(false);
   const [rebuildingSnapshot, setRebuildingSnapshot] = useState(false);
+
+  // Quick Extended-Word Fast-Track State (LLM Enrich -> RDS Upsert -> Azure TTS -> Approve)
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [quickWord, setQuickWord] = useState('');
+  const [quickHintChinese, setQuickHintChinese] = useState('');
+  const [quickLevel, setQuickLevel] = useState<'扩展' | '高中' | '四级' | '六级'>('扩展');
+  const [quickProvider, setQuickProvider] = useState<'deepseek' | 'gemini' | 'openai'>('deepseek');
+  const [quickEnriching, setQuickEnriching] = useState(false);
+  const [quickSaving, setQuickSaving] = useState(false);
+  const [quickStatus, setQuickStatus] = useState<{ type: 'info' | 'ok' | 'err'; text: string } | null>(null);
+  const [quickDraft, setQuickDraft] = useState<{
+    vocabId: string;
+    lemma: string;
+    level: string;
+    cefrLevel?: string;
+    isPolyphone: boolean;
+    pos: string;
+    phonetic: string;
+    chinese: string;
+    englishDef: string;
+    collocation: string;
+    exampleSentence: string;
+    audioFile: string;
+  } | null>(null);
 
   const loadMatrixData = useCallback(async () => {
     setLoading(true);
@@ -226,7 +252,13 @@ export const LexiconVolumeMatrixView: React.FC<LexiconVolumeMatrixViewProps> = (
       curatedItems: curated,
       curatedInSeedCount: curatedInSeed,
       extraNonCuratedItems: extraNonCurated,
-      letters: Array.from(letterSet).sort(),
+      letters: Array.from(letterSet).sort((a, b) => {
+        const specialOrder: Record<string, number> = { PH: 1, IR: 2 };
+        const oa = specialOrder[a] ?? 0;
+        const ob = specialOrder[b] ?? 0;
+        if (oa !== ob) return oa - ob;
+        return a.localeCompare(b);
+      }),
     };
   }, [volumeIndex, allItems]);
 
@@ -515,6 +547,125 @@ export const LexiconVolumeMatrixView: React.FC<LexiconVolumeMatrixViewProps> = (
     }
   };
 
+  const handleQuickEnrichExtended = async () => {
+    const cleanWord = quickWord.trim();
+    if (!cleanWord) {
+      onToast('err', '请输入要建词的英文单词或词组（如 iterative）');
+      return;
+    }
+    setQuickEnriching(true);
+    setQuickStatus({ type: 'info', text: `正在调用 ${quickProvider} 生成「${cleanWord}」释义…` });
+    try {
+      const res = await fetch('/api/local-lexicon/quick-enrich-extended', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          word: cleanWord,
+          level: quickLevel,
+          hintChinese: quickHintChinese.trim() || undefined,
+          provider: quickProvider,
+        }),
+      });
+      const payload = (await res.json()) as Record<string, unknown>;
+      if (!res.ok) {
+        throw new Error(String(payload.error || `LLM 建词失败 (HTTP ${res.status})`));
+      }
+      const item = payload.item as NonNullable<typeof quickDraft>;
+      setQuickDraft(item);
+      const okMsg = `已通过 ${String(payload.provider || quickProvider)} 生成「${item.lemma}」释义，请核对后点击右侧按钮入库配音`;
+      setQuickStatus({ type: 'ok', text: okMsg });
+      onToast('ok', okMsg);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setQuickStatus({ type: 'err', text: msg });
+      onToast('err', msg);
+    } finally {
+      setQuickEnriching(false);
+    }
+  };
+
+  const handleQuickCommitAndSynthesize = async () => {
+    if (!quickDraft) return;
+    if (dataSource === 'backend' && !azureStatus?.configured) {
+      const msg = '请先配置 AZURE_SPEECH_KEY 并确保本地代理可用';
+      setQuickStatus({ type: 'err', text: msg });
+      onToast('err', msg);
+      return;
+    }
+    setQuickSaving(true);
+    setQuickStatus({ type: 'info', text: `步骤 1/3：正在将 ${quickDraft.lemma} (${quickDraft.vocabId}) 写入 RDS…` });
+    try {
+      const report = runLexiconPreflight(
+        [quickDraft as unknown as Record<string, unknown>],
+        `扩展词快速建词: ${quickDraft.lemma}`
+      );
+      if (report.errorCount > 0) {
+        const firstMsg = report.issues.find((i) => i.severity === 'error')?.message || '字段格式未通过校验';
+        throw new Error(`预检未通过：${firstMsg}`);
+      }
+
+      // 1. Upsert into RDS (isCoreDict=false for '扩展')
+      const importJob = await teacherLexiconService.submitBatchImport(report, {
+        conflictPolicy: 'skip_approved',
+        synthesizeAudio: false,
+        simulateFailuresForTest: false,
+      });
+      if (importJob.counts.failed > 0 || importJob.counts.conflicts > 0) {
+        const detailErr =
+          importJob.items[0]?.errorMessage ||
+          `入库状态异常 (${importJob.items[0]?.status || 'failed'})`;
+        throw new Error(`步骤 1/3 写入 RDS 失败：${detailErr}`);
+      }
+
+      // 2. Azure TTS synthesize & upload audioBase64 to RDS
+      setQuickStatus({ type: 'info', text: `步骤 2/3：正在通过本地代理 Azure TTS 合成并上传 ${quickDraft.lemma} 音频…` });
+      const updated1 = await teacherLexiconService.synthesizeAndUploadToBackend(quickDraft.vocabId, {
+        pron: 1,
+        syncImmediately: false,
+        voiceName: azureVoice,
+        proxyUrl: azureProxyUrl.trim(),
+        overridePhonetic: quickDraft.phonetic,
+        overrideLemma: quickDraft.lemma,
+      });
+
+      let latestItem = updated1;
+      if (quickDraft.isPolyphone) {
+        latestItem = await teacherLexiconService.synthesizeAndUploadToBackend(quickDraft.vocabId, {
+          pron: 2,
+          syncImmediately: false,
+          voiceName: azureVoice,
+          proxyUrl: azureProxyUrl.trim(),
+          overridePhonetic: quickDraft.phonetic,
+          overrideLemma: quickDraft.lemma,
+        });
+      }
+
+      // 3. Approve in RDS (ready for incremental OSS sync; no dict_core rebuild needed for '扩展')
+      setQuickStatus({ type: 'info', text: `步骤 3/3：正在审核通过 ${quickDraft.lemma}…` });
+      const approveRes = await teacherLexiconService.batchApproveItems([
+        { vocabId: latestItem.vocabId, expectedRowVersion: latestItem.rowVersion },
+      ]);
+      if (approveRes.conflicts.length > 0) {
+        throw new Error(`步骤 3/3 审核失败：${approveRes.conflicts[0].reason}`);
+      }
+
+      onDataChanged();
+      await loadMatrixData();
+      const doneMsg = `扩展词「${quickDraft.lemma}」(${quickDraft.vocabId}) 已入库 RDS + Azure 配音 + 审核通过！点「增量同步 OSS」即可生效（扩展词无需重建核心快照）。`;
+      setQuickStatus({ type: 'ok', text: doneMsg });
+      onToast('ok', doneMsg);
+      setQuickDraft(null);
+      setQuickWord('');
+      setQuickHintChinese('');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setQuickStatus({ type: 'err', text: msg });
+      onToast('err', msg);
+    } finally {
+      setQuickSaving(false);
+    }
+  };
+
   const handleSyncOss = async () => {
     setSyncingOss(true);
     try {
@@ -598,6 +749,19 @@ export const LexiconVolumeMatrixView: React.FC<LexiconVolumeMatrixViewProps> = (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
+              onClick={() => setQuickOpen((v) => !v)}
+              className={`px-2.5 py-1.5 rounded-lg font-semibold border flex items-center gap-1 cursor-pointer ${
+                quickOpen
+                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200'
+                  : `${borderCls} ${isDark ? 'hover:bg-white/5 text-slate-200' : 'hover:bg-slate-100 text-slate-800'}`
+              }`}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>扩展词快建</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() =>
                 onOpenPreview({
                   label: `全量 RDS 云字典 (${allItems.length} 词)`,
@@ -670,6 +834,158 @@ export const LexiconVolumeMatrixView: React.FC<LexiconVolumeMatrixViewProps> = (
             )}
           </div>
         )}
+
+        {quickOpen && (
+          <div className={`border ${borderCls} ${subtleBg} rounded-lg p-3 space-y-3 text-xs`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Wand2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                <span className={`font-bold ${currentTheme.textHeading}`}>
+                  单条扩展词快速建词通道（LLM 生成释义 → Azure 配音 → 入库 RDS 并审核，无需重建核心快照）
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuickOpen(false)}
+                className={`${currentTheme.textMuted} hover:underline cursor-pointer`}
+              >
+                收起
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                value={quickWord}
+                onChange={(e) => setQuickWord(e.target.value)}
+                placeholder="输入英文词或短语（如 iterative）"
+                className={`px-2.5 py-1.5 rounded-md border ${borderCls} ${currentTheme.cardBg} ${currentTheme.textHeading} font-mono w-56`}
+              />
+              <input
+                value={quickHintChinese}
+                onChange={(e) => setQuickHintChinese(e.target.value)}
+                placeholder="可选：中文语境提示（如 迭代的）"
+                className={`px-2.5 py-1.5 rounded-md border ${borderCls} ${currentTheme.cardBg} ${currentTheme.textHeading} w-52`}
+              />
+              <select
+                value={quickLevel}
+                onChange={(e) => setQuickLevel(e.target.value as '扩展' | '高中' | '四级' | '六级')}
+                className={`px-2 py-1.5 rounded-md border ${borderCls} ${currentTheme.cardBg} ${currentTheme.textHeading}`}
+              >
+                <option value="扩展">扩展（仅在线 · 不进核心快照）</option>
+                <option value="高中">高中（核心快照）</option>
+                <option value="四级">四级（核心快照）</option>
+                <option value="六级">六级（核心快照）</option>
+              </select>
+              <select
+                value={quickProvider}
+                onChange={(e) => setQuickProvider(e.target.value as 'deepseek' | 'gemini' | 'openai')}
+                className={`px-2 py-1.5 rounded-md border ${borderCls} ${currentTheme.cardBg} ${currentTheme.textHeading} font-mono`}
+              >
+                <option value="deepseek">deepseek（直连推荐）</option>
+                <option value="gemini">gemini</option>
+                <option value="openai">openai</option>
+              </select>
+              <button
+                type="button"
+                disabled={quickEnriching || !quickWord.trim()}
+                onClick={() => void handleQuickEnrichExtended()}
+                className={`px-3 py-1.5 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 ${currentTheme.accentBtn}`}
+              >
+                {quickEnriching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Wand2 className="w-3.5 h-3.5" />}
+                <span>LLM 生成释义</span>
+              </button>
+            </div>
+
+            {quickStatus && (
+              <div
+                className={`px-2.5 py-1.5 rounded-md border text-xs ${
+                  quickStatus.type === 'err'
+                    ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+                    : quickStatus.type === 'ok'
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                    : `${borderCls} ${currentTheme.textMuted}`
+                }`}
+              >
+                {quickStatus.text}
+              </div>
+            )}
+
+            {quickDraft && (
+              <div className={`border ${borderCls} ${currentTheme.cardBg} rounded-lg p-3 space-y-2.5`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="font-mono text-xs">
+                    <strong className={currentTheme.textHeading}>{quickDraft.lemma}</strong>{' '}
+                    <span className={currentTheme.textMuted}>({quickDraft.vocabId} · {quickDraft.level})</span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={quickSaving}
+                    onClick={() => void handleQuickCommitAndSynthesize()}
+                    className={`px-3 py-1.5 rounded-md font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 bg-emerald-600 hover:bg-emerald-700 text-white`}
+                  >
+                    {quickSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mic className="w-3.5 h-3.5" />}
+                    <span>一键入库 RDS + Azure 配音 + 审核</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label className="space-y-0.5">
+                    <span className={`block text-[11px] ${currentTheme.textMuted}`}>词性 (pos)</span>
+                    <input
+                      value={quickDraft.pos}
+                      onChange={(e) => setQuickDraft({ ...quickDraft, pos: e.target.value })}
+                      className={`w-full px-2 py-1 rounded border ${borderCls} bg-transparent font-mono`}
+                    />
+                  </label>
+                  <label className="space-y-0.5">
+                    <span className={`block text-[11px] ${currentTheme.textMuted}`}>音标 (phonetic)</span>
+                    <input
+                      value={quickDraft.phonetic}
+                      onChange={(e) => setQuickDraft({ ...quickDraft, phonetic: e.target.value })}
+                      className={`w-full px-2 py-1 rounded border ${borderCls} bg-transparent font-mono`}
+                    />
+                  </label>
+                  <label className="space-y-0.5">
+                    <span className={`block text-[11px] ${currentTheme.textMuted}`}>中文释义 (chinese)</span>
+                    <input
+                      value={quickDraft.chinese}
+                      onChange={(e) => setQuickDraft({ ...quickDraft, chinese: e.target.value })}
+                      className={`w-full px-2 py-1 rounded border ${borderCls} bg-transparent`}
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label className="space-y-0.5">
+                    <span className={`block text-[11px] ${currentTheme.textMuted}`}>英文释义 (englishDef)</span>
+                    <input
+                      value={quickDraft.englishDef}
+                      onChange={(e) => setQuickDraft({ ...quickDraft, englishDef: e.target.value })}
+                      className={`w-full px-2 py-1 rounded border ${borderCls} bg-transparent`}
+                    />
+                  </label>
+                  <label className="space-y-0.5">
+                    <span className={`block text-[11px] ${currentTheme.textMuted}`}>常用搭配 (collocation)</span>
+                    <input
+                      value={quickDraft.collocation}
+                      onChange={(e) => setQuickDraft({ ...quickDraft, collocation: e.target.value })}
+                      className={`w-full px-2 py-1 rounded border ${borderCls} bg-transparent`}
+                    />
+                  </label>
+                </div>
+
+                <label className="block space-y-0.5">
+                  <span className={`block text-[11px] ${currentTheme.textMuted}`}>例句 (exampleSentence)</span>
+                  <input
+                    value={quickDraft.exampleSentence}
+                    onChange={(e) => setQuickDraft({ ...quickDraft, exampleSentence: e.target.value })}
+                    className={`w-full px-2 py-1 rounded border ${borderCls} bg-transparent`}
+                  />
+                </label>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Filter Bar: Letter Tabs + Status Filter */}
@@ -679,7 +995,10 @@ export const LexiconVolumeMatrixView: React.FC<LexiconVolumeMatrixViewProps> = (
             { id: 'ACTIVE', label: '有进度分卷' },
             { id: 'ALL', label: `全部 (${volumeRows.length})` },
             { id: 'CURATED_ONLY', label: `仅 curated (${curatedStats.total})` },
-            ...letters.map((l) => ({ id: l, label: l })),
+            ...letters.map((l) => ({
+              id: l,
+              label: l === 'PH' ? '词组 PH' : l === 'IR' ? '不规则 IR' : l,
+            })),
           ].map((btn) => {
             const active = letterFilter === btn.id;
             return (

@@ -316,6 +316,7 @@ export interface LexiconVolumeIndexResponse {
   totalVolumes: number;
   completedVolumes: number;
   completedWords: number;
+  totalAliases?: number;
   volumes: LexiconVolumeIndexEntry[];
 }
 

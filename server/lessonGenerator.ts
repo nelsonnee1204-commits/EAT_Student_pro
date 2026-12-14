@@ -38,8 +38,19 @@ import {
   parseJsonResponse,
   requireGeminiClient,
 } from './geminiClient.ts';
-import { fetchVocabAudioFiles, type VocabAudioAsset } from './vocabAudioFetcher.ts';
+import type { VocabAudioAsset } from './vocabAudioFetcher.ts';
+import {
+  alignLessonVocabWithCoreLexicon,
+  extractLessonVocabFromCoreLexicon,
+  type LessonTargetLevel,
+} from './lessonLexiconAligner.ts';
+import {
+  crossValidateLessonTeachingItems,
+  type CrossValidationReviewSummary,
+} from './lessonCrossValidator.ts';
 import { buildDifficultSentencesNarrationScript } from '../src/utils/difficultNarrationScript.ts';
+
+export type LessonGenerationMode = 'single' | 'cross_validate';
 
 export interface GenerateLessonRequest {
   englishText: string;
@@ -48,6 +59,8 @@ export interface GenerateLessonRequest {
   audioFilename?: string;
   audioBase64: string;
   clientDurationMs?: number | null;
+  targetLevel?: LessonTargetLevel;
+  generationMode?: LessonGenerationMode;
 }
 
 export interface GeneratedLessonResponse {
@@ -89,6 +102,14 @@ export interface GeneratedLessonResponse {
     quizCount: number;
   };
   warnings: string[];
+  crossValidation?: {
+    executed: boolean;
+    providerB: string;
+    modelB: string;
+    judgeProvider: string;
+    judgeModel: string;
+    reviewSummary?: CrossValidationReviewSummary;
+  };
 }
 
 interface Pass1Output {
@@ -116,6 +137,7 @@ export type LessonGenerationStage =
   | 'pass1'
   | 'pass2a_audio'
   | 'pass2b'
+  | 'cross_validate'
   | 'pass3_ast'
   | 'pass4_vocab_audio'
   | 'completed';
@@ -168,11 +190,16 @@ CRITICAL RULES:
    - Provide "root" tree with nodes whose role is strictly one of: "thesis" | "evidence_group" | "example" | "extension" | "conclusion".
    - leaf/branch paragraphRefs MUST cover 100% of p001..pNNN.
 3. Vocabulary Dictionary (20 to 32 core words & phrases):
-   - LEMMATIZATION RULE: Always store base verb infinitives & singular nouns as the dictionary entry (e.g. "realize" instead of "realized", "scientist" instead of "scientists", "sink" instead of "sank"). Multi-word verb phrases MUST also use base infinitive headwords (e.g. "look for" instead of "looked for", "consist of" instead of "consists of", "cling to", "free up"). Exception: only keep inflected/plural forms when meaning differs distinctly (e.g. "remains" = ruins, "customs" = border tariff/agency, "lost" = missing adj.).
-   - Key id must be "voc_<base_lemma>" (lowercase + underscores, e.g. "voc_cling_to", "voc_behind_the_scenes"). Both words AND phrases ("pos": "phrase") will automatically receive local .mp3 pronunciation audio keyed by id / clean word.
+   - LEMMATIZATION RULE: Always store base verb infinitives & singular nouns as the dictionary headword "word" (e.g. "realize" instead of "realized", "scientist" instead of "scientists", "sink" instead of "sank", "component" instead of "components", "emerge" instead of "emerges").
+   - PHRASE NORMALIZATION RULE:
+     * Multi-word verb phrases MUST use base infinitive headwords (e.g. "look for" instead of "looked for", "consist of" instead of "consists of", "adapt to" instead of "adapting to", "cling to", "free up").
+     * "be + adjective/participle + preposition" expressions MUST normalize any conjugated be-verb (is/am/are/was/were/been/being) to "be" (e.g. "be afraid of", "be based on", "be absorbed in", "be superior to").
+     * Avoid inventing multi-word entries for ordinary free combinations (e.g. "feedback loop", "sheer effort") when their constituent single words already explain the meaning cleanly; only extract established phrasal verbs, idioms, or high-value core phrases.
+   - Exception: only keep inflected/plural forms when meaning differs distinctly (e.g. "remains" = ruins, "customs" = border tariff/agency, "lost" = missing adj.).
+   - Key id must be "voc_<base_lemma>" (lowercase + underscores, e.g. "voc_consist_of", "voc_be_based_on").
    - "englishDef" and "phonetic" must match the normalized base lemma (infinitive "to ..." for verbs, singular "a/an ..." for countable nouns), NOT past tense or plural phrasing.
-   - In "surfaceForms", list EVERY exact inflected/plural/case form that actually appears in the article text (e.g. ["realize", "realized"], ["looked for"]) so the deterministic AST compiler highlights all occurrences!
-   - Fill complete phonetic (/.../), pos ("n." | "v." | "adj." | "adv." | "phrase"), concise Chinese meaning, English definition, collocation, exampleSentence from the text, level ("初中" | "高中" | "四级" | "雅思"), and rich expansion (similarWords, synonyms, wordFamily, collocationsList).
+   - In "surfaceForms", list EVERY exact inflected/plural/conjugated/case form that actually appears in the article text (e.g. ["realize", "realized"], ["looked for"], ["consists of"], ["was absorbed in", "absorbed in"]) so the deterministic AST compiler highlights all occurrences while linking to the base lemma!
+   - Fill complete phonetic (/.../), pos ("n." | "v." | "adj." | "adv." | "phrase"), concise Chinese meaning, English definition, collocation, exampleSentence from the text, level strictly one of ("小高" | "初中" | "高中" | "四级" | "六级" | "扩展") — NEVER output "雅思" or any other label — and rich expansion (similarWords, synonyms, wordFamily, collocationsList).
 
 Raw English Text:
 """
@@ -376,14 +403,43 @@ ${cleanEnglish}
   const validParaIds = new Set(canonicalParagraphs.map((p) => p.id));
   const validSentIds = new Set(sentenceListFlat.map((s) => s.sentenceId));
 
-  // Normalize structure & vocab
-  const structureMindmap = normalizeStructureMindmap(pass1.structure || {}, {
+  // Normalize structure & build authoritative vocab_dictionary
+  const targetLevel: LessonTargetLevel = input.targetLevel || '初中';
+  const generationMode: LessonGenerationMode = input.generationMode || 'cross_validate';
+
+  let structureMindmap = normalizeStructureMindmap(pass1.structure || {}, {
     articleId,
     articleVersionId,
     title: finalTitle,
     paragraphs: canonicalParagraphs,
   });
-  const vocabRecord = normalizeVocabDictionary(pass1.vocabItems || []);
+
+  const llmAligned = await alignLessonVocabWithCoreLexicon(pass1.vocabItems || [], projectRoot);
+  const llmByVocabId = new Map(llmAligned.alignedItems.map((it) => [it.id, it]));
+  let finalVocabItems = llmAligned.alignedItems;
+  const vocabWarnings: string[] = [];
+
+  if (targetLevel !== 'none') {
+    const prog = await extractLessonVocabFromCoreLexicon(canonicalParagraphs, targetLevel, projectRoot);
+    // Programmatically extracted core items are 100% authoritative; merge LLM contextual expansion if matched
+    finalVocabItems = prog.coreItems.map((coreItem) => {
+      const llmHit = llmByVocabId.get(coreItem.id);
+      if (!llmHit) return coreItem;
+      return {
+        ...coreItem,
+        chinese: coreItem.chinese || llmHit.chinese,
+        englishDef: coreItem.englishDef || llmHit.englishDef,
+        collocation: coreItem.collocation || llmHit.collocation,
+        surfaceForms: Array.from(new Set([...(coreItem.surfaceForms || []), ...(llmHit.surfaceForms || [])])),
+        ...(llmHit.expansion ? { expansion: llmHit.expansion } : {}),
+      };
+    });
+    vocabWarnings.push(...prog.warnings);
+  } else {
+    vocabWarnings.push(...llmAligned.warnings);
+  }
+
+  const vocabRecord = normalizeVocabDictionary(finalVocabItems);
 
   const numberedTextContext = canonicalParagraphs
     .map(
@@ -699,22 +755,23 @@ ${numberedTextContext}`;
   const pass2A = parseJsonResponse<Pass2ATeachOutput>(pass2AResp.text, 'pass2A');
   const pass2B = parseJsonResponse<Pass2BDifficultOutput>(pass2BResp.text, 'pass2B');
 
-  // Normalize teaching resources
-  const patternsList: Pattern[] = (pass2A.patterns || []).slice(0, 3).map((p, idx) => ({
-    id: p.id || `pattern_0${idx + 1}`,
-    sourceSentenceId: validSentIds.has(p.sourceSentenceId)
-      ? p.sourceSentenceId
-      : sentenceListFlat[Math.min(idx, sentenceListFlat.length - 1)].sentenceId,
-    sourceText:
-      sentenceTextMap.get(p.sourceSentenceId) ||
-      p.sourceText,
-    chineseTranslation: p.chineseTranslation || '',
-    grammarHighlight: p.grammarHighlight || '',
-    template: p.template || '',
-    example: p.example || '',
-    reviewStatus: 'AI_DRAFT',
-    practicePrompt: p.practicePrompt || '',
-  }));
+  // Normalize teaching resources (Candidate A from Gemini)
+  const normalizePatterns = (rawPatterns: Pattern[]): Pattern[] =>
+    (rawPatterns || []).slice(0, 3).map((p, idx) => ({
+      id: p.id || `pattern_0${idx + 1}`,
+      sourceSentenceId: validSentIds.has(p.sourceSentenceId)
+        ? p.sourceSentenceId
+        : sentenceListFlat[Math.min(idx, sentenceListFlat.length - 1)].sentenceId,
+      sourceText: sentenceTextMap.get(p.sourceSentenceId) || p.sourceText,
+      chineseTranslation: p.chineseTranslation || '',
+      grammarHighlight: p.grammarHighlight || '',
+      template: p.template || '',
+      example: p.example || '',
+      reviewStatus: 'AI_DRAFT',
+      practicePrompt: p.practicePrompt || '',
+    }));
+
+  let patternsList: Pattern[] = normalizePatterns(pass2A.patterns || []);
 
   const sentenceTranslations = buildSentenceTranslationsResource({
     articleId,
@@ -723,21 +780,69 @@ ${numberedTextContext}`;
     rawItems: pass2A.sentenceTranslations || [],
   });
 
-  const difficultSentences = normalizeDifficultSentences(
+  let difficultSentences = normalizeDifficultSentences(
     pass2B.difficultSentences || [],
     sentenceTextMap
   );
   const clozeExercises = normalizeClozeItems(pass2A.clozeExercises || [], sentenceTextMap);
-  const readingQuiz = normalizeReadingQuizItems(
+  let readingQuiz = normalizeReadingQuizItems(
     pass2A.readingQuiz || [],
     validParaIds,
     validSentIds
   );
 
+  // Optional 2+1 Cross-Validation (Combo A: Gemini A + Alibaba Bailian qwen3.7-flash B -> DeepSeek Judge C)
+  const crossValWarnings: string[] = [];
+  let crossValidationMeta: GeneratedLessonResponse['crossValidation'] | undefined;
+
+  if (generationMode === 'cross_validate') {
+    reportProgress(
+      'cross_validate',
+      '2+1 交叉验证：正在调用 OpenAI (B) 与 DeepSeek 裁判 (C)…'
+    );
+    const cv = await crossValidateLessonTeachingItems({
+      title: finalTitle,
+      numberedTextContext,
+      candidateA: {
+        structure: {
+          label: structureMindmap.label,
+          root: structureMindmap.root,
+        },
+        patterns: patternsList,
+        readingQuiz,
+        difficultSentences,
+      },
+      labelA: 'Gemini (生成器 A)',
+      onProgress: (msg) => reportProgress('cross_validate', msg),
+    });
+
+    crossValWarnings.push(...cv.warnings);
+    crossValidationMeta = {
+      executed: cv.executed,
+      providerB: cv.providerB,
+      modelB: cv.modelB,
+      judgeProvider: cv.judgeProvider,
+      judgeModel: cv.judgeModel,
+      reviewSummary: cv.reviewSummary,
+    };
+
+    if (cv.executed) {
+      structureMindmap = normalizeStructureMindmap(cv.fused.structure, {
+        articleId,
+        articleVersionId,
+        title: finalTitle,
+        paragraphs: canonicalParagraphs,
+      });
+      patternsList = normalizePatterns(cv.fused.patterns);
+      readingQuiz = normalizeReadingQuizItems(cv.fused.readingQuiz, validParaIds, validSentIds);
+      difficultSentences = normalizeDifficultSentences(cv.fused.difficultSentences, sentenceTextMap);
+    }
+  }
+
   // =========================================================================
   // Pass 3: Deterministic AST Compilation & Full Cross-Reference Validation
   // =========================================================================
-  reportProgress('pass3_ast', '步骤 4/4：正在编译 article_ast.json 并下载生词发音…');
+  reportProgress('pass3_ast', '步骤 4/4：正在编译 article_ast.json 并生成难句配音脚本…');
   const articleAst = compileArticleAST({
     articleId,
     articleVersionId,
@@ -755,28 +860,18 @@ ${numberedTextContext}`;
   });
 
   // =========================================================================
-  // Pass 4: Download Vocab Audio + Build Difficult Sentence TTS Script
+  // Pass 4: Build Difficult Sentence TTS Script (Vocab audio is now served by Cloud Lexicon OSS)
   // =========================================================================
-  reportProgress('pass4_vocab_audio', '步骤 4/4：正在批量下载生词发音音频与生成配音脚本…');
-  const vocabAudioFiles = await fetchVocabAudioFiles({
-    ai,
-    vocabRecord,
-    publicVocabDir: path.resolve(projectRoot, '.generated-audio', 'vocab'),
-    saveLocalCopy: true,
-  });
+  const vocabAudioFiles: VocabAudioAsset[] = [];
+  const vocabAudioOkCount = 0;
 
   const difficultNarrationScript = buildDifficultSentencesNarrationScript({
     articleId,
     title: finalTitle,
     sentences: difficultSentences,
   });
-  const vocabAudioOkCount = vocabAudioFiles.filter((f) => f.source !== 'failed').length;
 
-  const warnings = [...validation.warnings];
-  const failedAudioWords = vocabAudioFiles.filter((f) => f.source === 'failed').map((f) => f.word);
-  if (failedAudioWords.length > 0) {
-    warnings.push(`部分生词音频下载失败（${failedAudioWords.join(', ')}）`);
-  }
+  const warnings = [...vocabWarnings, ...crossValWarnings, ...validation.warnings];
 
   return {
     articleId,
@@ -817,5 +912,6 @@ ${numberedTextContext}`;
       quizCount: readingQuiz.length,
     },
     warnings,
+    ...(crossValidationMeta ? { crossValidation: crossValidationMeta } : {}),
   };
 }

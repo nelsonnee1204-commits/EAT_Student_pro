@@ -728,13 +728,21 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
             ? (manifest.snapshot as Record<string, unknown>)
             : null;
         const latestSnapshotWordCount = Number(
-          manifest?.wordCount ??
+          manifest?.entryCount ??
+            manifest?.wordCount ??
             manifest?.totalWords ??
             manifest?.coreWordCount ??
             manifest?.count ??
+            manifestSnap?.entryCount ??
             manifestSnap?.wordCount ??
             manifestSnap?.totalWords ??
             0
+        );
+        const backendAliasSum = items.reduce((s, i) => s + i.aliases.length, 0);
+        const resolvedAliasCount = Number(
+          manifest?.formsCount ??
+            manifest?.aliasCount ??
+            (backendAliasSum > 2 ? backendAliasSum : localIdx?.totalAliases ?? backendAliasSum)
         );
         const backendSummary: LexiconDashboardSummary = {
           dataSource: 'backend',
@@ -755,7 +763,7 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
           latestSnapshotVersion: String(manifest?.version ?? manifest?.snapshotVersion ?? 'online'),
           latestSnapshotWordCount,
           lastPublishedAt: manifest?.updatedAt ? String(manifest.updatedAt) : null,
-          aliasCount: items.reduce((s, i) => s + i.aliases.length, 0),
+          aliasCount: resolvedAliasCount,
         };
         lastBackendSummary = backendSummary;
         return backendSummary;
@@ -1329,9 +1337,22 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
       // Preload existing backend items so draft rows carry expectedRowVersion and approved rows can be protected
       const existingMap = new Map<string, LexiconWorkbenchItem>();
       try {
-        const { items: existingItems } = await fetchBackendPages({}, 30);
-        for (const it of existingItems) {
-          existingMap.set(it.vocabId, it);
+        if (validCandidates.length <= 5) {
+          await Promise.all(
+            validCandidates.map(async (c) => {
+              try {
+                const detail = await getLexiconDetail(c.vocabId);
+                existingMap.set(detail.vocabId, detail);
+              } catch {
+                // New item (404 expected)
+              }
+            })
+          );
+        } else {
+          const { items: existingItems } = await fetchBackendPages({}, 100);
+          for (const it of existingItems) {
+            existingMap.set(it.vocabId, it);
+          }
         }
       } catch {
         // Proceed without preload if unreachable
@@ -2256,6 +2277,145 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     persistMock();
   };
 
+  const syncAliasesPatchToBackend = async (
+    onProgress?: (p: { completed: number; total: number; ready: number; failed: number; currentLemma?: string }) => void
+  ): Promise<{ total: number; added: number; skipped: number; failed: number; firstError?: string }> => {
+    const resp = await fetch('/api/local-lexicon/aliases-patch', { cache: 'no-store' });
+    if (!resp.ok) {
+      throw new Error(`无法读取本地别名补齐表 (HTTP ${resp.status})，请确认本地 npm run dev 已重启`);
+    }
+    const patch = (await resp.json()) as {
+      forms?: Array<{ surfaceForm: string; vocabId: string; lemma: string; category: string }>;
+      byVocab?: Array<{ vocabId: string; lemma: string; addAliases: string[]; categories: string[] }>;
+    };
+    const forms = Array.isArray(patch.forms) ? patch.forms : [];
+    const byVocab = Array.isArray(patch.byVocab) ? patch.byVocab : [];
+    if (forms.length === 0) {
+      return { total: 0, added: 0, skipped: 0, failed: 0 };
+    }
+
+    // Check existing irregular forms to skip duplicates
+    const existingList = await listIrregularForms().catch(() => [] as IrregularFormEntry[]);
+    const existingSet = new Set(existingList.map((f) => f.surfaceForm.toLowerCase()));
+
+    let added = 0;
+    let skipped = 0;
+    let failed = 0;
+    let firstError: string | undefined;
+    let endpointUnsupported = false;
+
+    for (let i = 0; i < forms.length; i++) {
+      const f = forms[i];
+      if (existingSet.has(f.surfaceForm.toLowerCase())) {
+        skipped += 1;
+        onProgress?.({ completed: i + 1, total: forms.length, ready: added + skipped, failed, currentLemma: f.surfaceForm });
+        continue;
+      }
+      try {
+        await addIrregularForm({
+          surfaceForm: f.surfaceForm,
+          lemma: f.lemma,
+          formType: f.category === 'rare_irregular_plural' ? 'plural' : 'alias',
+        });
+        added += 1;
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/409|duplicate|已存在|already exists|unique/i.test(msg)) {
+          skipped += 1;
+        } else if (/404|405|Cannot POST|Not Found/i.test(msg) && i === 0) {
+          endpointUnsupported = true;
+          break;
+        } else {
+          failed += 1;
+          if (!firstError) firstError = `${f.surfaceForm}→${f.lemma}: ${msg}`;
+        }
+      }
+      onProgress?.({ completed: i + 1, total: forms.length, ready: added + skipped, failed, currentLemma: f.surfaceForm });
+    }
+
+    // Fallback: if Backend does not expose POST /irregular-forms, use batch-upsert + batch-approve
+    if (endpointUnsupported && dataSource === 'backend') {
+      added = 0;
+      skipped = 0;
+      failed = 0;
+      firstError = undefined;
+      const upsertItems: Array<Record<string, unknown>> = [];
+      const approvedIdSet = new Set<string>();
+      const approvedToRestore: Array<{ vocabId: string; expectedRowVersion: number }> = [];
+
+      for (let i = 0; i < byVocab.length; i++) {
+        const v = byVocab[i];
+        try {
+          const detail = await api.request<Record<string, unknown>>(
+            `/api/workbench/lexicon/${encodeURIComponent(v.vocabId)}`,
+            { method: 'GET' }
+          );
+          const curAliases = Array.isArray(detail.aliases)
+            ? detail.aliases.map((a) => String(a).trim()).filter(Boolean)
+            : [];
+          const merged = Array.from(new Set([...curAliases, ...v.addAliases]));
+          if (merged.length === curAliases.length) {
+            skipped += v.addAliases.length;
+          } else {
+            if (String(detail.reviewStatus || detail.review_status || '') === 'approved') {
+              approvedIdSet.add(v.vocabId);
+            }
+            upsertItems.push({
+              vocabId: v.vocabId,
+              lemma: String(detail.lemma || v.lemma),
+              pos: String(detail.pos || ''),
+              phonetic: String(detail.phonetic || ''),
+              chinese: String(detail.chinese || ''),
+              englishDef: String(detail.englishDef || detail.english_def || ''),
+              collocation: String(detail.collocation || ''),
+              exampleSentence: String(detail.exampleSentence || detail.example_sentence || ''),
+              level: String(detail.level || ''),
+              ...(detail.cefrLevel || detail.cefr_level
+                ? { cefrLevel: String(detail.cefrLevel || detail.cefr_level) }
+                : {}),
+              isPolyphone: Boolean(detail.isPolyphone ?? detail.is_polyphone),
+              audioFile: String(detail.audioFile || detail.audio_file || `${v.vocabId}.mp3`),
+              aliases: merged,
+              expectedRowVersion: Number(detail.rowVersion ?? detail.row_version ?? 1),
+            });
+          }
+        } catch (err) {
+          failed += v.addAliases.length;
+          if (!firstError) firstError = `${v.vocabId}: ${err instanceof Error ? err.message : String(err)}`;
+        }
+        onProgress?.({ completed: i + 1, total: byVocab.length, ready: upsertItems.length + skipped, failed, currentLemma: v.lemma });
+      }
+
+      for (let i = 0; i < upsertItems.length; i += 50) {
+        const chunk = upsertItems.slice(i, i + 50);
+        const res = await api.request<{
+          items?: Array<{ vocabId?: string; status?: string; rowVersion?: number; message?: string }>;
+        }>(
+          '/api/workbench/lexicon/batch-upsert',
+          { method: 'POST', body: { dryRun: false, items: chunk } }
+        );
+        for (const r of res.items || []) {
+          if (r.status === 'error' || r.status === 'failed' || r.status === 'conflict') {
+            failed += 1;
+            if (!firstError) firstError = `${r.vocabId}: ${r.message || r.status}`;
+          } else {
+            added += 1;
+            if (r.vocabId && approvedIdSet.has(r.vocabId) && typeof r.rowVersion === 'number') {
+              approvedToRestore.push({ vocabId: r.vocabId, expectedRowVersion: r.rowVersion });
+            }
+          }
+        }
+      }
+
+      if (approvedToRestore.length > 0 && failed === 0) {
+        await batchApproveItems(approvedToRestore);
+      }
+      return { total: byVocab.length, added, skipped, failed, firstError };
+    }
+
+    return { total: forms.length, added, skipped, failed, firstError };
+  };
+
   return {
     getDataSource,
     setDataSource,
@@ -2285,6 +2445,7 @@ export function createTeacherLexiconService(api: EatApiClient = defaultApiClient
     listIrregularForms,
     addIrregularForm,
     deleteIrregularForm,
+    syncAliasesPatchToBackend,
   };
 }
 

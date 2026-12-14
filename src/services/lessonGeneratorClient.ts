@@ -162,12 +162,17 @@ interface LessonJobStatusResponse {
   result?: unknown;
 }
 
+export type LessonTargetLevelOption = 'none' | '小高' | '初中' | '高中' | '四级' | '六级';
+export type LessonGenerationModeOption = 'single' | 'cross_validate';
+
 export async function requestGenerateLessonResources(params: {
   englishText: string;
   chineseText?: string;
   articleTitle?: string;
   audioFile: File;
   clientDurationMs?: number | null;
+  targetLevel?: LessonTargetLevelOption;
+  generationMode?: LessonGenerationModeOption;
   onProgress?: (progress: LessonGenerationProgress) => void;
 }): Promise<GeneratedLessonClientResult> {
   const audioBuffer = await params.audioFile.arrayBuffer();
@@ -179,6 +184,8 @@ export async function requestGenerateLessonResources(params: {
     audioFilename: params.audioFile.name || 'audio.m4a',
     audioBase64,
     clientDurationMs: params.clientDurationMs ?? null,
+    targetLevel: params.targetLevel ?? '初中',
+    generationMode: params.generationMode ?? 'cross_validate',
   };
 
   const startResponse = await fetch('/api/lesson/generate-resources/start', {
@@ -215,7 +222,7 @@ export async function requestGenerateLessonResources(params: {
     elapsedMs: 0,
   });
 
-  const pollDeadline = Date.now() + 300_000;
+  const pollDeadline = Date.now() + 420_000;
   let consecutivePollErrors = 0;
 
   while (Date.now() < pollDeadline) {

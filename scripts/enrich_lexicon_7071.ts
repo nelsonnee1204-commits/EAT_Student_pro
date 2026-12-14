@@ -25,6 +25,8 @@ import {
 
 const ROOT_DIR = path.resolve(process.cwd());
 const SEED_FILE = path.join(ROOT_DIR, 'dataset', 'lexicon-seed', 'eat_core_seed_7071.json');
+const PHRASES_SEED_FILE = path.join(ROOT_DIR, 'dataset', 'lexicon-seed', 'eat_phrases_seed.json');
+const IRREGULAR_SEED_FILE = path.join(ROOT_DIR, 'dataset', 'lexicon-seed', 'eat_irregular_seed.json');
 const OUTPUT_ROOT = path.join(ROOT_DIR, 'dataset', 'lexicon-output');
 const BY_LETTER_DIR = path.join(OUTPUT_ROOT, 'by-letter');
 const MANIFEST_FILE = path.join(OUTPUT_ROOT, 'lexicon_batch_manifest.json');
@@ -81,10 +83,22 @@ function getLetterTag(lemma: string): string {
   return /[A-Z]/.test(ch) ? ch : 'OTHER';
 }
 
-function buildVolumePlans(seeds: LexiconSeedItem[]): VolumePlanEntry[] {
+function buildVolumePlans(
+  coreSeeds: LexiconSeedItem[],
+  phraseSeeds: LexiconSeedItem[] = [],
+  irregularSeeds: LexiconSeedItem[] = []
+): VolumePlanEntry[] {
   const grouped = new Map<string, Array<{ order: number; seed: LexiconSeedItem }>>();
-  seeds.forEach((seed, idx) => {
-    const letter = getLetterTag(seed.lemma);
+  coreSeeds.forEach((seed, idx) => {
+    let letter = getLetterTag(seed.lemma);
+    // Keep patched in-place phrases (e.g. fro -> "to and fro" inside the F block) in their contiguous letter block
+    if (idx > 0 && idx < coreSeeds.length - 1) {
+      const prevLetter = getLetterTag(coreSeeds[idx - 1].lemma);
+      const nextLetter = getLetterTag(coreSeeds[idx + 1].lemma);
+      if (prevLetter === nextLetter && letter !== prevLetter) {
+        letter = prevLetter;
+      }
+    }
     const list = grouped.get(letter) || [];
     list.push({ order: idx + 1, seed });
     grouped.set(letter, list);
@@ -95,6 +109,7 @@ function buildVolumePlans(seeds: LexiconSeedItem[]): VolumePlanEntry[] {
     const totalVols = Math.ceil(rows.length / VOLUME_MAX_WORDS);
     for (let v = 0; v < totalVols; v++) {
       const slice = rows.slice(v * VOLUME_MAX_WORDS, (v + 1) * VOLUME_MAX_WORDS);
+      const activeSlice = slice.filter((r) => !(r.seed as LexiconSeedItem & { mergedInto?: string }).mergedInto);
       const volumeId = `${letter}${pad2(v + 1)}`;
       const startWordIndex = slice[0].order;
       const endWordIndex = slice[slice.length - 1].order;
@@ -105,7 +120,7 @@ function buildVolumePlans(seeds: LexiconSeedItem[]): VolumePlanEntry[] {
         dayIndex,
         startWordIndex,
         endWordIndex,
-        wordCount: slice.length,
+        wordCount: activeSlice.length,
         firstLemma: slice[0].seed.lemma,
         lastLemma: slice[slice.length - 1].seed.lemma,
         filename: `${volumeId}_${pad4(startWordIndex)}-${pad4(endWordIndex)}.json`,
@@ -115,6 +130,61 @@ function buildVolumePlans(seeds: LexiconSeedItem[]): VolumePlanEntry[] {
       });
     }
   }
+
+  // Append phrase volumes (PH01..PH06) with continuous global indices after coreSeeds
+  if (phraseSeeds.length > 0) {
+    const offset = coreSeeds.length;
+    const totalPhraseVols = Math.ceil(phraseSeeds.length / VOLUME_MAX_WORDS);
+    for (let v = 0; v < totalPhraseVols; v++) {
+      const startLocal = v * VOLUME_MAX_WORDS;
+      const slice = phraseSeeds.slice(startLocal, startLocal + VOLUME_MAX_WORDS);
+      const volumeId = `PH${pad2(v + 1)}`;
+      const localStart = startLocal + 1;
+      const localEnd = startLocal + slice.length;
+      plans.push({
+        volumeId,
+        letter: 'PH',
+        dayIndex: 5,
+        startWordIndex: offset + localStart,
+        endWordIndex: offset + localEnd,
+        wordCount: slice.length,
+        firstLemma: slice[0].lemma,
+        lastLemma: slice[slice.length - 1].lemma,
+        filename: `${volumeId}_${pad4(localStart)}-${pad4(localEnd)}.json`,
+        status: 'pending',
+        completedCount: 0,
+        failedCount: 0,
+      });
+    }
+  }
+
+  // Append irregular form volumes (IR01..IR02) with continuous global indices after phraseSeeds
+  if (irregularSeeds.length > 0) {
+    const offset = coreSeeds.length + phraseSeeds.length;
+    const totalIrregVols = Math.ceil(irregularSeeds.length / VOLUME_MAX_WORDS);
+    for (let v = 0; v < totalIrregVols; v++) {
+      const startLocal = v * VOLUME_MAX_WORDS;
+      const slice = irregularSeeds.slice(startLocal, startLocal + VOLUME_MAX_WORDS);
+      const volumeId = `IR${pad2(v + 1)}`;
+      const localStart = startLocal + 1;
+      const localEnd = startLocal + slice.length;
+      plans.push({
+        volumeId,
+        letter: 'IR',
+        dayIndex: 6,
+        startWordIndex: offset + localStart,
+        endWordIndex: offset + localEnd,
+        wordCount: slice.length,
+        firstLemma: slice[0].lemma,
+        lastLemma: slice[slice.length - 1].lemma,
+        filename: `${volumeId}_${pad4(localStart)}-${pad4(localEnd)}.json`,
+        status: 'pending',
+        completedCount: 0,
+        failedCount: 0,
+      });
+    }
+  }
+
   return plans;
 }
 
@@ -165,12 +235,16 @@ async function readExistingManifestMeta(): Promise<
   return map;
 }
 
-async function syncManifestFromDisk(seeds: LexiconSeedItem[]): Promise<{
+async function syncManifestFromDisk(
+  coreSeeds: LexiconSeedItem[],
+  phraseSeeds: LexiconSeedItem[] = [],
+  irregularSeeds: LexiconSeedItem[] = []
+): Promise<{
   plans: VolumePlanEntry[];
   itemsByVolume: Map<string, LexiconEnrichedItem[]>;
 }> {
   await ensureOutputDirs();
-  const plans = buildVolumePlans(seeds);
+  const plans = buildVolumePlans(coreSeeds, phraseSeeds, irregularSeeds);
   const prevMeta = await readExistingManifestMeta();
   const itemsByVolume = new Map<string, LexiconEnrichedItem[]>();
 
@@ -196,12 +270,16 @@ async function syncManifestFromDisk(seeds: LexiconSeedItem[]): Promise<{
     }
   }
 
-  await writeManifest(seeds.length, plans);
+  const totalActiveSeeds = plans.reduce((sum, p) => sum + p.wordCount, 0);
+  await writeManifest(totalActiveSeeds, plans);
   return { plans, itemsByVolume };
 }
 
 async function writeManifest(totalSeeds: number, plans: VolumePlanEntry[]): Promise<void> {
-  const daySummary = [1, 2, 3, 4].map((d) => {
+  const dayIndices = [1, 2, 3, 4];
+  if (plans.some((p) => p.dayIndex === 5)) dayIndices.push(5);
+  if (plans.some((p) => p.dayIndex === 6)) dayIndices.push(6);
+  const daySummary = dayIndices.map((d) => {
     const dayVols = plans.filter((p) => p.dayIndex === d);
     const totalWords = dayVols.reduce((sum, v) => sum + v.wordCount, 0);
     const doneWords = dayVols.reduce((sum, v) => sum + v.completedCount, 0);
@@ -273,7 +351,7 @@ function selectVolumesBySpec(plans: VolumePlanEntry[], spec: string): VolumePlan
   }
   const tokens = trimmed.split(',').map((s) => s.trim()).filter(Boolean);
   return plans.filter((p) =>
-    tokens.some((tok) => (tok.length === 1 ? p.letter === tok : p.volumeId === tok))
+    tokens.some((tok) => (tok.length === 1 || tok === 'PH' || tok === 'IR' ? p.letter === tok : p.volumeId === tok))
   );
 }
 
@@ -283,17 +361,21 @@ function printStatusSummary(plans: VolumePlanEntry[]): void {
   const doneVols = plans.filter((p) => p.status === 'completed').length;
   const totalTokens = plans.reduce((s, p) => s + (p.usage?.totalTokens || 0), 0);
 
-  console.log('\n=== EAT 云字典 7,071 词分卷建设进度（by-letter 单轨目录） ===');
+  console.log('\n=== EAT 云字典核心词 + 词组 + 不规则词形分卷进度（by-letter 单轨目录） ===');
   console.log(`分卷目录: ${BY_LETTER_DIR}`);
   console.log(`总进度  : ${doneWords}/${totalWords} 词 (${doneVols}/${plans.length} 卷完成, 累计 Token=${totalTokens})`);
   console.log('------------------------------------------------------------');
-  for (const d of [1, 2, 3, 4]) {
+  const dayIndices = [1, 2, 3, 4];
+  if (plans.some((p) => p.dayIndex === 5)) dayIndices.push(5);
+  if (plans.some((p) => p.dayIndex === 6)) dayIndices.push(6);
+  for (const d of dayIndices) {
     const dv = plans.filter((p) => p.dayIndex === d);
     const dw = dv.reduce((s, p) => s + p.completedCount, 0);
     const tw = dv.reduce((s, p) => s + p.wordCount, 0);
     const dc = dv.filter((p) => p.status === 'completed').length;
+    const label = d === 5 ? 'Day 5 (词组)' : d === 6 ? 'Day 6 (不规则)' : `Day ${d}`;
     console.log(
-      `Day ${d} [${dv[0]?.volumeId}..${dv[dv.length - 1]?.volumeId} | ${pad4(dv[0]?.startWordIndex || 0)}-${pad4(dv[dv.length - 1]?.endWordIndex || 0)}]: ` +
+      `${label} [${dv[0]?.volumeId}..${dv[dv.length - 1]?.volumeId} | ${pad4(dv[0]?.startWordIndex || 0)}-${pad4(dv[dv.length - 1]?.endWordIndex || 0)}]: ` +
         `${dw}/${tw} 词 (${dc}/${dv.length} 卷)`
     );
   }
@@ -369,17 +451,29 @@ async function runQaSelfCheckOnEvalFixture(seeds: LexiconSeedItem[]): Promise<vo
   }
 }
 
+async function loadOptionalSeedsSafe(filePath: string): Promise<LexiconSeedItem[]> {
+  try {
+    const raw = JSON.parse(await fs.readFile(filePath, 'utf8')) as SeedFilePayload;
+    return Array.isArray(raw.items) ? raw.items : [];
+  } catch {
+    return [];
+  }
+}
+
 async function main() {
   const args = parseCliArgs(process.argv.slice(2));
   const seedRaw = JSON.parse(await fs.readFile(SEED_FILE, 'utf8')) as SeedFilePayload;
-  const seeds = seedRaw.items;
+  const coreSeeds = seedRaw.items;
+  const phraseSeeds = await loadOptionalSeedsSafe(PHRASES_SEED_FILE);
+  const irregularSeeds = await loadOptionalSeedsSafe(IRREGULAR_SEED_FILE);
+  const seeds = [...coreSeeds, ...phraseSeeds, ...irregularSeeds];
 
   if (args.has('qa-selfcheck')) {
-    await runQaSelfCheckOnEvalFixture(seeds);
+    await runQaSelfCheckOnEvalFixture(coreSeeds);
     return;
   }
 
-  const { plans, itemsByVolume } = await syncManifestFromDisk(seeds);
+  const { plans, itemsByVolume } = await syncManifestFromDisk(coreSeeds, phraseSeeds, irregularSeeds);
 
   if (args.has('prepare')) {
     printStatusSummary(plans);
@@ -435,6 +529,9 @@ async function main() {
       '提示：请指定执行范围，例如：\n' +
         '  --volume=A01           (试跑第1卷 150词)\n' +
         '  --volumes=A01..A04     (跑完整个字母 A)\n' +
+        '  --volume=PH01          (跑第1卷词组 150条)\n' +
+        '  --volumes=PH01..PH06   (跑完全部 782 条词组)\n' +
+        '  --volumes=IR01..IR02   (跑完全部 236 条不规则词形)\n' +
         '  --day=1                (跑第1天 ~1800词)\n' +
         '  --range=1..200         (按词序范围试跑)\n' +
         '  --retry-failed         (补跑未完成词条)'
@@ -458,6 +555,7 @@ async function main() {
     const requiredSettings = {
       gemini: 'GEMINI_API_KEY',
       deepseek: 'DEEPSEEK_API_KEY',
+      qwen: 'DASHSCOPE_API_KEY',
       openai: 'OPENAI_API_KEY',
       openai_compatible: 'LLM_API_KEY 和 LLM_BASE_URL',
     };
@@ -480,7 +578,9 @@ async function main() {
 
   for (let vIdx = 0; vIdx < targetPlans.length; vIdx++) {
     const plan = targetPlans[vIdx];
-    const volumeSeeds = seeds.slice(plan.startWordIndex - 1, plan.endWordIndex);
+    const volumeSeeds = seeds
+      .slice(plan.startWordIndex - 1, plan.endWordIndex)
+      .filter((s) => !(s as LexiconSeedItem & { mergedInto?: string }).mergedInto);
     const seedOrderMap = new Map(volumeSeeds.map((s, idx) => [s.clientItemId, idx]));
 
     const existingItems = force ? [] : itemsByVolume.get(plan.volumeId) || [];
@@ -552,7 +652,8 @@ async function main() {
       plan.model = result.model;
       plan.updatedAt = new Date().toISOString();
       plan.usage = volumeUsage;
-      await writeManifest(seeds.length, plans);
+      const totalActiveSeeds = plans.reduce((sum, p) => sum + p.wordCount, 0);
+      await writeManifest(totalActiveSeeds, plans);
 
       console.log(
         `   [${plan.volumeId} ${b + 1}/${totalSubBatches}] +${result.items.length}/${subSeeds.length} 词 ` +
@@ -562,7 +663,7 @@ async function main() {
     }
   }
 
-  const finalState = await syncManifestFromDisk(seeds);
+  const finalState = await syncManifestFromDisk(coreSeeds, phraseSeeds, irregularSeeds);
   printStatusSummary(finalState.plans);
   await mergeOutputs(seeds, finalState.plans, finalState.itemsByVolume, runFailures);
 }

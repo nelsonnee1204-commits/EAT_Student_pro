@@ -4018,7 +4018,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "agonise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -5457,7 +5459,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "aluminum"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -6082,7 +6086,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "analog"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -6132,7 +6138,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "analyze"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -6757,7 +6765,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "antennae"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -7416,7 +7426,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "appendices"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -8441,7 +8453,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "armour"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -11016,7 +11030,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "authorisation"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -11041,7 +11057,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "authorise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -11766,7 +11784,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "axe"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -11816,7 +11836,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "axes"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -23194,7 +23216,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "centimeter"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -23244,7 +23268,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "center"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -23944,7 +23970,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "characterise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -25913,7 +25941,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "civilise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -35689,7 +35719,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "cosy"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -36937,7 +36969,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "crystallise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -37487,7 +37521,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "curricula"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -39613,7 +39649,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "defense"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -40663,7 +40701,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "denationalise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -47260,7 +47300,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "draught"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -51635,7 +51677,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "emphasise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -52060,7 +52104,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "endeavour"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -52285,7 +52331,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "energise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -52760,7 +52808,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "enrol"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -52785,7 +52835,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "enrolment"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -59000,7 +59052,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "favorable"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -59025,7 +59079,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "favorite"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -59900,7 +59956,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "fiber"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -62117,7 +62175,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "foci"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -63117,7 +63177,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "formulae"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -66294,7 +66356,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "generalisation"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -66319,7 +66383,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "generalise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -67194,7 +67260,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "glamour"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -71331,7 +71399,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "harbor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -74556,7 +74626,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "honor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -74581,7 +74653,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "honorable"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -75756,7 +75830,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "humor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -79246,7 +79322,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "indices"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -79721,7 +79799,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "industrialise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -81596,7 +81676,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "instalment"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -85317,7 +85399,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "jeopardise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -85442,7 +85526,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "jewelry"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -85817,7 +85903,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "judgment"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -87433,7 +87521,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "labor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -89275,7 +89365,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "legalise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -90025,7 +90117,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "licence"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -91138,7 +91232,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "litre"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -93885,7 +93981,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "manoeuvre"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -94681,7 +94779,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "marvellous"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -95102,7 +95202,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "materialise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -95177,7 +95279,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "math"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -96329,7 +96433,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "memoranda"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -96379,7 +96485,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "memorise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -97771,7 +97879,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "millimeter"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -98067,7 +98177,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "minimise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -99084,7 +99196,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "mobilise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -99259,7 +99373,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "modernisation"
+      ],
       "sourceTag": "课标补充",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -99284,7 +99400,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "modernise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -99809,7 +99927,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "monopolise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -100634,7 +100754,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "mold"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -102948,7 +103070,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "neighbor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -104148,7 +104272,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "normalisation"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -105023,7 +105149,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "nuclei"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -110053,7 +110181,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "oxen"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -110103,7 +110233,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "oxidise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -116735,7 +116867,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "plow"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -121307,7 +121441,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "prioritise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -124034,7 +124170,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "publicise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -124826,7 +124964,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "pajamas"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -126168,7 +126308,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "radii"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -127519,7 +127661,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "realisation"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -133835,7 +133979,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "revolutionise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -136123,7 +136269,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "rumor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -144479,7 +144627,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "sceptical"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -144604,7 +144754,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "skilful"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -148543,7 +148695,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "specialise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": true
@@ -150039,7 +150193,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "stabilise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -150135,7 +150291,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "stadia"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -150560,7 +150718,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "standardise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -151731,7 +151891,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "stimuli"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -154903,7 +155065,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "summarise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -157025,7 +157189,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "sympathise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -157175,7 +157341,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "syntheses"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -159945,7 +160113,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "theater"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -160470,7 +160640,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "theses"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -169513,7 +169685,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "urbanisation"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -169884,7 +170058,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "utilisation"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -169909,7 +170085,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "utilise"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -170455,7 +170633,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "vapor"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -171826,7 +172006,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "vigor"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -172426,7 +172608,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "visualise"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -176306,7 +176490,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "wilful"
+      ],
       "sourceTag": "六级新增",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -177327,7 +177513,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "woolen"
+      ],
       "sourceTag": "四级原表",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false
@@ -178660,7 +178848,9 @@
       "dictTier": "core",
       "isCoreDict": true,
       "isPolyphoneHint": false,
-      "aliases": [],
+      "aliases": [
+        "yogurt"
+      ],
       "sourceTag": "课标补充",
       "needsLlmEnrich": true,
       "hasLegacyIpa": false

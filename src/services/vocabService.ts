@@ -5,6 +5,7 @@
 
 import { getBrowserSpeechSynthesis } from './platform';
 import { cloudDictService } from './cloudDictService';
+import { defaultApiClient } from './apiClient';
 import vocabMockRaw from '../data/mock/vocab_mock.json';
 import {
   VocabItem,
@@ -398,10 +399,6 @@ class AudioPronounceEngine {
     this.stop();
     const gen = this.activeGeneration;
 
-    const cleanKey = clean
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '');
     const isSingleWord = !clean.includes(' ');
     const safeVocabId =
       options?.vocabId && /^voc_[a-z0-9_]{1,64}$/i.test(options.vocabId.trim())
@@ -426,6 +423,13 @@ class AudioPronounceEngine {
       const idx = options?.pronIndex ?? 0;
       if (resolvedCloud[idx]) pushCloudUrl(resolvedCloud[idx]);
       resolvedCloud.forEach(pushCloudUrl);
+    } else if (safeVocabId) {
+      // Extended word (isCoreDict = false) not in dict_core.json.gz: hit Backend public audio stream
+      const base = defaultApiClient.getBaseUrl().replace(/\/+$/, '');
+      if (/^https?:\/\//i.test(base)) {
+        const pronSuffix = options?.pronIndex === 1 ? '?pron=2' : '';
+        pushCloudUrl(`${base}/api/dictionary/audio/${encodeURIComponent(safeVocabId)}${pronSuffix}`);
+      }
     }
 
     for (const remoteUrl of cloudUrls) {
@@ -456,18 +460,7 @@ class AudioPronounceEngine {
       }
     };
 
-    // 1. Same-origin local static studio MP3 files (guaranteed to work with zero latency and no CORS)
-    if (safeVocabId) {
-      pushUrl(`/audio/vocab/${safeVocabId}.mp3`);
-    }
-    if (clean.startsWith('voc_')) {
-      pushUrl(`/audio/vocab/${clean}.mp3`);
-    } else if (cleanKey) {
-      pushUrl(`/audio/vocab/voc_${cleanKey}.mp3`);
-      pushUrl(`/audio/vocab/${cleanKey}.mp3`);
-    }
-
-    // 2. Online authoritative dictionary audio CDNs (Youdao dictvoice supports both single words & multi-word phrases)
+    // 1. Online authoritative dictionary audio CDNs (Youdao dictvoice supports both single words & multi-word phrases)
     if (isSingleWord || (!clean.includes('.') && clean.length <= 60)) {
       pushUrl(`https://dict.youdao.com/dictvoice?type=2&audio=${encodeURIComponent(clean)}`);
       pushUrl(`https://dict.youdao.com/dictvoice?type=1&audio=${encodeURIComponent(clean)}`);

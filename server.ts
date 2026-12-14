@@ -25,6 +25,12 @@ import {
 import { createTrainingRouter } from './server/trainingRouter.ts';
 import { translateDictionaryEntry } from './server/dictionaryTranslator.ts';
 import { getAzureTtsStatus, synthesizeWithAzureTts } from './server/azureTtsClient.ts';
+import { enrichSeedBatchResilient, type LexiconSeedItem } from './server/lexiconEnricher.ts';
+import {
+  listLlmProviderStatuses,
+  resolveDefaultProvider,
+  type LlmProviderId,
+} from './server/llmAdapter.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -73,6 +79,16 @@ function parseLessonRequestBody(
       ? obj.clientDurationMs
       : null;
 
+  const rawTargetLevel = typeof obj.targetLevel === 'string' ? obj.targetLevel.trim() : '';
+  const targetLevel = (
+    ['none', '小高', '初中', '高中', '四级', '六级'].includes(rawTargetLevel)
+      ? rawTargetLevel
+      : '初中'
+  ) as GenerateLessonRequest['targetLevel'];
+  const generationMode = (
+    obj.generationMode === 'single' ? 'single' : 'cross_validate'
+  ) as GenerateLessonRequest['generationMode'];
+
   if (!englishText.trim()) {
     return { ok: false, status: 400, error: '请提供有效的英文正文文本 (englishText)。' };
   }
@@ -89,6 +105,8 @@ function parseLessonRequestBody(
       audioFilename,
       audioBase64,
       clientDurationMs,
+      targetLevel,
+      generationMode,
     },
   };
 }
@@ -117,13 +135,49 @@ async function startServer() {
     }
   });
 
+  const loadCombinedLocalSeeds = async (): Promise<Array<Record<string, unknown>>> => {
+    const coreSeedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_core_seed_7071.json');
+    const phrasesSeedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_phrases_seed.json');
+    const irregularSeedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_irregular_seed.json');
+    const corePayload = JSON.parse(await fs.readFile(coreSeedPath, 'utf8')) as {
+      items?: Array<Record<string, unknown>>;
+    };
+    const coreItems = Array.isArray(corePayload.items) ? corePayload.items : [];
+    const readOptional = async (p: string): Promise<Array<Record<string, unknown>>> => {
+      try {
+        const payload = JSON.parse(await fs.readFile(p, 'utf8')) as {
+          items?: Array<Record<string, unknown>>;
+        };
+        return Array.isArray(payload.items) ? payload.items : [];
+      } catch {
+        return [];
+      }
+    };
+    const [phraseItems, irregularItems] = await Promise.all([
+      readOptional(phrasesSeedPath),
+      readOptional(irregularSeedPath),
+    ]);
+    return [...coreItems, ...phraseItems, ...irregularItems];
+  };
+
+  app.get('/api/local-lexicon/aliases-patch', async (_req: Request, res: Response) => {
+    try {
+      const patchPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_aliases_patch.json');
+      const raw = await fs.readFile(patchPath, 'utf8');
+      res.json(JSON.parse(raw));
+    } catch (err) {
+      res.status(404).json({
+        error: err instanceof Error ? err.message : '未找到 dataset/lexicon-seed/eat_aliases_patch.json',
+      });
+    }
+  });
+
   app.get('/api/local-lexicon/volume-index', async (_req: Request, res: Response) => {
     try {
       const manifestPath = path.resolve(__dirname, 'dataset', 'lexicon-output', 'lexicon_batch_manifest.json');
-      const seedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_core_seed_7071.json');
-      const [manifestRaw, seedRaw] = await Promise.all([
+      const [manifestRaw, allSeeds] = await Promise.all([
         fs.readFile(manifestPath, 'utf8'),
-        fs.readFile(seedPath, 'utf8'),
+        loadCombinedLocalSeeds(),
       ]);
       const manifest = JSON.parse(manifestRaw) as {
         promptVersion?: string;
@@ -146,10 +200,6 @@ async function startServer() {
           failedCount: number;
         }>;
       };
-      const seedPayload = JSON.parse(seedRaw) as {
-        items: Array<{ vocabId?: string; lemma?: string; rawWord?: string; mergedInto?: string }>;
-      };
-      const allSeeds = Array.isArray(seedPayload.items) ? seedPayload.items : [];
       const volumes = (manifest.volumes || []).map((v) => {
         const startIdx = Math.max(0, Number(v.startWordIndex || 1) - 1);
         const endIdx = Math.max(startIdx, Number(v.endWordIndex || startIdx));
@@ -167,12 +217,19 @@ async function startServer() {
         };
       });
 
+      const totalAliases = allSeeds.reduce((sum, s) => {
+        if (s.mergedInto) return sum;
+        const al = Array.isArray(s.aliases) ? s.aliases : [];
+        return sum + al.length;
+      }, 0);
+
       res.json({
         promptVersion: manifest.promptVersion || 'v2.1',
         totalSeeds: Number(manifest.totalSeeds || allSeeds.length),
         totalVolumes: Number(manifest.totalVolumes || volumes.length),
         completedVolumes: Number(manifest.completedVolumes || 0),
         completedWords: Number(manifest.completedWords || 0),
+        totalAliases,
         volumes,
       });
     } catch (err) {
@@ -191,12 +248,9 @@ async function startServer() {
       }
 
       const outputRoot = path.resolve(__dirname, 'dataset', 'lexicon-output');
-      const seedPath = path.resolve(__dirname, 'dataset', 'lexicon-seed', 'eat_core_seed_7071.json');
-      const seedPayload = JSON.parse(await fs.readFile(seedPath, 'utf8')) as {
-        items: Array<Record<string, unknown>>;
-      };
-      const seedByClientId = new Map(seedPayload.items.map((s) => [String(s.clientItemId), s]));
-      const seedByVocabId = new Map(seedPayload.items.map((s) => [String(s.vocabId), s]));
+      const combinedSeeds = await loadCombinedLocalSeeds();
+      const seedByClientId = new Map(combinedSeeds.map((s) => [String(s.clientItemId), s]));
+      const seedByVocabId = new Map(combinedSeeds.map((s) => [String(s.vocabId), s]));
 
       let chunkItems: Array<Record<string, unknown>> = [];
       let syllabusItems: Array<Record<string, unknown>> = [];
@@ -230,7 +284,14 @@ async function startServer() {
             const s = seedByVocabId.get(String(c.vocabId));
             const copy = { ...c };
             delete copy.clientItemId;
-            return { ...copy, aliases: Array.isArray(s?.aliases) ? s.aliases : [] };
+            return {
+              ...copy,
+              aliases: Array.isArray(c.aliases)
+                ? c.aliases
+                : Array.isArray(s?.aliases)
+                  ? s.aliases
+                  : [],
+            };
           });
         } catch {
           syllabusItems = [];
@@ -296,6 +357,84 @@ async function startServer() {
       const message = err instanceof Error ? err.message : String(err);
       const status = message.includes('AZURE_SPEECH_KEY') ? 503 : 400;
       res.status(status).json({ error: message });
+    }
+  });
+
+  app.get('/api/local-lexicon/llm-providers', (_req: Request, res: Response) => {
+    const providers = listLlmProviderStatuses();
+    const deepseekReady = providers.find((p) => p.provider === 'deepseek' && p.configured);
+    const preferred = deepseekReady ? 'deepseek' : resolveDefaultProvider();
+    res.json({ preferred, providers });
+  });
+
+  app.post('/api/local-lexicon/quick-enrich-extended', async (req: Request, res: Response) => {
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const rawWord = typeof body.word === 'string' ? body.word.trim() : '';
+      if (!rawWord || rawWord.length > 80) {
+        res.status(400).json({ error: '请提供有效的英文单词或词组 (1~80 字符)。' });
+        return;
+      }
+      const lemma = rawWord.replace(/\s+/g, ' ').toLowerCase();
+      const slug = lemma.replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      if (!slug) {
+        res.status(400).json({ error: '词条须包含英文字母或数字。' });
+        return;
+      }
+      const vocabId = `voc_${slug}`;
+      const isPhrase = lemma.includes(' ');
+      const levelRaw = typeof body.level === 'string' && body.level.trim() ? body.level.trim() : '扩展';
+      const isCoreDict = levelRaw !== '扩展';
+      const rawProvider = typeof body.provider === 'string' ? body.provider.trim().toLowerCase() : '';
+      const providers = listLlmProviderStatuses();
+      let provider: LlmProviderId =
+        rawProvider === 'deepseek' || rawProvider === 'gemini' || rawProvider === 'openai' || rawProvider === 'openai_compatible'
+          ? rawProvider
+          : providers.find((p) => p.provider === 'deepseek' && p.configured)
+          ? 'deepseek'
+          : resolveDefaultProvider();
+      const model = typeof body.model === 'string' && body.model.trim() ? body.model.trim() : undefined;
+
+      const seed: LexiconSeedItem = {
+        clientItemId: `ext_${Date.now().toString(36)}`,
+        rawWord,
+        lemma,
+        vocabId,
+        displayWord: rawWord,
+        seedPos: isPhrase ? 'phrase' : '',
+        seedPhonetic: '',
+        seedChinese: typeof body.hintChinese === 'string' ? body.hintChinese.trim() : '',
+        level: levelRaw,
+        dictTier: isCoreDict ? 'core' : 'extended',
+        isCoreDict,
+        isPolyphoneHint: false,
+        aliases: [],
+        sourceTag: 'quick_extended',
+        needsLlmEnrich: true,
+      };
+
+      const result = await enrichSeedBatchResilient([seed], {
+        provider,
+        model,
+        label: `quickExtended.${vocabId}`,
+      });
+
+      if (result.items.length === 0) {
+        const failDetail = result.failures[0]?.issues?.map((i) => i.message).join('; ') || result.failures[0]?.error || 'LLM 校验未通过';
+        res.status(422).json({ error: `生成扩展词失败：${failDetail}` });
+        return;
+      }
+
+      res.json({
+        provider: result.provider,
+        model: result.model,
+        item: result.items[0],
+        isCoreDict,
+        dictTier: isCoreDict ? 'core' : 'extended',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ error: message || '快速建词失败，请检查 LLM 配置。' });
     }
   });
 
@@ -450,9 +589,7 @@ async function startServer() {
     }
   });
 
-  // Serve dynamically downloaded vocab & synthesized difficult-sentence audio files in both dev & prod
-  app.use('/audio/vocab', express.static(path.resolve(__dirname, '.generated-audio', 'vocab')));
-  app.use('/audio/vocab', express.static(path.resolve(__dirname, 'public', 'audio', 'vocab')));
+  // Serve synthesized difficult-sentence audio files in dev & prod (vocab audio is served by Cloud Lexicon OSS)
   app.use('/audio/difficult', express.static(path.resolve(__dirname, '.generated-audio', 'difficult')));
 
   if (!IS_PROD) {

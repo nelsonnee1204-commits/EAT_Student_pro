@@ -52,6 +52,7 @@ export interface LexiconEnrichedItem {
   collocation: string;
   exampleSentence: string;
   audioFile: string;
+  aliases?: string[];
 }
 
 export interface LexiconQaIssue {
@@ -204,6 +205,10 @@ export function normalizeEnrichedItem(
       ].join('|')
     : `${seed.vocabId}.mp3`;
 
+  const aliases = Array.isArray(seed.aliases)
+    ? Array.from(new Set(seed.aliases.map((a) => String(a).trim()).filter(Boolean)))
+    : [];
+
   return {
     clientItemId: seed.clientItemId,
     vocabId: seed.vocabId,
@@ -219,6 +224,7 @@ export function normalizeEnrichedItem(
     exampleSentence: String(raw.exampleSentence || '').trim(),
     // Normalize audioFile deterministically if model keeps matching structure
     audioFile: rawAudio || expectedAudio,
+    ...(aliases.length > 0 ? { aliases } : {}),
   };
 }
 

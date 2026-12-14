@@ -2,14 +2,14 @@
   "schemaVersion": "2.0",
   "outputLayout": "by-letter-only (max 150 words/volume, pure JSON array)",
   "promptVersion": "v2.1",
-  "generatedAt": "2026-12-11T12:46:53.839Z",
+  "generatedAt": "2026-12-13T20:29:39.564Z",
   "volumeMaxWords": 150,
   "apiCallBatchSize": 25,
   "dailyTargetWords": 1800,
-  "totalSeeds": 7070,
-  "totalVolumes": 62,
-  "completedVolumes": 62,
-  "completedWords": 7070,
+  "totalSeeds": 8088,
+  "totalVolumes": 70,
+  "completedVolumes": 70,
+  "completedWords": 8088,
   "days": [
     {
       "dayIndex": 1,
@@ -46,6 +46,24 @@
       "completedVolumes": 15,
       "totalWords": 1534,
       "completedWords": 1534
+    },
+    {
+      "dayIndex": 5,
+      "volumeRange": "PH01..PH06",
+      "wordRange": "7072-7853",
+      "totalVolumes": 6,
+      "completedVolumes": 6,
+      "totalWords": 782,
+      "completedWords": 782
+    },
+    {
+      "dayIndex": 6,
+      "volumeRange": "IR01..IR02",
+      "wordRange": "7854-8089",
+      "totalVolumes": 2,
+      "completedVolumes": 2,
+      "totalWords": 236,
+      "completedWords": 236
     }
   ],
   "volumes": [
@@ -1411,6 +1429,182 @@
         "inputTokens": 2428,
         "outputTokens": 1182,
         "totalTokens": 3610
+      }
+    },
+    {
+      "volumeId": "PH01",
+      "letter": "PH",
+      "dayIndex": 5,
+      "startWordIndex": 7072,
+      "endWordIndex": 7221,
+      "wordCount": 150,
+      "firstLemma": "a bit of",
+      "lastLemma": "be susceptible to",
+      "filename": "PH01_0001-0150.json",
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T12:48:35.249Z",
+      "usage": {
+        "inputTokens": 23422,
+        "outputTokens": 23866,
+        "totalTokens": 47288
+      }
+    },
+    {
+      "volumeId": "PH02",
+      "letter": "PH",
+      "dayIndex": 5,
+      "startWordIndex": 7222,
+      "endWordIndex": 7371,
+      "wordCount": 150,
+      "firstLemma": "be tantamount to",
+      "lastLemma": "dwell on",
+      "filename": "PH02_0151-0300.json",
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T13:37:01.369Z",
+      "usage": {
+        "inputTokens": 23412,
+        "outputTokens": 24006,
+        "totalTokens": 47418
+      }
+    },
+    {
+      "volumeId": "PH03",
+      "letter": "PH",
+      "dayIndex": 5,
+      "startWordIndex": 7372,
+      "endWordIndex": 7521,
+      "wordCount": 150,
+      "firstLemma": "each other",
+      "lastLemma": "in practice",
+      "filename": "PH03_0301-0450.json",
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T13:38:12.742Z",
+      "usage": {
+        "inputTokens": 23347,
+        "outputTokens": 24063,
+        "totalTokens": 47410
+      }
+    },
+    {
+      "volumeId": "PH04",
+      "letter": "PH",
+      "dayIndex": 5,
+      "startWordIndex": 7522,
+      "endWordIndex": 7671,
+      "wordCount": 150,
+      "firstLemma": "in proportion to",
+      "lastLemma": "pave the way for",
+      "filename": "PH04_0451-0600.json",
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T13:39:58.566Z",
+      "usage": {
+        "inputTokens": 23385,
+        "outputTokens": 24134,
+        "totalTokens": 47519
+      }
+    },
+    {
+      "volumeId": "PH05",
+      "letter": "PH",
+      "dayIndex": 5,
+      "startWordIndex": 7672,
+      "endWordIndex": 7821,
+      "wordCount": 150,
+      "firstLemma": "pay attention to",
+      "lastLemma": "try out",
+      "filename": "PH05_0601-0750.json",
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T13:41:30.975Z",
+      "usage": {
+        "inputTokens": 23359,
+        "outputTokens": 23972,
+        "totalTokens": 47331
+      }
+    },
+    {
+      "volumeId": "PH06",
+      "letter": "PH",
+      "dayIndex": 5,
+      "startWordIndex": 7822,
+      "endWordIndex": 7853,
+      "wordCount": 32,
+      "firstLemma": "turn against",
+      "lastLemma": "zero in on",
+      "filename": "PH06_0751-0782.json",
+      "status": "completed",
+      "completedCount": 32,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T13:42:12.343Z",
+      "usage": {
+        "inputTokens": 6179,
+        "outputTokens": 5168,
+        "totalTokens": 11347
+      }
+    },
+    {
+      "volumeId": "IR01",
+      "letter": "IR",
+      "dayIndex": 6,
+      "startWordIndex": 7854,
+      "endWordIndex": 8003,
+      "wordCount": 150,
+      "firstLemma": "am",
+      "lastLemma": "shorn",
+      "filename": "IR01_0001-0150.json",
+      "status": "completed",
+      "completedCount": 150,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T20:28:54.231Z",
+      "usage": {
+        "inputTokens": 24189,
+        "outputTokens": 24488,
+        "totalTokens": 48677
+      }
+    },
+    {
+      "volumeId": "IR02",
+      "letter": "IR",
+      "dayIndex": 6,
+      "startWordIndex": 8004,
+      "endWordIndex": 8089,
+      "wordCount": 86,
+      "firstLemma": "shown",
+      "lastLemma": "wrung",
+      "filename": "IR02_0151-0236.json",
+      "status": "completed",
+      "completedCount": 86,
+      "failedCount": 0,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "updatedAt": "2026-12-13T20:29:39.502Z",
+      "usage": {
+        "inputTokens": 14793,
+        "outputTokens": 14250,
+        "totalTokens": 29043
       }
     }
   ]

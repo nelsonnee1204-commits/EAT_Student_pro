@@ -11,7 +11,7 @@ import {
   requireGeminiClient,
 } from './geminiClient.ts';
 
-export type LlmProviderId = 'gemini' | 'deepseek' | 'openai' | 'openai_compatible';
+export type LlmProviderId = 'gemini' | 'deepseek' | 'qwen' | 'openai' | 'openai_compatible';
 
 export interface LlmTokenUsage {
   inputTokens: number;
@@ -25,6 +25,7 @@ export interface StructuredJsonRequest {
   systemInstruction: string;
   userPrompt: string;
   responseSchema?: Schema;
+  jsonObjectMode?: boolean;
   thinkingLevel?: ThinkingLevel;
   timeoutMs?: number;
   label: string;
@@ -48,7 +49,7 @@ export interface LlmProviderStatus {
 
 export function resolveDefaultProvider(): LlmProviderId {
   const raw = (process.env.LEXICON_LLM_PROVIDER || '').trim().toLowerCase();
-  if (raw === 'deepseek' || raw === 'openai' || raw === 'openai_compatible' || raw === 'gemini') {
+  if (raw === 'deepseek' || raw === 'qwen' || raw === 'openai' || raw === 'openai_compatible' || raw === 'gemini') {
     return raw;
   }
   return 'gemini';
@@ -60,6 +61,9 @@ export function resolveDefaultModel(provider: LlmProviderId): string {
   }
   if (provider === 'deepseek') {
     return (process.env.DEEPSEEK_MODEL || '').trim() || 'deepseek-flash';
+  }
+  if (provider === 'qwen') {
+    return (process.env.QWEN_MODEL || process.env.DASHSCOPE_MODEL || '').trim() || 'qwen3.7-plus';
   }
   if (provider === 'openai') {
     return (process.env.OPENAI_MODEL || '').trim() || 'gpt-4o-mini';
@@ -79,6 +83,12 @@ export function listLlmProviderStatuses(): LlmProviderStatus[] {
       configured: Boolean((process.env.DEEPSEEK_API_KEY || '').trim()),
       defaultModel: resolveDefaultModel('deepseek'),
       baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').trim(),
+    },
+    {
+      provider: 'qwen',
+      configured: Boolean((process.env.DASHSCOPE_API_KEY || process.env.QWEN_API_KEY || '').trim()),
+      defaultModel: resolveDefaultModel('qwen'),
+      baseUrl: (process.env.DASHSCOPE_BASE_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1').trim(),
     },
     {
       provider: 'openai',
@@ -106,20 +116,30 @@ export function stripMarkdownJsonWrapper(rawText: string): string {
   return txt;
 }
 
+function tryParseJsonWithRepair<T>(text: string): T {
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    // Repair common LLM trailing commas before } or ]
+    const repaired = text.replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(repaired) as T;
+  }
+}
+
 export function parseFlexibleJson<T>(rawText: string | undefined, label: string): T {
   const cleaned = stripMarkdownJsonWrapper(rawText || '');
   if (!cleaned) {
     throw new Error(`[${label}] LLM 返回空文本，无法解析 JSON。`);
   }
   try {
-    return JSON.parse(cleaned) as T;
+    return tryParseJsonWithRepair<T>(cleaned);
   } catch (firstErr) {
     // Attempt extracting outermost JSON array or object
     const arrStart = cleaned.indexOf('[');
     const arrEnd = cleaned.lastIndexOf(']');
     if (arrStart >= 0 && arrEnd > arrStart) {
       try {
-        return JSON.parse(cleaned.slice(arrStart, arrEnd + 1)) as T;
+        return tryParseJsonWithRepair<T>(cleaned.slice(arrStart, arrEnd + 1));
       } catch {
         // Fall through to object attempt
       }
@@ -128,7 +148,7 @@ export function parseFlexibleJson<T>(rawText: string | undefined, label: string)
     const objEnd = cleaned.lastIndexOf('}');
     if (objStart >= 0 && objEnd > objStart) {
       try {
-        return JSON.parse(cleaned.slice(objStart, objEnd + 1)) as T;
+        return tryParseJsonWithRepair<T>(cleaned.slice(objStart, objEnd + 1));
       } catch {
         // Fall through to throw original error
       }
@@ -166,6 +186,15 @@ function resolveOpenAiCompatibleEndpoint(provider: Exclude<LlmProviderId, 'gemin
       envHint: 'DEEPSEEK_API_KEY',
     };
   }
+  if (provider === 'qwen') {
+    return {
+      apiKey: (process.env.DASHSCOPE_API_KEY || process.env.QWEN_API_KEY || '').trim(),
+      baseUrl: (
+        process.env.DASHSCOPE_BASE_URL || 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+      ).replace(/\/+$/, ''),
+      envHint: 'DASHSCOPE_API_KEY',
+    };
+  }
   if (provider === 'openai') {
     return {
       apiKey: (process.env.OPENAI_API_KEY || '').trim(),
@@ -194,21 +223,31 @@ async function callOpenAiCompatibleJson<T>(
   const endpoint = `${baseUrl}/chat/completions`;
   const t0 = Date.now();
 
+  const omitTemperature =
+    provider === 'openai' && /^(?:gpt-[5-9]|o[1-9])/i.test(model);
+
   const payload: Record<string, unknown> = {
     model,
     messages: [
       { role: 'system', content: req.systemInstruction },
       { role: 'user', content: req.userPrompt },
     ],
-    temperature: 0.2,
+    ...(omitTemperature ? {} : { temperature: 0.2 }),
   };
 
   if (provider === 'deepseek' && model === 'deepseek-flash') {
     payload.thinking = { type: 'disabled' };
   }
+  if (provider === 'deepseek') {
+    payload.max_tokens = 8192;
+  }
+  if (provider === 'qwen') {
+    payload.enable_thinking = false;
+  }
 
-  // Many OpenAI-compatible APIs require json_object with object prompt hint; still allow direct JSON text
-  const forceJsonObject = (process.env.OPENAI_COMPAT_JSON_OBJECT || '').trim() === 'true';
+  // Enforce strict JSON object mode when requested (supported natively by Qwen Bailian, DeepSeek, OpenAI)
+  const forceJsonObject =
+    Boolean(req.jsonObjectMode) || (process.env.OPENAI_COMPAT_JSON_OBJECT || '').trim() === 'true';
   if (forceJsonObject) {
     payload.response_format = { type: 'json_object' };
   }
