@@ -44,6 +44,7 @@ import {
   extractLessonVocabFromCoreLexicon,
   type LessonTargetLevel,
 } from './lessonLexiconAligner.ts';
+import { fillMissingVocabExpansions } from './vocabExpansionEnricher.ts';
 import {
   crossValidateLessonTeachingItems,
   type CrossValidationReviewSummary,
@@ -404,7 +405,7 @@ ${cleanEnglish}
   const validSentIds = new Set(sentenceListFlat.map((s) => s.sentenceId));
 
   // Normalize structure & build authoritative vocab_dictionary
-  const targetLevel: LessonTargetLevel = input.targetLevel || '初中';
+  const targetLevel: LessonTargetLevel = input.targetLevel || 'auto';
   const generationMode: LessonGenerationMode = input.generationMode || 'cross_validate';
 
   let structureMindmap = normalizeStructureMindmap(pass1.structure || {}, {
@@ -434,7 +435,11 @@ ${cleanEnglish}
         ...(llmHit.expansion ? { expansion: llmHit.expansion } : {}),
       };
     });
-    vocabWarnings.push(...prog.warnings);
+    const expFilled = await fillMissingVocabExpansions(finalVocabItems, {
+      onProgress: (msg) => reportProgress('pass1', msg),
+    });
+    finalVocabItems = expFilled.items;
+    vocabWarnings.push(...prog.warnings, ...expFilled.warnings);
   } else {
     vocabWarnings.push(...llmAligned.warnings);
   }

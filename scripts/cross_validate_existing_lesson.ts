@@ -27,6 +27,7 @@ import type {
 } from '../src/contracts/backend/contentSchema.ts';
 import {
   buildExportableVocabRecord,
+  compileArticleAST,
   normalizeDifficultSentences,
   normalizeReadingQuizItems,
   normalizeStructureMindmap,
@@ -37,6 +38,7 @@ import {
   extractLessonVocabFromCoreLexicon,
   type LessonTargetLevel,
 } from '../server/lessonLexiconAligner.ts';
+import { fillMissingVocabExpansions } from '../server/vocabExpansionEnricher.ts';
 import { crossValidateLessonTeachingItems } from '../server/lessonCrossValidator.ts';
 
 function parseArgs(argv: string[]): Map<string, string> {
@@ -75,17 +77,18 @@ function extractCanonicalParagraphsFromAst(ast: ArticleAST): RawParagraphInput[]
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const lessonDir = args.get('dir');
-  const rawLevel = (args.get('target-level') || '初中').trim();
+  const rawLevel = (args.get('target-level') || 'auto').trim();
   const targetLevel = (
-    ['none', '小高', '初中', '高中', '四级', '六级'].includes(rawLevel) ? rawLevel : '初中'
+    ['auto', 'none', '小高', '初中', '高中', '四级', '六级'].includes(rawLevel) ? rawLevel : 'auto'
   ) as LessonTargetLevel;
 
   const rawProviderB = (args.get('provider-b') || 'openai').trim().toLowerCase();
   const providerB: 'openai' | 'qwen' = rawProviderB === 'qwen' ? 'qwen' : 'openai';
+  const vocabOnly = args.has('vocab-only');
 
   if (!lessonDir) {
     console.error(
-      '用法：\n  npx tsx scripts/cross_validate_existing_lesson.ts --dir=<教案JSON目录> [--target-level=初中] [--provider-b=openai|qwen]'
+      '用法：\n  npx tsx scripts/cross_validate_existing_lesson.ts --dir=<教案JSON目录> [--target-level=初中] [--provider-b=openai|qwen] [--vocab-only]'
     );
     process.exitCode = 1;
     return;
@@ -127,12 +130,83 @@ async function main() {
 
   console.log(`\n🚀 开始存量教案交叉验证：「${title}」（${paragraphs.length} 段 / ${sentenceList.length} 句，目标学段=${targetLevel}）`);
 
-  // 1. Programmatic vocab re-alignment against 8,088 Core Lexicon
+  // Load existing vocab_dictionary.json (both original & previous cross_validated) to inherit rich `expansion` cards
+  const existingVocabMap = new Map<string, ReturnType<typeof normalizeVocabDictionary>[string]>();
+  for (const prevPath of [
+    path.join(absDir, 'vocab_dictionary.json'),
+    path.join(absDir, 'cross_validated', 'vocab_dictionary.json'),
+  ]) {
+    try {
+      const prevVocabRaw = await readJson<Record<string, ReturnType<typeof normalizeVocabDictionary>[string]>>(prevPath);
+      for (const [k, v] of Object.entries(prevVocabRaw || {})) {
+        if (v && typeof v === 'object') {
+          const id = v.id || k;
+          if (!existingVocabMap.has(id) || (v as { expansion?: unknown }).expansion) {
+            existingVocabMap.set(id, v);
+          }
+        }
+      }
+    } catch {
+      // Optional file
+    }
+  }
+
+  // 1. Programmatic vocab re-alignment against 8,088 Core Lexicon + inherit/fill expansion
   const progVocab = await extractLessonVocabFromCoreLexicon(paragraphs, targetLevel, projectRoot);
-  const vocabRecord = normalizeVocabDictionary(progVocab.coreItems);
+  const expRes = await fillMissingVocabExpansions(progVocab.coreItems, {
+    existingByVocabId: existingVocabMap,
+    onProgress: (msg) => console.log(`  ⏳ ${msg}`),
+  });
+  const vocabRecord = normalizeVocabDictionary(expRes.items);
   console.log(
-    `📚 程序化云字典生词提取：过滤已掌握 ${progVocab.stats.coreFilteredBelowLevel} 词 → 提取核心生词 ${progVocab.stats.coreMatchedAboveLevel} 词（含 ${progVocab.stats.phraseMatchedCount} 词组），超纲扩展候选 ${progVocab.stats.extendedCandidateCount} 词`
+    `📚 程序化云字典生词提取：过滤已掌握 ${progVocab.stats.coreFilteredBelowLevel} 词 → 提取核心生词 ${progVocab.stats.coreMatchedAboveLevel} 词（含 ${progVocab.stats.phraseMatchedCount} 词组），expansion 继承 ${expRes.inheritedCount} / 补齐 ${expRes.generatedCount} 词，超纲扩展候选 ${progVocab.stats.extendedCandidateCount} 词`
   );
+
+  const outDir = path.join(absDir, 'cross_validated');
+  await fs.mkdir(outDir, { recursive: true });
+
+  if (vocabOnly) {
+    let patternsForAst = patternsA;
+    try {
+      const cvPatRaw = await readJson<{ patterns?: Pattern[] } | Pattern[]>(
+        path.join(outDir, 'patterns.json')
+      );
+      patternsForAst = Array.isArray(cvPatRaw)
+        ? cvPatRaw
+        : Array.isArray(cvPatRaw?.patterns)
+          ? cvPatRaw.patterns
+          : patternsA;
+    } catch {
+      // Fallback to original patterns
+    }
+    const recompiledAst = compileArticleAST({
+      articleId,
+      articleVersionId,
+      title,
+      paragraphs,
+      vocabRecord,
+      patterns: patternsForAst,
+    });
+    if ((ast as unknown as Record<string, unknown>).transcriptReviewStatus) {
+      (recompiledAst as unknown as Record<string, unknown>).transcriptReviewStatus = (
+        ast as unknown as Record<string, unknown>
+      ).transcriptReviewStatus;
+    }
+    await Promise.all([
+      fs.writeFile(
+        path.join(outDir, 'vocab_dictionary.json'),
+        `${JSON.stringify(buildExportableVocabRecord(vocabRecord), null, 2)}\n`,
+        'utf8'
+      ),
+      fs.writeFile(
+        path.join(outDir, 'article_ast.json'),
+        `${JSON.stringify(recompiledAst, null, 2)}\n`,
+        'utf8'
+      ),
+    ]);
+    console.log(`✅ [--vocab-only] 已刷新 vocab_dictionary.json 与 article_ast.json → ${outDir}\n`);
+    return;
+  }
 
   // 2. 2+1 Cross-Validation (Existing A + OpenAI/Qwen B -> DeepSeek Judge C)
   const cv = await crossValidateLessonTeachingItems({
@@ -166,11 +240,22 @@ async function main() {
   }));
   const fusedQuiz = normalizeReadingQuizItems(cv.fused.readingQuiz, validParaIds, validSentIds);
   const fusedDifficult = normalizeDifficultSentences(cv.fused.difficultSentences, sentenceTextMap);
-
-  const outDir = path.join(absDir, 'cross_validated');
-  await fs.mkdir(outDir, { recursive: true });
+  const fusedAst = compileArticleAST({
+    articleId,
+    articleVersionId,
+    title,
+    paragraphs,
+    vocabRecord,
+    patterns: fusedPatterns,
+  });
+  if ((ast as unknown as Record<string, unknown>).transcriptReviewStatus) {
+    (fusedAst as unknown as Record<string, unknown>).transcriptReviewStatus = (
+      ast as unknown as Record<string, unknown>
+    ).transcriptReviewStatus;
+  }
 
   await Promise.all([
+    fs.writeFile(path.join(outDir, 'article_ast.json'), `${JSON.stringify(fusedAst, null, 2)}\n`, 'utf8'),
     fs.writeFile(path.join(outDir, 'structure_mindmap.json'), `${JSON.stringify(fusedStructure, null, 2)}\n`, 'utf8'),
     fs.writeFile(
       path.join(outDir, 'patterns.json'),

@@ -71,7 +71,7 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
   const [chineseFilename, setChineseFilename] = useState('');
   const [chineseText, setChineseText] = useState('');
   const [articleTitle, setArticleTitle] = useState('');
-  const [targetLevel, setTargetLevel] = useState<LessonTargetLevelOption>('初中');
+  const [targetLevel, setTargetLevel] = useState<LessonTargetLevelOption>('auto');
   const [generationMode, setGenerationMode] = useState<LessonGenerationModeOption>('cross_validate');
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [audioDurationMs, setAudioDurationMs] = useState<number | null>(null);
@@ -381,8 +381,9 @@ export const GenerateLessonModal: React.FC<GenerateLessonModalProps> = ({
                 onChange={(e) => setTargetLevel(e.target.value as LessonTargetLevelOption)}
                 className={`w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 ${currentTheme.cardBg} ${currentTheme.textHeading}`}
               >
+                <option value="auto">智能匹配（自动选档，控制生词 ≤ 45 词 · 推荐）</option>
                 <option value="小高">小高（排除小高，标初中及以上）</option>
-                <option value="初中">初中（排除小高+初中，标高中及以上 · 推荐）</option>
+                <option value="初中">初中（排除小高+初中，标高中及以上）</option>
                 <option value="高中">高中（排除小高~高中，标四级/六级/扩展）</option>
                 <option value="四级">四级（排除小高~四级，标六级/扩展）</option>
                 <option value="六级">六级（排除全部核心，仅标超纲扩展词）</option>

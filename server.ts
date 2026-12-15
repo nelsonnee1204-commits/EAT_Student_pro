@@ -81,9 +81,9 @@ function parseLessonRequestBody(
 
   const rawTargetLevel = typeof obj.targetLevel === 'string' ? obj.targetLevel.trim() : '';
   const targetLevel = (
-    ['none', '小高', '初中', '高中', '四级', '六级'].includes(rawTargetLevel)
+    ['auto', 'none', '小高', '初中', '高中', '四级', '六级'].includes(rawTargetLevel)
       ? rawTargetLevel
-      : '初中'
+      : 'auto'
   ) as GenerateLessonRequest['targetLevel'];
   const generationMode = (
     obj.generationMode === 'single' ? 'single' : 'cross_validate'

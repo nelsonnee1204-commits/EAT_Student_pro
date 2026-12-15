@@ -29,6 +29,8 @@ interface EnrichedEntry {
   chinese?: string;
   englishDef?: string;
   collocation?: string;
+  isPolyphone?: boolean;
+  audioFile?: string;
 }
 
 interface CoreLexiconRecord {
@@ -40,6 +42,8 @@ interface CoreLexiconRecord {
   chinese: string;
   englishDef: string;
   collocation: string;
+  isPolyphone?: boolean;
+  audioFile?: string;
   baseLemma?: string;
   baseVocabId?: string;
 }
@@ -59,10 +63,19 @@ export interface VocabAlignmentReport {
   warnings: string[];
 }
 
-export type LessonTargetLevel = 'none' | '小高' | '初中' | '高中' | '四级' | '六级';
+export type LessonTargetLevel = 'auto' | 'none' | '小高' | '初中' | '高中' | '四级' | '六级';
+export const DEFAULT_MAX_LESSON_VOCAB_COUNT = 45;
+const AUTO_LEVEL_LADDER: Array<Exclude<LessonTargetLevel, 'auto' | 'none'>> = [
+  '小高',
+  '初中',
+  '高中',
+  '四级',
+  '六级',
+];
 
 export interface ProgrammaticVocabExtractionResult {
   targetLevel: LessonTargetLevel;
+  requestedTargetLevel?: LessonTargetLevel;
   coreItems: RawVocabItem[];
   extendedCandidates: RawVocabItem[];
   stats: {
@@ -160,6 +173,8 @@ async function loadCoreLexiconIndex(projectRoot: string): Promise<CoreLexiconInd
         chinese: String(enriched?.chinese || s.seedChinese || '').trim(),
         englishDef: String(enriched?.englishDef || '').trim(),
         collocation: String(enriched?.collocation || '').trim(),
+        ...(enriched?.isPolyphone ? { isPolyphone: true } : {}),
+        ...(enriched?.audioFile ? { audioFile: String(enriched.audioFile).trim() } : {}),
         ...(s.baseLemma ? { baseLemma: s.baseLemma.trim() } : {}),
         ...(s.baseVocabId ? { baseVocabId: s.baseVocabId.trim() } : {}),
       };
@@ -487,7 +502,39 @@ function tokenizeSentenceWords(sentenceText: string): SentenceWordToken[] {
 export async function extractLessonVocabFromCoreLexicon(
   paragraphs: RawParagraphInput[],
   targetLevel: LessonTargetLevel,
-  projectRoot: string
+  projectRoot: string,
+  maxVocabCount: number = DEFAULT_MAX_LESSON_VOCAB_COUNT
+): Promise<ProgrammaticVocabExtractionResult> {
+  if (targetLevel === 'auto') {
+    const trials: Array<{
+      level: Exclude<LessonTargetLevel, 'auto' | 'none'>;
+      res: ProgrammaticVocabExtractionResult;
+    }> = [];
+    for (const lvl of AUTO_LEVEL_LADDER) {
+      const res = await extractLessonVocabAtFixedLevel(paragraphs, lvl, projectRoot, maxVocabCount, true);
+      trials.push({ level: lvl, res });
+    }
+    const chosen =
+      trials.find((t) => t.res.coreItems.length <= maxVocabCount) || trials[trials.length - 1];
+    const ladderSummary = trials.map((t) => `${t.level} ${t.res.coreItems.length}`).join(' / ');
+    return {
+      ...chosen.res,
+      requestedTargetLevel: 'auto',
+      warnings: [
+        `智能学段判定：自动匹配目标学段「${chosen.level}」（核心生词 ${chosen.res.coreItems.length} 词 ≤ ${maxVocabCount} 词上限；各档试算：${ladderSummary}）。`,
+        ...chosen.res.warnings,
+      ],
+    };
+  }
+  return extractLessonVocabAtFixedLevel(paragraphs, targetLevel, projectRoot, maxVocabCount, false);
+}
+
+async function extractLessonVocabAtFixedLevel(
+  paragraphs: RawParagraphInput[],
+  targetLevel: Exclude<LessonTargetLevel, 'auto'>,
+  projectRoot: string,
+  maxVocabCount: number,
+  skipOverflowCheck: boolean
 ): Promise<ProgrammaticVocabExtractionResult> {
   const idx = await loadCoreLexiconIndex(projectRoot);
   const masteredRank = getMasteredRank(targetLevel);
@@ -540,6 +587,8 @@ export async function extractLessonVocabFromCoreLexicon(
                 collocation: rec.collocation || '',
                 exampleSentence: sent.text.trim(),
                 level: rec.level,
+                ...(rec.isPolyphone ? { isPolyphone: true } : {}),
+                ...(rec.audioFile ? { audioFile: rec.audioFile } : {}),
                 surfaceForms: Array.from(new Set([surfaceSpan, rec.lemma])),
               });
             }
@@ -580,6 +629,8 @@ export async function extractLessonVocabFromCoreLexicon(
             collocation: rec.collocation || '',
             exampleSentence: sent.text.trim(),
             level: rec.level,
+            ...(rec.isPolyphone ? { isPolyphone: true } : {}),
+            ...(rec.audioFile ? { audioFile: rec.audioFile } : {}),
             surfaceForms: Array.from(new Set([tok.raw, rec.lemma])),
           });
         }
@@ -640,6 +691,23 @@ export async function extractLessonVocabFromCoreLexicon(
     warnings.push(
       `已按目标学段「${targetLevel}」自动过滤 ≤${targetLevel} 的 ${filteredBelowSet.size} 个已掌握词，精准提取出 ${coreItems.length} 个核心生词（含 ${phraseMatchedCount} 个词组）与 ${extendedCandidates.length} 个超纲扩展候选。`
     );
+    if (!skipOverflowCheck && coreItems.length > maxVocabCount) {
+      const curIdx = AUTO_LEVEL_LADDER.indexOf(targetLevel);
+      if (curIdx >= 0 && curIdx < AUTO_LEVEL_LADDER.length - 1) {
+        let recLevel: Exclude<LessonTargetLevel, 'auto' | 'none'> = AUTO_LEVEL_LADDER[AUTO_LEVEL_LADDER.length - 1];
+        let recCount = coreItems.length;
+        for (let j = curIdx + 1; j < AUTO_LEVEL_LADDER.length; j++) {
+          const candLvl = AUTO_LEVEL_LADDER[j];
+          const trial = await extractLessonVocabAtFixedLevel(paragraphs, candLvl, projectRoot, maxVocabCount, true);
+          recLevel = candLvl;
+          recCount = trial.coreItems.length;
+          if (recCount <= maxVocabCount) break;
+        }
+        warnings.push(
+          `⚠️ 当前学段「${targetLevel}」提取生词 ${coreItems.length} 词，超过每课 ≤${maxVocabCount} 词建议上限，建议提升目标学段至「${recLevel}」（约 ${recCount} 词）或改用「智能匹配 (auto)」。`
+        );
+      }
+    }
   }
   if (extendedCandidates.length > 0) {
     warnings.push(

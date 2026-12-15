@@ -162,7 +162,7 @@ interface LessonJobStatusResponse {
   result?: unknown;
 }
 
-export type LessonTargetLevelOption = 'none' | '小高' | '初中' | '高中' | '四级' | '六级';
+export type LessonTargetLevelOption = 'auto' | 'none' | '小高' | '初中' | '高中' | '四级' | '六级';
 export type LessonGenerationModeOption = 'single' | 'cross_validate';
 
 export async function requestGenerateLessonResources(params: {

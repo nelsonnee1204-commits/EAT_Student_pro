@@ -44,6 +44,8 @@ export interface RawVocabItem {
   collocation: string;
   exampleSentence: string;
   level: string;
+  isPolyphone?: boolean;
+  audioFile?: string;
   surfaceForms?: string[];
   expansion?: {
     similarWords?: { word: string; meaning: string; difference: string }[];
@@ -387,6 +389,8 @@ export function normalizeVocabDictionary(rawItems: RawVocabItem[]): Record<strin
       collocation: item.collocation?.trim() || word,
       exampleSentence: item.exampleSentence?.trim() || '',
       level: item.level?.trim() || '高中',
+      ...(item.isPolyphone ? { isPolyphone: true } : {}),
+      ...(item.audioFile?.trim() ? { audioFile: item.audioFile.trim() } : {}),
       surfaceForms: mergedForms,
       ...(item.expansion ? { expansion: item.expansion } : {}),
     };

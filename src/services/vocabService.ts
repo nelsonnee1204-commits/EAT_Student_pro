@@ -5,7 +5,7 @@
 
 import { getBrowserSpeechSynthesis } from './platform';
 import { cloudDictService } from './cloudDictService';
-import { defaultApiClient } from './apiClient';
+import { defaultApiClient, EatApiError } from './apiClient';
 import vocabMockRaw from '../data/mock/vocab_mock.json';
 import {
   VocabItem,
@@ -326,30 +326,52 @@ export const getAllVocabItems = (): VocabItem[] => {
   const rawMap = activeVocabOverride ?? (vocabMockRaw as Record<string, VocabItem>);
   return Object.values(rawMap).map((item) => {
     const ext = item.expansion || vocabExpansions[item.id];
-    if (ext) {
-      return { ...item, expansion: ext };
-    }
-    // Default fallback expansion for words without custom entries
-    return {
-      ...item,
-      expansion: {
-        similarWords: [
-          { word: `${item.word}s`, meaning: `复数/第三人称单数形式`, difference: '基础语法屈折变化' },
-        ],
-        synonyms: [
-          { word: (item.englishDef || item.word).split(' ')[0] || item.word, meaning: '同向释义词', nuance: '语境贴合' },
-        ],
-        wordFamily: {
-          root: item.word.slice(0, 4),
-          rootMeaning: '核心语素',
-          derivatives: [{ word: item.word, pos: item.pos, meaning: item.chinese }],
-        },
-        collocationsList: [
-          { phrase: item.collocation || item.word, translation: item.collocation || item.chinese },
-        ],
-      },
-    };
+    return ext ? { ...item, expansion: ext } : item;
   });
+};
+
+export type VocabExpansionFetchResult =
+  | { status: 'ok'; expansion: VocabExpansionData }
+  | { status: 'not_found' }
+  | { status: 'locked' }
+  | { status: 'error'; message: string };
+
+const expansionCache = new Map<string, VocabExpansionFetchResult>();
+
+export const fetchVocabExpansion = async (vocabId: string): Promise<VocabExpansionFetchResult> => {
+  const cleanId = (vocabId || '').trim();
+  if (!cleanId) return { status: 'not_found' };
+
+  const cached = expansionCache.get(cleanId);
+  if (cached) return cached;
+
+  try {
+    const res = await defaultApiClient.request<{ vocabId?: string; expansion?: VocabExpansionData }>(
+      `/api/lexicon/expansion/${encodeURIComponent(cleanId)}`,
+      { method: 'GET' }
+    );
+    if (res?.expansion && typeof res.expansion === 'object') {
+      const result: VocabExpansionFetchResult = { status: 'ok', expansion: res.expansion };
+      expansionCache.set(cleanId, result);
+      return result;
+    }
+    const notFound: VocabExpansionFetchResult = { status: 'not_found' };
+    expansionCache.set(cleanId, notFound);
+    return notFound;
+  } catch (err) {
+    if (err instanceof EatApiError) {
+      if (err.status === 403) {
+        return { status: 'locked' };
+      }
+      if (err.status === 404) {
+        const notFound: VocabExpansionFetchResult = { status: 'not_found' };
+        expansionCache.set(cleanId, notFound);
+        return notFound;
+      }
+      return { status: 'error', message: err.message };
+    }
+    return { status: 'error', message: err instanceof Error ? err.message : String(err) };
+  }
 };
 
 // Universal Audio & Speech Pronunciation Engine

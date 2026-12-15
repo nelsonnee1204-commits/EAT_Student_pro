@@ -4,9 +4,9 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { VocabItem, ThemeStyle } from '../../../types/article';
+import { VocabExpansionData, VocabItem, ThemeStyle } from '../../../types/article';
 import { themeMap } from '../../../utils/themeConfig';
-import { speechEngine } from '../../../services/vocabService';
+import { fetchVocabExpansion, speechEngine } from '../../../services/vocabService';
 import {
   GitFork,
   Layers,
@@ -17,6 +17,8 @@ import {
   BookOpen,
   ArrowRight,
   Compass,
+  Loader2,
+  Lock,
 } from 'lucide-react';
 
 interface VocabExpansionTabProps {
@@ -46,7 +48,40 @@ export const VocabExpansionTab: React.FC<VocabExpansionTabProps> = ({
   const selectedItem =
     vocabList.find((item) => item.id === selectedWordId) || filteredList[0] || vocabList[0];
 
-  const expansion = selectedItem?.expansion;
+  const [remoteExpansion, setRemoteExpansion] = useState<VocabExpansionData | undefined>(undefined);
+  const [expansionState, setExpansionState] = useState<'idle' | 'loading' | 'ok' | 'locked' | 'not_found' | 'error'>('idle');
+
+  useEffect(() => {
+    if (!selectedItem) {
+      setRemoteExpansion(undefined);
+      setExpansionState('idle');
+      return;
+    }
+    if (selectedItem.expansion) {
+      setRemoteExpansion(selectedItem.expansion);
+      setExpansionState('ok');
+      return;
+    }
+
+    let cancelled = false;
+    setRemoteExpansion(undefined);
+    setExpansionState('loading');
+    void fetchVocabExpansion(selectedItem.id).then((res) => {
+      if (cancelled) return;
+      if (res.status === 'ok') {
+        setRemoteExpansion(res.expansion);
+        setExpansionState('ok');
+      } else {
+        setRemoteExpansion(undefined);
+        setExpansionState(res.status);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedItem?.id, selectedItem?.expansion]);
+
+  const expansion = selectedItem?.expansion || remoteExpansion;
 
   useEffect(() => {
     return () => {
@@ -151,6 +186,20 @@ export const VocabExpansionTab: React.FC<VocabExpansionTabProps> = ({
               </button>
             ))}
           </div>
+
+          {expansionState === 'loading' && !expansion && (
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 flex items-center justify-center gap-2 text-xs text-slate-500">
+              <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
+              <span>正在从云词典加载「{selectedItem.word}」的深度拓展卡片...</span>
+            </div>
+          )}
+
+          {expansionState === 'locked' && !expansion && (
+            <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-3xl p-6 flex items-center gap-3 text-xs text-amber-800 dark:text-amber-300">
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>词条深度拓展当前受后端会员权限限制（HTTP 403）。如需在当前环境全员开放，可在 ECS 的 backend.env 中设置 LEXICON_EXPANSION_MEMBERS_ONLY=false 或配置 LEXICON_VIP_UIDS。</span>
+            </div>
+          )}
 
           {/* Section 1: 词形相似 (Similar Forms & Confusable Words) */}
           {(activeCategory === 'all' || activeCategory === 'similar') && (
