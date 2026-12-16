@@ -218,30 +218,25 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto w-full p-4 md:p-6 space-y-5">
+    <div className="max-w-7xl mx-auto w-full p-3 md:p-5 space-y-3.5">
       {/* ==================== UPPER HALF: ALL COURSES ==================== */}
-      <section className={`p-4 md:p-5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} space-y-3.5`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className={`p-3.5 md:p-4 ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-2xl ${currentTheme.cardShadow} space-y-2.5`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-indigo-500 shrink-0" />
-            <div>
-              <h2 className={`text-base font-bold tracking-tight ${currentTheme.textHeading}`}>
-                全部课程 ({courses.length})
-              </h2>
-              <p className={`text-xs ${currentTheme.textMuted}`}>
-                选择一门课程，下方即展示该课程包含的已发布文章；点击任意文章开始全面学习。
-              </p>
-            </div>
+            <GraduationCap className="w-4 h-4 text-indigo-500 shrink-0" />
+            <h2 className={`text-sm font-bold tracking-tight ${currentTheme.textHeading}`}>
+              全部课程 ({courses.length})
+            </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-black/[0.02] dark:bg-white/[0.03] text-xs w-52">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <label className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-black/[0.02] dark:bg-white/[0.03] text-xs w-44 sm:w-48">
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <input
                 type="text"
                 value={courseSearch}
                 onChange={(e) => setCourseSearch(e.target.value)}
-                placeholder="筛选课程名称或 ID..."
+                placeholder="筛选课程..."
                 className="w-full bg-transparent outline-none"
               />
             </label>
@@ -250,10 +245,10 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
               type="button"
               disabled={loadingCourses}
               onClick={() => void loadCourses()}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 py-1 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingCourses ? 'animate-spin' : ''}`} />
-              <span>刷新课程</span>
+              <span>刷新</span>
             </button>
           </div>
         </div>
@@ -288,54 +283,38 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
               : '没有匹配搜索条件的课程。'}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             {filteredCourses.map((course) => {
               const isSelected = course.id === selectedCourseId;
+              const metaTags = [course.gradeLevel, course.level].filter(Boolean).join(' · ');
               return (
                 <button
                   key={course.id}
                   type="button"
                   onClick={() => onSelectCourseId(course.id)}
-                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                  className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-1 ${
                     isSelected
-                      ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-2 ring-indigo-500/20 shadow-sm'
+                      ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40 ring-2 ring-indigo-500/20 shadow-xs'
                       : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 bg-black/[0.015] dark:bg-white/[0.02]'
                   }`}
                 >
-                  <div className="space-y-1.5 w-full">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className={`text-sm font-bold leading-snug ${currentTheme.textHeading}`}>
-                        {course.title}
-                      </h3>
-                      <span
-                        className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md whitespace-nowrap shrink-0 ${
-                          isSelected
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-                        }`}
-                      >
-                        {isSelected ? '当前选中' : `${course.articleCount} 篇`}
-                      </span>
-                    </div>
-
-                    <div className="font-mono text-[11px] text-slate-500 truncate">
-                      {course.id}
-                      {course.gradeLevel ? ` · ${course.gradeLevel}` : ''}
-                      {course.level ? ` · ${course.level}` : ''}
-                    </div>
-
-                    <p className={`text-xs line-clamp-2 leading-relaxed ${currentTheme.textMuted}`}>
-                      {course.description || course.subtitle || '点击查看该课程包含的精读文章列表'}
-                    </p>
+                  <div className="flex items-center justify-between gap-1.5 w-full">
+                    <h3 className={`text-xs sm:text-[13px] font-bold leading-snug truncate ${currentTheme.textHeading}`}>
+                      {course.title}
+                    </h3>
+                    <span
+                      className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${
+                        isSelected
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {course.articleCount} 篇
+                    </span>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between text-[11px] w-full">
-                    <span className="font-mono tabular-nums text-slate-500">
-                      共 {course.articleCount} 篇文章
-                    </span>
-                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">
-                      {isSelected ? '下方展示目录 ↓' : '查看文章目录 →'}
-                    </span>
+                  <div className={`text-[11px] truncate w-full ${currentTheme.textMuted}`}>
+                    {metaTags || course.subtitle || course.description || '点击查看文章目录'}
                   </div>
                 </button>
               );
