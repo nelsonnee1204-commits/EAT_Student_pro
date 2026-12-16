@@ -50,9 +50,13 @@ function createFixture() {
     put: async (key: string, response: Response) => { buckets.set(key, response.clone()); },
     delete: async (key: string) => buckets.delete(key),
   };
-  const fetchResource = async (request: URL) => {
-    calls.push(request.pathname);
-    const isPackage = request.pathname.endsWith('.gz');
+  const fetchResource = async (request: URL | string) => {
+    const url = typeof request === 'string' ? new URL(request, 'http://localhost:5176') : request;
+    if (url.hostname !== 'objects.example.test') {
+      return new Response('{}', { status: 404 });
+    }
+    calls.push(url.pathname);
+    const isPackage = url.pathname.endsWith('.gz');
     const bytes = isPackage ? gzipSync(packageBytes()) : audio();
     const corrupt = isPackage ? mock.badPackage : mock.badAudio;
     return new Response(Uint8Array.from(corrupt ? Buffer.from('corrupt') : bytes));
@@ -88,14 +92,15 @@ function keyFor(version: number, uid = authUid, endpoint = baseUrl) {
   return articleCacheKey({ baseUrl: endpoint, authUid: uid, articleId, publishVersion: version });
 }
 
-test('fetches AST first and reopens verified bytes after recreating the catalogue service', async () => {
+test('skips redundant /ast fetch on cache miss and reopens verified bytes after recreating the catalogue service', async () => {
   const f = createFixture();
   await usingBrowser(f, async () => {
+    const phases: string[] = [];
     const first = await createStudentCatalogService(f.client).loadArticleForLearning({
-      ...openOptions, onAstReady: () => f.calls.push('show AST'),
+      ...openOptions, onPhaseChange: (phase) => phases.push(phase),
     });
-    assert.deepEqual(f.calls, ['/api/articles/test-article/ast', 'show AST',
-      '/api/articles/test-article/package', '/article.json.gz', '/article.m4a']);
+    assert.deepEqual(f.calls, ['/api/articles/test-article/package', '/article.json.gz', '/article.m4a']);
+    assert.deepEqual(phases, ['checking_cache', 'fetching_descriptor', 'downloading_assets', 'verifying']);
     assert.ok(first.audioUrl.startsWith('blob:'));
     URL.revokeObjectURL(first.audioUrl);
     f.calls.length = 0;
@@ -157,7 +162,7 @@ test('rejects a mismatched release before downloading or caching mixed resources
   f.mock.packageVersion = 2;
   await usingBrowser(f, async () => {
     await assert.rejects(createStudentCatalogService(f.client).loadArticleForLearning(openOptions), /版本已变化/);
-    assert.deepEqual(f.calls, ['/api/articles/test-article/ast', '/api/articles/test-article/package']);
+    assert.deepEqual(f.calls, ['/api/articles/test-article/package']);
     assert.equal(f.buckets.size, 0);
   });
 });

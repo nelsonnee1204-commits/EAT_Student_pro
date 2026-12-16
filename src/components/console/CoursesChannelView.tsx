@@ -90,7 +90,6 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
   const [openingArticleId, setOpeningArticleId] = useState<string | null>(null);
   const [loadingPhaseText, setLoadingPhaseText] = useState<string>('');
   const [openArticleErr, setOpenArticleErr] = useState<string | null>(null);
-  const [previewAst, setPreviewAst] = useState<ArticleAST | null>(null);
   const articleRequest = useRef<AbortController | null>(null);
 
   useEffect(() => () => articleRequest.current?.abort(), []);
@@ -174,7 +173,6 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
     const controller = new AbortController();
     articleRequest.current = controller;
     setOpenArticleErr(null);
-    setPreviewAst(null);
     setOpeningArticleId(art.articleId);
 
     try {
@@ -187,16 +185,18 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
         return;
       }
 
-      setLoadingPhaseText('正在检查本地教案，缺少缓存时将读取正文…');
+      setLoadingPhaseText('正在检查本地缓存…');
       const bundle = await studentCatalogService.loadArticleForLearning({
         articleId: art.articleId,
         courseId: selectedCourse?.id || null,
         courseTitle: selectedCourse?.title || null,
         publishVersion: art.publishVersion,
         signal: controller.signal,
-        onAstReady: (ast) => {
-          setPreviewAst(ast);
-          setLoadingPhaseText('正文已加载，正在下载并校验完整教案和音轨…');
+        onPhaseChange: (phase) => {
+          if (phase === 'checking_cache') setLoadingPhaseText('正在检查本地缓存…');
+          else if (phase === 'fetching_descriptor') setLoadingPhaseText('本地无缓存，正在获取云端教案签名地址…');
+          else if (phase === 'downloading_assets') setLoadingPhaseText('正在并行下载完整教案包与原声音轨…');
+          else if (phase === 'verifying') setLoadingPhaseText('正在校验数据并写入本地缓存…');
         },
       });
       if (controller.signal.aborted) {
@@ -212,7 +212,6 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
         articleRequest.current = null;
         setOpeningArticleId(null);
         setLoadingPhaseText('');
-        setPreviewAst(null);
       }
     }
   };
@@ -489,17 +488,6 @@ export const CoursesChannelView: React.FC<CoursesChannelViewProps> = ({
                 })}
               </tbody>
             </table>
-          </div>
-        )}
-
-        {previewAst && (
-          <div className="max-h-[40dvh] space-y-2 overflow-y-auto rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-            <h4 className={`font-semibold ${currentTheme.textHeading}`}>{previewAst.title}</h4>
-            {previewAst.content.map(paragraph => (
-              <p key={paragraph.id} className={currentTheme.textBody}>
-                {paragraph.content.map(sentence => sentence.content.map(chunk => chunk.text).join('')).join(' ')}
-              </p>
-            ))}
           </div>
         )}
 

@@ -213,13 +213,13 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
   };
 
   const loadArticleForLearning = async ({
-    articleId, courseId, courseTitle, publishVersion, onAstReady, signal,
+    articleId, courseId, courseTitle, publishVersion, onPhaseChange, signal,
   }: {
     articleId: string;
     courseId: string | null;
     courseTitle: string | null;
     publishVersion: number | null;
-    onAstReady?: (ast: ArticleAST) => void;
+    onPhaseChange?: (phase: 'checking_cache' | 'fetching_descriptor' | 'downloading_assets' | 'verifying') => void;
     signal?: AbortSignal;
   }): Promise<ActiveArticleBundle> => {
     if (publishVersion == null || !Number.isSafeInteger(publishVersion) || publishVersion < 1) {
@@ -238,6 +238,7 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
     };
     verifyScope();
 
+    onPhaseChange?.('checking_cache');
     const cached = temporaryCache?.key === key ? temporaryCache.entry : await readArticleCache(key);
     verifyScope();
     if (cached) {
@@ -253,14 +254,9 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
       }
     }
 
+    // Cache miss: go straight to signed package descriptor -> parallel OSS download (no redundant /ast round-trip).
+    onPhaseChange?.('fetching_descriptor');
     const path = `/api/articles/${encodeURIComponent(articleId)}`;
-    const ast = await api.request<Record<string, unknown>>(`${path}/ast`, { signal });
-    verifyScope();
-    if (Number(ast.publishVersion) !== publishVersion) {
-      throw new Error('教案发布版本已变化，请刷新课程目录后重新打开文章。');
-    }
-    onAstReady?.(readArticleAst(ast.ast ?? ast.articleAst ?? ast.article_ast ?? ast, articleId));
-
     const descriptor = await api.request<{
       articleId?: string;
       publishVersion?: number;
@@ -281,11 +277,13 @@ export function createStudentCatalogService(api: EatApiClient = defaultApiClient
       throw new Error('Backend 返回的教案包或音轨签名信息不完整。');
     }
 
+    onPhaseChange?.('downloading_assets');
     const [packageBytes, audioBytes] = await Promise.all([
       downloadPackage(resolveResourceUrl(packageUrl, scope.baseUrl), packageSha256, signal),
       fetchOssBytes(resolveResourceUrl(audioUrl, scope.baseUrl), signal),
     ]);
     verifyScope();
+    onPhaseChange?.('verifying');
     const bundle = toArticleBundle(packageBytes, scope, audioSha256, course);
     if (await computeSha256Hex(audioBytes) !== audioSha256) {
       throw new Error('原声音轨 SHA-256 校验失败，请重试。');
