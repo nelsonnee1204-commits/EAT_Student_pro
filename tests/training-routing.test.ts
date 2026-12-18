@@ -46,14 +46,14 @@ test('filterSingleChoiceItems filters accurately by grade J9 and H3', () => {
 
 test('filterClozePassages filters accurately by grade and genre', () => {
   const all = trainingRepository.getClozePassages();
-  assert.equal(filterClozePassages(all, 'all', 'all').length, 2);
+  assert.equal(filterClozePassages(all, 'all', 'all').length, 4);
 
   const narrative = filterClozePassages(all, 'all', 'narrative');
-  assert.equal(narrative.length, 1);
+  assert.equal(narrative.length, 2);
   assert.equal(narrative[0].id, 'ZK-NAR-0001');
 
   const expository = filterClozePassages(all, 'all', 'expository');
-  assert.equal(expository.length, 1);
+  assert.equal(expository.length, 2);
   assert.equal(expository[0].id, 'ZK-EXP-0001');
 
   assert.equal(filterClozePassages(all, 'H3', 'all').length, 0);

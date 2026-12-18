@@ -46,7 +46,7 @@ function withTempStore() {
 test('trainingStore seeds dual-genre passages and persists attempts idempotently', () => {
   const { dbFilePath, store, cleanup } = withTempStore();
   try {
-    assert.equal(store.getPassages().length, 2);
+    assert.equal(store.getPassages().length, 4);
     assert.equal(store.getSingleChoiceItems().length, 10);
     assert.ok(fs.existsSync(dbFilePath));
 

@@ -14,49 +14,159 @@
       "ref": "MVP 原型样题 A（文档2 & 样题一）"
     },
     "structureMap": [
-      { "label": "人物", "value": "我，初二，害怕当众说话" },
-      { "label": "事件", "value": "加入演讲社，第一次上台彻底失败" },
-      { "label": "转折", "value": "Ms. Li 没有嘲笑，指出害怕会因逃避而变大" },
-      { "label": "升华", "value": "半年后获奖，转而帮助别人" }
+      {
+        "label": "人物",
+        "value": "我，初二，害怕当众说话"
+      },
+      {
+        "label": "事件",
+        "value": "加入演讲社，第一次上台彻底失败"
+      },
+      {
+        "label": "转折",
+        "value": "Ms. Li 没有嘲笑，指出害怕会因逃避而变大"
+      },
+      {
+        "label": "升华",
+        "value": "半年后获奖，转而帮助别人"
+      }
     ],
     "targetWords": [
-      { "word": "run away from", "kind": "phrase", "zh": "逃避" },
-      { "word": "believe one's ears", "kind": "phrase", "zh": "不敢相信自己的耳朵" },
-      { "word": "not a shame", "kind": "rare-sense", "zh": "不是丢人的事" }
+      {
+        "word": "run away from",
+        "kind": "phrase",
+        "zh": "逃避"
+      },
+      {
+        "word": "believe one's ears",
+        "kind": "phrase",
+        "zh": "不敢相信自己的耳朵"
+      },
+      {
+        "word": "not a shame",
+        "kind": "rare-sense",
+        "zh": "不是丢人的事"
+      }
     ],
     "sentences": [
-      { "no": 1, "paragraphNo": 1, "text": "When I was in Grade 8, I was afraid of speaking in public." },
-      { "no": 2, "paragraphNo": 1, "text": "Every time the teacher asked me a question, my face turned red and my voice {{1}}." },
-      { "no": 3, "paragraphNo": 1, "text": "I wanted to change, so I joined the school speech club." },
-      { "no": 4, "paragraphNo": 2, "text": "The first meeting was a disaster." },
-      { "no": 5, "paragraphNo": 2, "text": "I stood in front of ten students and forgot every word." },
-      { "no": 6, "paragraphNo": 2, "text": "I felt so {{2}} that I almost gave up." },
-      { "no": 7, "paragraphNo": 2, "text": "But our club teacher, Ms. Li, didn't laugh at me." },
-      { "no": 8, "paragraphNo": 2, "text": "She said, \"Nobody is born {{3}}." },
-      { "no": 9, "paragraphNo": 2, "text": "Fear only grows when you run away from it.\"" },
-      { "no": 10, "paragraphNo": 3, "text": "From then on, I practised for thirty minutes every day, {{4}} in front of a mirror." },
-      { "no": 11, "paragraphNo": 3, "text": "I recorded my voice and listened to it again and again." },
-      { "no": 12, "paragraphNo": 3, "text": "Slowly, I learned to control my {{5}} and to look at my listeners." },
-      { "no": 13, "paragraphNo": 4, "text": "Half a year later, I {{6}} the school speech competition." },
-      { "no": 14, "paragraphNo": 4, "text": "When my name was announced as the winner, I could hardly believe my {{7}}." },
-      { "no": 15, "paragraphNo": 4, "text": "Ms. Li smiled and said, \"See? You didn't lose to the audience." },
-      { "no": 16, "paragraphNo": 4, "text": "You only had to {{8}} your own fear.\"" },
-      { "no": 17, "paragraphNo": 5, "text": "Now I often {{9}} others with their speeches." },
-      { "no": 18, "paragraphNo": 5, "text": "I always tell them the same thing: being nervous is not a shame; it is simply a {{10}} that you care." }
+      {
+        "no": 1,
+        "paragraphNo": 1,
+        "text": "When I was in Grade 8, I was afraid of speaking in public."
+      },
+      {
+        "no": 2,
+        "paragraphNo": 1,
+        "text": "Every time the teacher asked me a question, my face turned red and my voice {{1}}."
+      },
+      {
+        "no": 3,
+        "paragraphNo": 1,
+        "text": "I wanted to change, so I joined the school speech club."
+      },
+      {
+        "no": 4,
+        "paragraphNo": 2,
+        "text": "The first meeting was a disaster."
+      },
+      {
+        "no": 5,
+        "paragraphNo": 2,
+        "text": "I stood in front of ten students and forgot every word."
+      },
+      {
+        "no": 6,
+        "paragraphNo": 2,
+        "text": "I felt so {{2}} that I almost gave up."
+      },
+      {
+        "no": 7,
+        "paragraphNo": 2,
+        "text": "But our club teacher, Ms. Li, didn't laugh at me."
+      },
+      {
+        "no": 8,
+        "paragraphNo": 2,
+        "text": "She said, \"Nobody is born {{3}}."
+      },
+      {
+        "no": 9,
+        "paragraphNo": 2,
+        "text": "Fear only grows when you run away from it.\""
+      },
+      {
+        "no": 10,
+        "paragraphNo": 3,
+        "text": "From then on, I practised for thirty minutes every day, {{4}} in front of a mirror."
+      },
+      {
+        "no": 11,
+        "paragraphNo": 3,
+        "text": "I recorded my voice and listened to it again and again."
+      },
+      {
+        "no": 12,
+        "paragraphNo": 3,
+        "text": "Slowly, I learned to control my {{5}} and to look at my listeners."
+      },
+      {
+        "no": 13,
+        "paragraphNo": 4,
+        "text": "Half a year later, I {{6}} the school speech competition."
+      },
+      {
+        "no": 14,
+        "paragraphNo": 4,
+        "text": "When my name was announced as the winner, I could hardly believe my {{7}}."
+      },
+      {
+        "no": 15,
+        "paragraphNo": 4,
+        "text": "Ms. Li smiled and said, \"See? You didn't lose to the audience."
+      },
+      {
+        "no": 16,
+        "paragraphNo": 4,
+        "text": "You only had to {{8}} your own fear.\""
+      },
+      {
+        "no": 17,
+        "paragraphNo": 5,
+        "text": "Now I often {{9}} others with their speeches."
+      },
+      {
+        "no": 18,
+        "paragraphNo": 5,
+        "text": "I always tell them the same thing: being nervous is not a shame; it is simply a {{10}} that you care."
+      }
     ],
     "blanks": [
       {
         "no": 1,
         "sentenceNo": 2,
-        "options": ["rose", "shook", "dropped", "disappeared"],
+        "options": [
+          "rose",
+          "shook",
+          "dropped",
+          "disappeared"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C7",
         "knowledgePoint": null,
         "evidenceSentence": 2,
         "evidenceScope": "same",
-        "distractors": ["D1", null, "D1", "D1"],
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
         "difficulty": 2,
         "explain": {
           "clue": "and 连接两个并列谓语：face turned red 与 voice ____ 是同一次紧张的两个表现。",
@@ -73,15 +183,29 @@
       {
         "no": 2,
         "sentenceNo": 6,
-        "options": ["proud", "bored", "embarrassed", "relaxed"],
+        "options": [
+          "proud",
+          "bored",
+          "embarrassed",
+          "relaxed"
+        ],
         "correctIndex": 2,
-        "knowledge": ["K1.3"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C4",
         "knowledgePoint": null,
         "evidenceSentence": 5,
         "evidenceScope": "prev",
-        "distractors": ["D3", "D6", null, "D3"],
+        "distractors": [
+          "D3",
+          "D6",
+          null,
+          "D3"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "上一句是原因：站在十个同学面前把每个词都忘光了。本句是它造成的结果。",
@@ -98,15 +222,29 @@
       {
         "no": 3,
         "sentenceNo": 8,
-        "options": ["brave", "clever", "polite", "honest"],
+        "options": [
+          "brave",
+          "clever",
+          "polite",
+          "honest"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K1.3"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C3",
         "knowledgePoint": null,
         "evidenceSentence": 9,
         "evidenceScope": "next",
-        "distractors": [null, "D1", "D1", "D1"],
+        "distractors": [
+          null,
+          "D1",
+          "D1",
+          "D1"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "下一句说「害怕只会因为你逃避而变大」，与本空构成正反对照。",
@@ -123,15 +261,29 @@
       {
         "no": 4,
         "sentenceNo": 10,
-        "options": ["usually", "simply", "even", "hardly"],
+        "options": [
+          "usually",
+          "simply",
+          "even",
+          "hardly"
+        ],
         "correctIndex": 2,
-        "knowledge": ["K1.4"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.4"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C7",
         "knowledgePoint": null,
         "evidenceSentence": 10,
         "evidenceScope": "same",
-        "distractors": ["D1", "D1", null, "D3"],
+        "distractors": [
+          "D1",
+          "D1",
+          null,
+          "D3"
+        ],
         "difficulty": 4,
         "explain": {
           "clue": "前半句「每天练三十分钟」已是常规付出，后半句「对着镜子」是更进一步的强调。",
@@ -148,15 +300,29 @@
       {
         "no": 5,
         "sentenceNo": 12,
-        "options": ["sadness", "nervousness", "curiosity", "kindness"],
+        "options": [
+          "sadness",
+          "nervousness",
+          "curiosity",
+          "kindness"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K1.2"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.2"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C1",
         "knowledgePoint": null,
         "evidenceSentence": 18,
         "evidenceScope": "far",
-        "distractors": ["D1", null, "D1", "D1"],
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
         "difficulty": 4,
         "explain": {
           "clue": "末段出现原词 nervous（being nervous is not a shame），与本空 nervousness 同源复现。",
@@ -173,15 +339,29 @@
       {
         "no": 6,
         "sentenceNo": 13,
-        "options": ["missed", "watched", "entered", "judged"],
+        "options": [
+          "missed",
+          "watched",
+          "entered",
+          "judged"
+        ],
         "correctIndex": 2,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C4",
         "knowledgePoint": null,
         "evidenceSentence": 14,
         "evidenceScope": "next",
-        "distractors": ["D3", "D3", null, "D6"],
+        "distractors": [
+          "D3",
+          "D3",
+          null,
+          "D6"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "下一句「我的名字被宣布为冠军」是结果，说明这场比赛的参与者就是我。",
@@ -198,15 +378,29 @@
       {
         "no": 7,
         "sentenceNo": 14,
-        "options": ["ears", "eyes", "hands", "legs"],
+        "options": [
+          "ears",
+          "eyes",
+          "hands",
+          "legs"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K2.3"],
-        "ability": ["A4"],
+        "knowledge": [
+          "K2.3"
+        ],
+        "ability": [
+          "A4"
+        ],
         "clueType": "L",
         "knowledgePoint": "believe one's ears 不敢相信自己的耳朵（听到好消息时用）",
         "evidenceSentence": null,
         "evidenceScope": null,
-        "distractors": [null, "D1", "D1", "D1"],
+        "distractors": [
+          null,
+          "D1",
+          "D1",
+          "D1"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "这是固定搭配，不靠上下文推断：could hardly believe my ears。",
@@ -223,15 +417,29 @@
       {
         "no": 8,
         "sentenceNo": 16,
-        "options": ["beat", "blame", "believe", "hide"],
+        "options": [
+          "beat",
+          "blame",
+          "believe",
+          "hide"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C3",
         "knowledgePoint": null,
         "evidenceSentence": 15,
         "evidenceScope": "prev",
-        "distractors": [null, "D3", "D1", "D3"],
+        "distractors": [
+          null,
+          "D3",
+          "D1",
+          "D3"
+        ],
         "difficulty": 4,
         "explain": {
           "clue": "上一句「你没有输给听众」是反向铺垫：真正要对付的不是别人，是自己心里的恐惧。",
@@ -248,15 +456,29 @@
       {
         "no": 9,
         "sentenceNo": 17,
-        "options": ["compare", "help", "trouble", "replace"],
+        "options": [
+          "compare",
+          "help",
+          "trouble",
+          "replace"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C7",
         "knowledgePoint": null,
         "evidenceSentence": 7,
         "evidenceScope": "far",
-        "distractors": ["D1", null, "D3", "D1"],
+        "distractors": [
+          "D1",
+          null,
+          "D3",
+          "D1"
+        ],
         "difficulty": 2,
         "explain": {
           "clue": "结构对照：过去 Ms. Li 帮我（didn't laugh at me），现在轮到我帮别人。",
@@ -273,15 +495,29 @@
       {
         "no": 10,
         "sentenceNo": 18,
-        "options": ["sign", "rule", "gift", "mistake"],
+        "options": [
+          "sign",
+          "rule",
+          "gift",
+          "mistake"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K1.2"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.2"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C3",
         "knowledgePoint": null,
         "evidenceSentence": 18,
         "evidenceScope": "same",
-        "distractors": [null, "D1", "D1", "D3"],
+        "distractors": [
+          null,
+          "D1",
+          "D1",
+          "D3"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "同句内 not a shame 与 it is simply a ____ 构成「否定—肯定」对照。",
@@ -312,43 +548,129 @@
       "ref": "MVP 原型样题 B（文档3 样题二）"
     },
     "structureMap": [
-      { "label": "现象", "value": "读完一页书却什么都没记住，并非大脑笨" },
-      { "label": "原因一", "value": "翻页太快，大脑来不及储存信息" },
-      { "label": "原因二", "value": "环境嘈杂，研究证明安静房间记忆量多得多" },
-      { "label": "方法结论", "value": "读完合书用自己的话复述 1 分钟，能带来大改变" }
+      {
+        "label": "现象",
+        "value": "读完一页书却什么都没记住，并非大脑笨"
+      },
+      {
+        "label": "原因一",
+        "value": "翻页太快，大脑来不及储存信息"
+      },
+      {
+        "label": "原因二",
+        "value": "环境嘈杂，研究证明安静房间记忆量多得多"
+      },
+      {
+        "label": "方法结论",
+        "value": "读完合书用自己的话复述 1 分钟，能带来大改变"
+      }
     ],
     "targetWords": [
-      { "word": "focus on", "kind": "phrase", "zh": "集中注意力于……" },
-      { "word": "make a big difference", "kind": "phrase", "zh": "产生巨大影响 / 发挥大作用" },
-      { "word": "in your own words", "kind": "phrase", "zh": "用你自己的话" }
+      {
+        "word": "focus on",
+        "kind": "phrase",
+        "zh": "集中注意力于……"
+      },
+      {
+        "word": "make a big difference",
+        "kind": "phrase",
+        "zh": "产生巨大影响 / 发挥大作用"
+      },
+      {
+        "word": "in your own words",
+        "kind": "phrase",
+        "zh": "用你自己的话"
+      }
     ],
     "sentences": [
-      { "no": 1, "paragraphNo": 1, "text": "Have you ever read a page of a book and then {{1}} nothing about it?" },
-      { "no": 2, "paragraphNo": 1, "text": "Many students have this experience." },
-      { "no": 3, "paragraphNo": 1, "text": "Scientists say it is not because our brains are {{2}}." },
-      { "no": 4, "paragraphNo": 1, "text": "In fact, forgetting is a normal part of learning." },
-      { "no": 5, "paragraphNo": 2, "text": "When we read, our eyes move fast, but our brain needs time to {{3}} the information." },
-      { "no": 6, "paragraphNo": 2, "text": "If we keep turning pages without stopping, the brain has no time to store anything." },
-      { "no": 7, "paragraphNo": 2, "text": "That is {{4}} reading slowly and then thinking about the main idea works better." },
-      { "no": 8, "paragraphNo": 3, "text": "Another {{5}} is that we often read in a noisy place." },
-      { "no": 9, "paragraphNo": 3, "text": "Noise makes it hard for the brain to {{6}} on one thing." },
-      { "no": 10, "paragraphNo": 3, "text": "A study of 200 students showed that those who studied in a quiet room remembered {{7}} more than those who studied with music playing." },
-      { "no": 11, "paragraphNo": 4, "text": "So next time you study, try this: read a short part, close the book, and {{8}} what you have just read in your own words." },
-      { "no": 12, "paragraphNo": 4, "text": "This small step {{9}} only one minute, but it can make a big {{10}}." }
+      {
+        "no": 1,
+        "paragraphNo": 1,
+        "text": "Have you ever read a page of a book and then {{1}} nothing about it?"
+      },
+      {
+        "no": 2,
+        "paragraphNo": 1,
+        "text": "Many students have this experience."
+      },
+      {
+        "no": 3,
+        "paragraphNo": 1,
+        "text": "Scientists say it is not because our brains are {{2}}."
+      },
+      {
+        "no": 4,
+        "paragraphNo": 1,
+        "text": "In fact, forgetting is a normal part of learning."
+      },
+      {
+        "no": 5,
+        "paragraphNo": 2,
+        "text": "When we read, our eyes move fast, but our brain needs time to {{3}} the information."
+      },
+      {
+        "no": 6,
+        "paragraphNo": 2,
+        "text": "If we keep turning pages without stopping, the brain has no time to store anything."
+      },
+      {
+        "no": 7,
+        "paragraphNo": 2,
+        "text": "That is {{4}} reading slowly and then thinking about the main idea works better."
+      },
+      {
+        "no": 8,
+        "paragraphNo": 3,
+        "text": "Another {{5}} is that we often read in a noisy place."
+      },
+      {
+        "no": 9,
+        "paragraphNo": 3,
+        "text": "Noise makes it hard for the brain to {{6}} on one thing."
+      },
+      {
+        "no": 10,
+        "paragraphNo": 3,
+        "text": "A study of 200 students showed that those who studied in a quiet room remembered {{7}} more than those who studied with music playing."
+      },
+      {
+        "no": 11,
+        "paragraphNo": 4,
+        "text": "So next time you study, try this: read a short part, close the book, and {{8}} what you have just read in your own words."
+      },
+      {
+        "no": 12,
+        "paragraphNo": 4,
+        "text": "This small step {{9}} only one minute, but it can make a big {{10}}."
+      }
     ],
     "blanks": [
       {
         "no": 1,
         "sentenceNo": 1,
-        "options": ["remember", "forget", "explain", "repeat"],
+        "options": [
+          "remember",
+          "forget",
+          "explain",
+          "repeat"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C2",
         "knowledgePoint": null,
         "evidenceSentence": 4,
         "evidenceScope": "far",
-        "distractors": [null, "D3", "D6", "D1"],
+        "distractors": [
+          null,
+          "D3",
+          "D6",
+          "D1"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "第 4 句点明现象核心是 forgetting（遗忘），与本句「nothing about it（一点也不……）」构成同义转换。",
@@ -365,15 +687,29 @@
       {
         "no": 2,
         "sentenceNo": 3,
-        "options": ["slow", "small", "weak", "busy"],
+        "options": [
+          "slow",
+          "small",
+          "weak",
+          "busy"
+        ],
         "correctIndex": 2,
-        "knowledge": ["K1.3"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C3",
         "knowledgePoint": null,
         "evidenceSentence": 4,
         "evidenceScope": "next",
-        "distractors": ["D1", "D1", null, "D6"],
+        "distractors": [
+          "D1",
+          "D1",
+          null,
+          "D6"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "第 3 句否定原因（not because ...），第 4 句用 In fact 正面澄清「遗忘是学习的正常部分」，构成反义澄清。",
@@ -390,15 +726,29 @@
       {
         "no": 3,
         "sentenceNo": 5,
-        "options": ["copy", "store", "change", "hide"],
+        "options": [
+          "copy",
+          "store",
+          "change",
+          "hide"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C1",
         "knowledgePoint": null,
         "evidenceSentence": 6,
         "evidenceScope": "next",
-        "distractors": ["D1", null, "D1", "D6"],
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D6"
+        ],
         "difficulty": 2,
         "explain": {
           "clue": "紧邻下一句出现原词复现：the brain has no time to store anything。",
@@ -415,15 +765,29 @@
       {
         "no": 4,
         "sentenceNo": 7,
-        "options": ["why", "when", "where", "whether"],
+        "options": [
+          "why",
+          "when",
+          "where",
+          "whether"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K4.2"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K4.2"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C4",
         "knowledgePoint": null,
         "evidenceSentence": 6,
         "evidenceScope": "prev",
-        "distractors": [null, "D4", "D4", "D3"],
+        "distractors": [
+          null,
+          "D4",
+          "D4",
+          "D3"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "上一句解释原因（不停翻页导致大脑没时间储存），本句用 That is ____ 引出结论。",
@@ -440,15 +804,29 @@
       {
         "no": 5,
         "sentenceNo": 8,
-        "options": ["reason", "result", "rule", "example"],
+        "options": [
+          "reason",
+          "result",
+          "rule",
+          "example"
+        ],
         "correctIndex": 0,
-        "knowledge": ["K1.2"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.2"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C4",
         "knowledgePoint": null,
         "evidenceSentence": 3,
         "evidenceScope": "far",
-        "distractors": [null, "D3", "D1", "D1"],
+        "distractors": [
+          null,
+          "D3",
+          "D1",
+          "D1"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "第一段第 3 句点出“记住难的原因（because）”，第二段讲第一个原因（翻页快），本段以 Another ____ 并列引出第二个原因。",
@@ -465,15 +843,29 @@
       {
         "no": 6,
         "sentenceNo": 9,
-        "options": ["depend", "focus", "call", "spend"],
+        "options": [
+          "depend",
+          "focus",
+          "call",
+          "spend"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K2.1"],
-        "ability": ["A4"],
+        "knowledge": [
+          "K2.1"
+        ],
+        "ability": [
+          "A4"
+        ],
         "clueType": "L",
         "knowledgePoint": "focus on 集中注意力于……（固定动词短语）",
         "evidenceSentence": null,
         "evidenceScope": null,
-        "distractors": ["D3", null, "D1", "D3"],
+        "distractors": [
+          "D3",
+          null,
+          "D1",
+          "D3"
+        ],
         "difficulty": 2,
         "explain": {
           "clue": "本题为固定搭配与句意双重约束：____ on one thing，表示大脑在噪音中集中注意。",
@@ -490,15 +882,29 @@
       {
         "no": 7,
         "sentenceNo": 10,
-        "options": ["less", "harder", "much", "earlier"],
+        "options": [
+          "less",
+          "harder",
+          "much",
+          "earlier"
+        ],
         "correctIndex": 2,
-        "knowledge": ["K3.6"],
-        "ability": ["A4"],
+        "knowledge": [
+          "K3.6"
+        ],
+        "ability": [
+          "A4"
+        ],
         "clueType": "L",
         "knowledgePoint": "much + 比较级（much more 修饰比较级，表示“……得多”）",
         "evidenceSentence": null,
         "evidenceScope": null,
-        "distractors": ["D3", "D1", null, "D1"],
+        "distractors": [
+          "D3",
+          "D1",
+          null,
+          "D1"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "纯形式语法约束：空后紧接比较级 more，需要填入能修饰比较级的程度副词。",
@@ -515,15 +921,29 @@
       {
         "no": 8,
         "sentenceNo": 11,
-        "options": ["write", "forget", "retell", "copy"],
+        "options": [
+          "write",
+          "forget",
+          "retell",
+          "copy"
+        ],
         "correctIndex": 2,
-        "knowledge": ["K1.1"],
-        "ability": ["A2"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
         "clueType": "C5",
         "knowledgePoint": null,
         "evidenceSentence": 11,
         "evidenceScope": "same",
-        "distractors": ["D1", "D3", null, "D3"],
+        "distractors": [
+          "D1",
+          "D3",
+          null,
+          "D3"
+        ],
         "difficulty": 3,
         "explain": {
           "clue": "同句内冒号后具体列出操作步骤，且末尾限定了方式状语 in your own words（用自己的话）。",
@@ -540,15 +960,29 @@
       {
         "no": 9,
         "sentenceNo": 12,
-        "options": ["costs", "takes", "pays", "spends"],
+        "options": [
+          "costs",
+          "takes",
+          "pays",
+          "spends"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K1.1"],
-        "ability": ["A4"],
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A4"
+        ],
         "clueType": "L",
         "knowledgePoint": "sth takes + 时间（某事花费多长时间；区别主语为人时的 spend/pay）",
         "evidenceSentence": null,
         "evidenceScope": null,
-        "distractors": ["D1", null, "D1", "D1"],
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
         "difficulty": 2,
         "explain": {
           "clue": "固定句法搭配：主语是物（This small step），宾语是时间（only one minute）。",
@@ -565,15 +999,29 @@
       {
         "no": 10,
         "sentenceNo": 12,
-        "options": ["mistake", "difference", "decision", "problem"],
+        "options": [
+          "mistake",
+          "difference",
+          "decision",
+          "problem"
+        ],
         "correctIndex": 1,
-        "knowledge": ["K2.3"],
-        "ability": ["A4"],
+        "knowledge": [
+          "K2.3"
+        ],
+        "ability": [
+          "A4"
+        ],
         "clueType": "L",
         "knowledgePoint": "make a big difference 产生很大影响 / 发挥重要作用（固定习语）",
         "evidenceSentence": null,
         "evidenceScope": null,
-        "distractors": ["D3", null, "D1", "D3"],
+        "distractors": [
+          "D3",
+          null,
+          "D1",
+          "D3"
+        ],
         "difficulty": 2,
         "explain": {
           "clue": "固定习语搭配：make a big ____，前文用 but 转折强调“只需一分钟的小动作却能带来大作用”。",
@@ -584,6 +1032,1069 @@
             "problem": "cause a problem 才表负面问题，与语境相反。"
           },
           "transfer": "看到 make a (big) ____ 表达积极影响时，直接检验 difference 是否通顺。"
+        },
+        "qaFlag": "ok"
+      }
+    ]
+  },
+  {
+    "id": "ZK-NAR-0002",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "genre": "narrative",
+    "topic": "成长·面对挫败与重拾匠心",
+    "title": "The Unfinished Violin",
+    "wordCount": 248,
+    "difficulty": 4,
+    "audioUrl": null,
+    "source": {
+      "type": "original",
+      "ref": "北京中考高难档完形样题（B2 · 记叙文）"
+    },
+    "structureMap": [
+      {
+        "label": "起因",
+        "value": "林然历时三月手工制作小提琴参赛，却遭评委直言「音色平淡」"
+      },
+      {
+        "label": "低谷",
+        "value": "羞愧之下把未上漆的琴盒藏进阁楼，决意放弃木工"
+      },
+      {
+        "label": "转折",
+        "value": "帮外公修旧座钟时领悟：细微的耐心打磨决定真正的好作品"
+      },
+      {
+        "label": "升华",
+        "value": "重取小提琴静心修整，明白完美并非没有瑕疵而是不肯草率"
+      }
+    ],
+    "targetWords": [
+      {
+        "word": "flat",
+        "kind": "rare-sense",
+        "zh": "（声音）沉闷的；缺乏亮彩的"
+      },
+      {
+        "word": "hide away",
+        "kind": "phrase",
+        "zh": "藏起来；收起"
+      },
+      {
+        "word": "rush through",
+        "kind": "phrase",
+        "zh": "仓促完成"
+      },
+      {
+        "word": "patience",
+        "kind": "vocab",
+        "zh": "耐心"
+      }
+    ],
+    "sentences": [
+      {
+        "no": 1,
+        "paragraphNo": 1,
+        "text": "For three months, Lin Ran spent every weekend carving a wooden violin for the city youth craft show."
+      },
+      {
+        "no": 2,
+        "paragraphNo": 1,
+        "text": "He was so proud of its smooth shape that he {{1}} to win at least a silver medal."
+      },
+      {
+        "no": 3,
+        "paragraphNo": 1,
+        "text": "However, when the head judge drew the bow across the strings, the sound came out dull and flat."
+      },
+      {
+        "no": 4,
+        "paragraphNo": 1,
+        "text": "\"The wood inside is still too thick,\" the judge said gently, \"You {{2}} the final steps.\""
+      },
+      {
+        "no": 5,
+        "paragraphNo": 2,
+        "text": "Lin Ran's ears burned with embarrassment."
+      },
+      {
+        "no": 6,
+        "paragraphNo": 2,
+        "text": "That evening, he locked the unfinished violin in a dusty box and {{3}} it at the back of the attic."
+      },
+      {
+        "no": 7,
+        "paragraphNo": 2,
+        "text": "For weeks, he refused to touch a single tool, convincing himself that he had no real {{4}} for craftwork."
+      },
+      {
+        "no": 8,
+        "paragraphNo": 3,
+        "text": "One rainy Sunday, his grandfather asked for help repairing a sixty-year-old wall clock."
+      },
+      {
+        "no": 9,
+        "paragraphNo": 3,
+        "text": "For almost two hours, the old man did nothing but test one tiny metal wheel over and over again."
+      },
+      {
+        "no": 10,
+        "paragraphNo": 3,
+        "text": "\"Why spend so long on a piece nobody can even {{5}}?\" Lin Ran asked impatiently."
+      },
+      {
+        "no": 11,
+        "paragraphNo": 3,
+        "text": "Grandfather smiled and held the wheel up to the lamp."
+      },
+      {
+        "no": 12,
+        "paragraphNo": 3,
+        "text": "\"Because the clock knows,\" he replied. \"True quality is hidden in the places people rarely {{6}}.\""
+      },
+      {
+        "no": 13,
+        "paragraphNo": 4,
+        "text": "Those quiet words hit Lin Ran harder than the judge's comment had."
+      },
+      {
+        "no": 14,
+        "paragraphNo": 4,
+        "text": "He suddenly realized he had cared more about the {{7}} of his violin than the voice inside it."
+      },
+      {
+        "no": 15,
+        "paragraphNo": 4,
+        "text": "That night, he climbed back up to the attic and brought the dusty box downstairs."
+      },
+      {
+        "no": 16,
+        "paragraphNo": 4,
+        "text": "Working slowly by the desk lamp, he thinned the inner wood millimeter by millimeter until the tone grew {{8}} and clear."
+      },
+      {
+        "no": 17,
+        "paragraphNo": 5,
+        "text": "He had already missed the contest deadline, yet he did not feel {{9}} at all."
+      },
+      {
+        "no": 18,
+        "paragraphNo": 5,
+        "text": "As the first bright note filled the room, he understood that real skill is not about how fast you finish, but how {{10}} you refuse to stop improving."
+      }
+    ],
+    "blanks": [
+      {
+        "no": 1,
+        "sentenceNo": 2,
+        "options": [
+          "expected",
+          "refused",
+          "failed",
+          "pretended"
+        ],
+        "correctIndex": 0,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 2,
+        "evidenceScope": "same",
+        "distractors": [
+          null,
+          "D3",
+          "D3",
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "so proud of its smooth shape that... 构成因果链，因极度自豪而产生对获奖的期待。",
+          "whyCorrect": "expected to win 意为「期待/指望赢得」，与前文「非常自豪」顺承，且与第 3 句 However 形成强烈反差。",
+          "whyWrong": {
+            "refused": "拒绝获奖与「非常自豪」方向相反。",
+            "failed": "若此处已说失败，第 3 句的 However 转折便失去逻辑支点。",
+            "pretended": "假装要获奖不符合语境。"
+          },
+          "transfer": "看到 so...that... 后接 However 转折，先由前面情绪定顺向期待，再由后文验证反差。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 2,
+        "sentenceNo": 4,
+        "options": [
+          "repeated",
+          "rushed",
+          "recorded",
+          "repaired"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A3"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 16,
+        "evidenceScope": "far",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "前句说「内部木板仍然太厚」，后文第 16 句呼应「Working slowly... thinned the inner wood」且第 18 句点题「not about how fast you finish」，说明最后步骤太仓促。",
+          "whyCorrect": "rushed the final steps 意为「仓促赶完了最后几步」，精准呼应木板未削薄及结尾主旨。",
+          "whyWrong": {
+            "repeated": "重复最后步骤不会导致木板仍过厚。",
+            "recorded": "记录步骤与音色沉闷无关。",
+            "repaired": "制作新琴不存在修理最后步骤。"
+          },
+          "transfer": "北京中考高难记叙文常在结尾呼应开头伏笔，动词不确定时要向后跨段找复现线索。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 3,
+        "sentenceNo": 6,
+        "options": [
+          "displayed",
+          "repaired",
+          "hid",
+          "delivered"
+        ],
+        "correctIndex": 2,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 5,
+        "evidenceScope": "prev",
+        "distractors": [
+          "D3",
+          "D1",
+          null,
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "上句说「羞愧得耳朵发烫」，本句「锁进积灰的盒子」「放到阁楼最深处」，动作必然是藏起来。",
+          "whyCorrect": "hid it at the back of the attic（藏在阁楼深处）与羞愧锁箱的动作链完全一致。",
+          "whyWrong": {
+            "displayed": "展示与羞愧锁箱方向相反。",
+            "repaired": "第 7 句明确说他数周拒绝碰工具，此时并未修整。",
+            "delivered": "递送不符合阁楼场景。"
+          },
+          "transfer": "连续动作链（locked... and ____）必须保持情绪与意图同向。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 4,
+        "sentenceNo": 7,
+        "options": [
+          "excuse",
+          "talent",
+          "promise",
+          "memory"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.2"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 7,
+        "evidenceScope": "same",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "因比赛受挫而拒绝再碰工具，自我说服「在手工方面没有真正的____」。",
+          "whyCorrect": "have no real talent for craftwork（没有手工天赋）是受挫后自我否定的典型表达。",
+          "whyWrong": {
+            "excuse": "没有借口与放弃工具逻辑不通。",
+            "promise": "没有承诺与 craftwork 搭配不当。",
+            "memory": "没有记忆偏离受挫语境。"
+          },
+          "transfer": "have a/no talent for sth 是中考高频名词搭配，常出现在受挫自我怀疑情节中。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 5,
+        "sentenceNo": 10,
+        "options": [
+          "see",
+          "buy",
+          "hear",
+          "break"
+        ],
+        "correctIndex": 0,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 12,
+        "evidenceScope": "far",
+        "distractors": [
+          null,
+          "D1",
+          "D2",
+          "D1"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "第 12 句外公回答「真正的品质藏在人们很少____的地方」，且钟表内部齿轮是看不见的，构成直接问答复现。",
+          "whyCorrect": "a piece nobody can even see（一个连看都看不见的零件）精准引出下句「隐藏的品质」。",
+          "whyWrong": {
+            "buy": "买零件与修钟打磨无关。",
+            "hear": "干扰项强：小提琴虽与听有关，但此处指钟内小齿轮，下句 hidden 锁定视觉动词 see。",
+            "break": "没人会去弄坏与花两小时测试无关。"
+          },
+          "transfer": "对话一问一答中，问句的空格常由答句中的同义/反义词（如 hidden ↔ see）直接锁定。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 6,
+        "sentenceNo": 12,
+        "options": [
+          "check",
+          "trust",
+          "leave",
+          "forget"
+        ],
+        "correctIndex": 0,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A3"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 12,
+        "evidenceScope": "same",
+        "distractors": [
+          null,
+          "D1",
+          "D1",
+          "D3"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "hidden in the places people rarely ____（藏在人们很少____的地方），与前文钟表内部齿轮及小提琴内壁呼应。",
+          "whyCorrect": "rarely check 意为「很少去查看/检视」，精准对应肉眼不易见、外人不会专门检查的内部工艺。",
+          "whyWrong": {
+            "trust": "很少信任的地方语义不通。",
+            "leave": "很少离开的地方与 hidden 无关。",
+            "forget": "很少忘记与藏在暗处方向相反。"
+          },
+          "transfer": "哲理金句空要先回到具体物象（钟内齿轮、琴腔内壁），选最贴合动作的动词。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 7,
+        "sentenceNo": 14,
+        "options": [
+          "weight",
+          "price",
+          "appearance",
+          "history"
+        ],
+        "correctIndex": 2,
+        "knowledge": [
+          "K1.2"
+        ],
+        "ability": [
+          "A3"
+        ],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 2,
+        "evidenceScope": "far",
+        "distractors": [
+          "D1",
+          "D1",
+          null,
+          "D1"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "more about the ____ than the voice inside it 构成「外在 vs 内在」对照，远距呼应第 2 句 proud of its smooth shape（光滑外形）。",
+          "whyCorrect": "appearance（外观、外表）与 smooth shape 同义复现，并与 voice inside it 形成鲜明对比。",
+          "whyWrong": {
+            "weight": "前文未提重量，属无中生有。",
+            "price": "参赛作品未涉及价格。",
+            "history": "新制作的小提琴没有历史。"
+          },
+          "transfer": "more about A than B 结构必考反义/对照维度，优先回找开头铺垫的细节词。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 8,
+        "sentenceNo": 16,
+        "options": [
+          "heavy",
+          "warm",
+          "strange",
+          "quiet"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C7",
+        "knowledgePoint": null,
+        "evidenceSentence": 16,
+        "evidenceScope": "same",
+        "distractors": [
+          "D3",
+          null,
+          "D1",
+          "D2"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "____ and clear 为并列正向修饰音色（tone），且与第 3 句 dull and flat（沉闷平淡）形成前后对比。",
+          "whyCorrect": "warm and clear（温暖清亮）是形容乐器音色极佳的地道搭配，且与 dull 形成反差。",
+          "whyWrong": {
+            "heavy": "沉重的音色偏负向，与 clear 方向不符。",
+            "strange": "奇怪的音色为负向词。",
+            "quiet": "安静/微弱虽看似中性，但下句 bright note 说明音色饱满清亮而非微弱。"
+          },
+          "transfer": "形容声音/音色（tone/voice）的褒义词常考 warm / bright / clear，注意排除看似无害的 quiet。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 9,
+        "sentenceNo": 17,
+        "options": [
+          "regretful",
+          "curious",
+          "careful",
+          "confident"
+        ],
+        "correctIndex": 0,
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C2",
+        "knowledgePoint": null,
+        "evidenceSentence": 17,
+        "evidenceScope": "same",
+        "distractors": [
+          null,
+          "D1",
+          "D1",
+          "D3"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "missed the contest deadline, yet he did not feel ____ at all：错过了截止日期按常理会遗憾，yet 表让步转折，否定这种负面情绪。",
+          "whyCorrect": "did not feel regretful at all（一点也不觉得遗憾）与 missed the deadline + yet 逻辑严丝合缝。",
+          "whyWrong": {
+            "curious": "错过截止日期不会引发好奇，转折不成立。",
+            "careful": "小心翼翼不是错过截止日期后的情绪反应。",
+            "confident": "若填 confident，则变成「一点也不自信」，与收获成长的结尾相悖。"
+          },
+          "transfer": "看到 yet + not feel ____，先想前句坏消息本应引发的负面情绪词，再由 not 否定它。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 10,
+        "sentenceNo": 18,
+        "options": [
+          "loudly",
+          "patiently",
+          "secretly",
+          "easily"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.4"
+        ],
+        "ability": [
+          "A3"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 16,
+        "evidenceScope": "far",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D3"
+        ],
+        "difficulty": 5,
+        "explain": {
+          "clue": "结尾主旨句：not about how fast you finish, but how ____ you refuse to stop improving，对比 fast，呼应外公两小时打磨与第 16 句 Working slowly。",
+          "whyCorrect": "patiently（耐心地）与前文 impatiently（第 10 句）形成完整人物弧光对照，收束全篇匠心主题。",
+          "whyWrong": {
+            "loudly": "大声地与打磨技艺无关。",
+            "secretly": "秘密地偏离主旨，外公强调的是品质而非保密。",
+            "easily": "轻易地与 refuse to stop improving 持续精进相矛盾。"
+          },
+          "transfer": "末句升华副词题常与文中人物前期缺点（如 impatiently → patiently）构成成长闭环。"
+        },
+        "qaFlag": "ok"
+      }
+    ]
+  },
+  {
+    "id": "ZK-EXP-0002",
+    "grade": "J9",
+    "exam": "zhongkao",
+    "genre": "expository",
+    "topic": "心理与学习方法·为什么大脑总记着没做完的事",
+    "title": "Why We Remember Unfinished Tasks",
+    "wordCount": 244,
+    "difficulty": 4,
+    "audioUrl": null,
+    "source": {
+      "type": "original",
+      "ref": "北京中考高难档完形样题（B2 · 说明文）"
+    },
+    "structureMap": [
+      {
+        "label": "现象",
+        "value": "服务员能精准记住未结账的复杂订单，结完账却立刻忘记"
+      },
+      {
+        "label": "原理",
+        "value": "蔡格尼克效应：未完成任务会让大脑保持「提醒开启」状态"
+      },
+      {
+        "label": "利弊",
+        "value": "适度中断利于记忆，但未完成事项过多会占用注意力、引发焦虑"
+      },
+      {
+        "label": "策略",
+        "value": "写下具体行动计划即可让大脑「松绑」，安心专注当下任务"
+      }
+    ],
+    "targetWords": [
+      {
+        "word": "interrupt",
+        "kind": "vocab",
+        "zh": "打断；中断"
+      },
+      {
+        "word": "mental",
+        "kind": "vocab",
+        "zh": "心理的；脑力的"
+      },
+      {
+        "word": "specific",
+        "kind": "vocab",
+        "zh": "具体的；明确的"
+      },
+      {
+        "word": "in the background",
+        "kind": "phrase",
+        "zh": "在后台；暗中"
+      }
+    ],
+    "sentences": [
+      {
+        "no": 1,
+        "paragraphNo": 1,
+        "text": "In the 1920s, a psychologist named Bluma Zeigarnik noticed something curious at a busy restaurant."
+      },
+      {
+        "no": 2,
+        "paragraphNo": 1,
+        "text": "Waiters could remember long, complicated orders perfectly as long as the bills had not been {{1}}."
+      },
+      {
+        "no": 3,
+        "paragraphNo": 1,
+        "text": "Yet the moment a table settled its bill, the waiters almost completely {{2}} what those guests had eaten."
+      },
+      {
+        "no": 4,
+        "paragraphNo": 2,
+        "text": "To test this pattern, Zeigarnik asked volunteers to complete a series of simple tasks, such as solving puzzles."
+      },
+      {
+        "no": 5,
+        "paragraphNo": 2,
+        "text": "Half of the volunteers were {{3}} before they could finish, while the others were allowed to complete their work."
+      },
+      {
+        "no": 6,
+        "paragraphNo": 2,
+        "text": "Later, when asked to list the tasks, people recalled the unfinished ones nearly twice as {{4}} as the finished ones."
+      },
+      {
+        "no": 7,
+        "paragraphNo": 3,
+        "text": "Scientists call this the Zeigarnik Effect: an unfinished goal creates a gentle mental tension that keeps the task {{5}} in memory."
+      },
+      {
+        "no": 8,
+        "paragraphNo": 3,
+        "text": "Once the goal is achieved, the brain closes the file and frees up space for new information."
+      },
+      {
+        "no": 9,
+        "paragraphNo": 4,
+        "text": "This effect can be a double-edged sword for students."
+      },
+      {
+        "no": 10,
+        "paragraphNo": 4,
+        "text": "Taking a short break in the middle of a difficult study session can actually {{6}} recall later."
+      },
+      {
+        "no": 11,
+        "paragraphNo": 4,
+        "text": "However, carrying too many unfinished assignments in your head at once has the {{7}} result."
+      },
+      {
+        "no": 12,
+        "paragraphNo": 4,
+        "text": "Those open reminders keep running in the background, making it much harder to {{8}} on the task in front of you."
+      },
+      {
+        "no": 13,
+        "paragraphNo": 5,
+        "text": "Fortunately, researchers later discovered that you do not have to finish every task immediately to quiet your mind."
+      },
+      {
+        "no": 14,
+        "paragraphNo": 5,
+        "text": "Simply writing down a {{9}} plan—when, where, and how you will do it—tells the brain that the matter is under control."
+      },
+      {
+        "no": 15,
+        "paragraphNo": 5,
+        "text": "Once the plan is on paper, the mental noise fades, and you can finally give your full {{10}} to the present moment."
+      }
+    ],
+    "blanks": [
+      {
+        "no": 1,
+        "sentenceNo": 2,
+        "options": [
+          "printed",
+          "paid",
+          "counted",
+          "shared"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 3,
+        "evidenceScope": "next",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "下一句 settled its bill（结清账单）与本句 bills had not been ____ 构成同义对照复现。",
+          "whyCorrect": "bills had not been paid（账单尚未支付）精准对应后句 settled its bill。",
+          "whyWrong": {
+            "printed": "打印账单不等于完成结账。",
+            "counted": "数账单不是餐馆结账的标准表达。",
+            "shared": "分摊账单与后文「结完即忘」无逻辑对应。"
+          },
+          "transfer": "说明文首段举例子常采用「未做 A → 一旦做完 A」的正反句式，前后动词互为同义提示。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 2,
+        "sentenceNo": 3,
+        "options": [
+          "forgot",
+          "doubted",
+          "repeated",
+          "valued"
+        ],
+        "correctIndex": 0,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C2",
+        "knowledgePoint": null,
+        "evidenceSentence": 2,
+        "evidenceScope": "prev",
+        "distractors": [
+          null,
+          "D1",
+          "D1",
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "Yet 转折连接第 2 句 remember... perfectly 与本句 almost completely ____。",
+          "whyCorrect": "forgot 与前句 remember 构成直接反义对照。",
+          "whyWrong": {
+            "doubted": "怀疑客吃了什么不符合常理。",
+            "repeated": "重复与 Yet 转折矛盾。",
+            "valued": "珍视语义不通。"
+          },
+          "transfer": "Yet / However 连接的两句若副词程度极强（perfectly vs completely），动词往往是精准反义词。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 3,
+        "sentenceNo": 5,
+        "options": [
+          "praised",
+          "interrupted",
+          "trained",
+          "replaced"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 5,
+        "evidenceScope": "same",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "while 表两组对比：另一组「被允许完成工作」，这一组「在完成之前就被____」。",
+          "whyCorrect": "were interrupted before they could finish（还没做完就被打断）是实验设计的核心对照组。",
+          "whyWrong": {
+            "praised": "表扬不能导致任务未完成。",
+            "trained": "训练与 before they could finish 逻辑断裂。",
+            "replaced": "被替换不是心理学实验对任务的常规操作。"
+          },
+          "transfer": "实验类说明文中 while 两侧必是「实验组 vs 对照组」的精确动作反差。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 4,
+        "sentenceNo": 6,
+        "options": [
+          "slowly",
+          "easily",
+          "calmly",
+          "rarely"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.4"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 7,
+        "evidenceScope": "next",
+        "distractors": [
+          "D3",
+          null,
+          "D1",
+          "D3"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "回忆未完成任务的概率/容易度是已完成任务的近两倍，下句解释「未完成任务保持在记忆中」。",
+          "whyCorrect": "recalled... nearly twice as easily as（记住的容易程度几乎是两倍）符合实验结论。",
+          "whyWrong": {
+            "slowly": "更慢与结论方向相反。",
+            "calmly": "平静地与回忆效率无关。",
+            "rarely": "更少见与标题 Remember Unfinished Tasks 相反。"
+          },
+          "transfer": "实验结果句的副词必须与文章标题和下段原理方向完全一致。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 5,
+        "sentenceNo": 7,
+        "options": [
+          "active",
+          "silent",
+          "empty",
+          "private"
+        ],
+        "correctIndex": 0,
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A3"
+        ],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 8,
+        "evidenceScope": "next",
+        "distractors": [
+          null,
+          "D3",
+          "D1",
+          "D1"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "第 8 句说「目标一旦达成，大脑就关闭文件（closes the file）」，说明未达成前文件在记忆中处于「打开/活跃」状态。",
+          "whyCorrect": "keeps the task active in memory（让任务在记忆中保持活跃）与 closes the file 形成精准比喻对照。",
+          "whyWrong": {
+            "silent": "静默与后文 mental noise / open reminders 相反。",
+            "empty": "空白与 remembered 矛盾。",
+            "private": "私密与记忆机制无关。"
+          },
+          "transfer": "科普说明文常用电脑隐喻（active / open ↔ close the file / free up space），顺着隐喻链选词极准。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 6,
+        "sentenceNo": 10,
+        "options": [
+          "prevent",
+          "boost",
+          "measure",
+          "limit"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C3",
+        "knowledgePoint": null,
+        "evidenceSentence": 9,
+        "evidenceScope": "prev",
+        "distractors": [
+          "D3",
+          null,
+          "D1",
+          "D3"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "第 9 句总领「双刃剑（double-edged sword）」，第 11 句 However 转折讲弊端，因此第 10 句必讲正向好处。",
+          "whyCorrect": "boost recall（提升回忆效果）准确体现「双刃剑」的积极一面。",
+          "whyWrong": {
+            "prevent": "阻止回忆是负面作用，与下句 However 冲突。",
+            "measure": "测量回忆不符合休息的作用。",
+            "limit": "限制回忆偏负向，破坏双刃剑结构。"
+          },
+          "transfer": "看到 double-edged sword，立刻预判后文「一段正向 + However 一段负向」结构。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 7,
+        "sentenceNo": 11,
+        "options": [
+          "similar",
+          "opposite",
+          "natural",
+          "temporary"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C2",
+        "knowledgePoint": null,
+        "evidenceSentence": 10,
+        "evidenceScope": "prev",
+        "distractors": [
+          "D3",
+          null,
+          "D1",
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "However 转折承接第 10 句的正向效果，引出「同时挂念太多未完成作业会产生____结果」。",
+          "whyCorrect": "has the opposite result（产生相反的效果）精准衔接「利→弊」转折。",
+          "whyWrong": {
+            "similar": "相似的结果与 However 逻辑冲突。",
+            "natural": "自然的结果无法体现与前句的对比。",
+            "temporary": "暂时的结果偏离「双刃剑」对照轴。"
+          },
+          "transfer": "However 后接 has the ____ result/effect，高频锁定 opposite。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 8,
+        "sentenceNo": 12,
+        "options": [
+          "depend",
+          "comment",
+          "concentrate",
+          "agree"
+        ],
+        "correctIndex": 2,
+        "knowledge": [
+          "K2.1"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C4",
+        "knowledgePoint": null,
+        "evidenceSentence": 12,
+        "evidenceScope": "same",
+        "distractors": [
+          "D1",
+          "D1",
+          null,
+          "D1"
+        ],
+        "difficulty": 3,
+        "explain": {
+          "clue": "后台不断弹窗提醒的结果，是让你更难____眼前的任务，且空格后紧接介词 on。",
+          "whyCorrect": "concentrate on the task（专注于眼前的任务）语义与搭配双重合拍，并呼应末句 full attention。",
+          "whyWrong": {
+            "depend": "depend on（依赖）与后台干扰语境不符。",
+            "comment": "comment on（评论）语义偏离。",
+            "agree": "agree on（就……达成一致）语义不通。"
+          },
+          "transfer": "四个选项都能搭介词 on 时，放弃纯搭配直觉，用因果逻辑（后台干扰 → 难专注）一击锁定。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 9,
+        "sentenceNo": 14,
+        "options": [
+          "secret",
+          "specific",
+          "expensive",
+          "creative"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.3"
+        ],
+        "ability": [
+          "A3"
+        ],
+        "clueType": "C6",
+        "knowledgePoint": null,
+        "evidenceSentence": 14,
+        "evidenceScope": "same",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D2"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "破折号后解释说明「when, where, and how you will do it（何时、何地、如何做）」，是对空格形容词的直接定义。",
+          "whyCorrect": "a specific plan（具体的计划）精准概括破折号后的时间、地点与方式三要素。",
+          "whyWrong": {
+            "secret": "秘密计划与破折号内容无关。",
+            "expensive": "昂贵计划语义不通。",
+            "creative": "有创意的计划是强干扰项，但 when/where/how 强调的是明确具体而非创意。"
+          },
+          "transfer": "说明文中破折号（— ... —）是黄金解释线索，空格形容词必须能直接概括破折号里的内容。"
+        },
+        "qaFlag": "ok"
+      },
+      {
+        "no": 10,
+        "sentenceNo": 15,
+        "options": [
+          "permission",
+          "attention",
+          "courage",
+          "advantage"
+        ],
+        "correctIndex": 1,
+        "knowledge": [
+          "K1.2"
+        ],
+        "ability": [
+          "A2"
+        ],
+        "clueType": "C1",
+        "knowledgePoint": null,
+        "evidenceSentence": 12,
+        "evidenceScope": "far",
+        "distractors": [
+          "D1",
+          null,
+          "D1",
+          "D1"
+        ],
+        "difficulty": 4,
+        "explain": {
+          "clue": "大脑杂音消退后，你终于可以把全部____投入当下；远距呼应第 12 句「难以专注于眼前任务」。",
+          "whyCorrect": "give your full attention to the present moment（全神贯注于当下）收束「解除分心→恢复专注」全篇逻辑。",
+          "whyWrong": {
+            "permission": "给予许可语义不通。",
+            "courage": "给予勇气偏离心理学专注力主题。",
+            "advantage": "给予优势搭配与语义均不当。"
+          },
+          "transfer": "说明文末句解决方案的收益，必然精准回应前文提出的痛点（无法 concentrate → 恢复 full attention）。"
         },
         "qaFlag": "ok"
       }
