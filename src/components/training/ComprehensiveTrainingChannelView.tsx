@@ -6,7 +6,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import type { ClozePassage, SingleChoiceItem } from '../../contracts/backend/clozeSchema';
 import { trainingRepository } from '../../data/training/trainingRepository';
-import { trainingService } from '../../services/trainingService';
+import {
+  trainingService,
+  type ClozePassageWithProgress,
+  type SingleChoiceSetSummary,
+  type UserTrainingProfile,
+} from '../../services/trainingService';
 import type { ThemeStyle } from '../../types/article';
 import type { TrainingGradeFilter, TrainingModuleTab } from '../../types/console';
 import { themeMap } from '../../utils/themeConfig';
@@ -41,12 +46,12 @@ export const ComprehensiveTrainingChannelView: React.FC<
   const currentTheme = themeMap[theme];
   const [gradeFilter, setGradeFilter] = useState<TrainingGradeFilter>('all');
   const [workspacePanel, setWorkspacePanel] = useState<TrainingWorkspacePanel>('module');
-  const [passages, setPassages] = useState<ClozePassage[]>(() =>
-    trainingRepository.getClozePassages()
-  );
+  const [passages, setPassages] = useState<ClozePassageWithProgress[]>([]);
   const [singleChoiceItems, setSingleChoiceItems] = useState<SingleChoiceItem[]>(() =>
     trainingRepository.getSingleChoiceItems()
   );
+  const [singleChoiceSets, setSingleChoiceSets] = useState<SingleChoiceSetSummary[]>([]);
+  const [trainingProfile, setTrainingProfile] = useState<UserTrainingProfile | null>(null);
   const [statsVersion, setStatsVersion] = useState<number>(0);
   const [weakTopCount, setWeakTopCount] = useState<number>(0);
   const [srsSummaryCounts, setSrsSummaryCounts] = useState<{ due: number; active: number }>({
@@ -68,17 +73,21 @@ export const ComprehensiveTrainingChannelView: React.FC<
   useEffect(() => {
     let active = true;
     Promise.all([
-      trainingService.listClozePassages(),
+      trainingService.listClozePassages(undefined, authUid),
       trainingService.listSingleChoiceItems(),
-    ]).then(([loadedPassages, loadedSingleChoice]) => {
+      trainingService.listSingleChoiceSets(undefined, authUid),
+      trainingService.getProfile(authUid),
+    ]).then(([loadedPassages, loadedSingleChoice, loadedSets, loadedProfile]) => {
       if (!active) return;
-      if (loadedPassages.length > 0) setPassages(loadedPassages);
+      setPassages(loadedPassages);
       if (loadedSingleChoice.length > 0) setSingleChoiceItems(loadedSingleChoice);
+      setSingleChoiceSets(loadedSets);
+      setTrainingProfile(loadedProfile);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [authUid, statsVersion]);
 
   useEffect(() => {
     let active = true;
@@ -255,6 +264,9 @@ export const ComprehensiveTrainingChannelView: React.FC<
           authUid={authUid}
           gradeFilter={gradeFilter}
           sourceItems={singleChoiceItems}
+          sets={singleChoiceSets}
+          profile={trainingProfile}
+          onProfileUpdated={setTrainingProfile}
           requestedItemId={jumpSingleChoiceId}
           onAttemptRecorded={refreshMetrics}
         />
@@ -264,6 +276,8 @@ export const ComprehensiveTrainingChannelView: React.FC<
           authUid={authUid}
           gradeFilter={gradeFilter}
           sourcePassages={passages}
+          profile={trainingProfile}
+          onProfileUpdated={setTrainingProfile}
           selectedPassageId={selectedClozePassageId}
           onSelectPassageId={onSelectClozePassageId}
           initialBlankNo={

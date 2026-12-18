@@ -10,11 +10,20 @@ import {
   type SingleChoiceItem,
 } from '../../contracts/backend/clozeSchema';
 import { trainingRepository } from '../../data/training/trainingRepository';
-import { createTrainingClientEventId, trainingService } from '../../services/trainingService';
+import {
+  createTrainingClientEventId,
+  trainingService,
+  type SingleChoiceSetDetail,
+  type SingleChoiceSetSummary,
+  type TrainingCefrLevel,
+  type TrainingProgressStatus,
+  type UserTrainingProfile,
+} from '../../services/trainingService';
 import type { ThemeStyle } from '../../types/article';
 import type { TrainingGradeFilter } from '../../types/console';
 import { themeMap } from '../../utils/themeConfig';
 import { filterSingleChoiceItems } from './trainingNavigation';
+import { TrainingLevelFilterBar } from './TrainingLevelFilterBar';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -29,6 +38,9 @@ interface SingleChoiceWorkspaceViewProps {
   authUid?: string;
   gradeFilter: TrainingGradeFilter;
   sourceItems?: SingleChoiceItem[];
+  sets?: SingleChoiceSetSummary[];
+  profile?: UserTrainingProfile | null;
+  onProfileUpdated?: (profile: UserTrainingProfile) => void;
   requestedItemId?: string | null;
   onAttemptRecorded?: () => void;
 }
@@ -40,20 +52,121 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
   authUid = 'student.local',
   gradeFilter,
   sourceItems,
+  sets = [],
+  profile,
+  onProfileUpdated,
   requestedItemId,
   onAttemptRecorded,
 }) => {
   const currentTheme = themeMap[theme];
+  const profileLevel: TrainingCefrLevel = profile?.singleChoiceLevel ?? 'B1';
+  const [selectedLevel, setSelectedLevel] = useState<TrainingCefrLevel | 'all'>('all');
+  const [levelInitialized, setLevelInitialized] = useState(false);
+  const [progressFilter, setProgressFilter] = useState<TrainingProgressStatus | 'all'>('all');
+  const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
+  const [activeSetDetail, setActiveSetDetail] = useState<SingleChoiceSetDetail | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (!levelInitialized && profile && sets.length > 0) {
+      const hasProfileMatches = sets.some((s) => s.cefrLevel === profile.singleChoiceLevel);
+      setSelectedLevel(hasProfileMatches ? profile.singleChoiceLevel : 'all');
+      setLevelInitialized(true);
+    }
+  }, [levelInitialized, profile, sets]);
+
+  const filteredSets = useMemo(() => {
+    return sets.filter((s) => {
+      if (selectedLevel !== 'all' && s.cefrLevel !== selectedLevel) return false;
+      if (progressFilter !== 'all' && s.progress.status !== progressFilter) return false;
+      return true;
+    });
+  }, [sets, selectedLevel, progressFilter]);
+
+  useEffect(() => {
+    if (filteredSets.length === 0) {
+      setSelectedSetId(null);
+      setActiveSetDetail(null);
+      return;
+    }
+    if (!selectedSetId || !filteredSets.some((s) => s.setId === selectedSetId)) {
+      setSelectedSetId(filteredSets[0].setId);
+    }
+  }, [filteredSets, selectedSetId]);
+
+  useEffect(() => {
+    if (!selectedSetId) {
+      setActiveSetDetail(null);
+      return;
+    }
+    let active = true;
+    void trainingService.getSingleChoiceSet(selectedSetId, authUid).then((detail) => {
+      if (!active || !detail) return;
+      setActiveSetDetail(detail);
+      // Hydrate saved round answers from RDS training_session_progress for breakpoint resume
+      const hydratedAnswers: Record<string, number> = {};
+      const hydratedChecked: Record<string, boolean> = {};
+      for (const [itemId, ans] of Object.entries(detail.progress?.answers || {})) {
+        if (ans && typeof ans.selectedIndex === 'number') {
+          hydratedAnswers[itemId] = ans.selectedIndex;
+          hydratedChecked[itemId] = true;
+        }
+      }
+      setAnswersById(hydratedAnswers);
+      setCheckedById(hydratedChecked);
+      const firstUnanswered = detail.items.find((it) => !hydratedChecked[it.id]);
+      setSelectedId(firstUnanswered?.id ?? detail.items[0]?.id ?? '');
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedSetId, authUid]);
+
   const items: SingleChoiceItem[] = useMemo(() => {
+    if (activeSetDetail && activeSetDetail.items.length > 0) {
+      return activeSetDetail.items;
+    }
     const raw = sourceItems ?? trainingRepository.getSingleChoiceItems();
     return filterSingleChoiceItems(raw, gradeFilter);
-  }, [sourceItems, gradeFilter]);
+  }, [activeSetDetail, sourceItems, gradeFilter]);
 
   const [selectedId, setSelectedId] = useState<string>(() => items[0]?.id ?? '');
   const [answersById, setAnswersById] = useState<Record<string, number>>({});
   const [checkedById, setCheckedById] = useState<Record<string, boolean>>({});
   const [unsureById, setUnsureById] = useState<Record<string, boolean>>({});
   const itemEnteredAtRef = useRef<number>(Date.now());
+
+  const lastSet = profile?.lastScSetId
+    ? sets.find((s) => s.setId === profile.lastScSetId)
+    : undefined;
+
+  const handleSaveProfileLevel = async (level: TrainingCefrLevel) => {
+    setSavingProfile(true);
+    try {
+      const updated = await trainingService.updateProfile({ singleChoiceLevel: level }, authUid);
+      onProfileUpdated?.(updated);
+    } catch {
+      // Ignore transient offline error
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleResetSet = async (e: React.MouseEvent, setId: string) => {
+    e.stopPropagation();
+    try {
+      await trainingService.resetSessionProgress('single_choice_set', setId, authUid);
+      if (selectedSetId === setId) {
+        setAnswersById({});
+        setCheckedById({});
+        setUnsureById({});
+        if (activeSetDetail?.items[0]) setSelectedId(activeSetDetail.items[0].id);
+      }
+      onAttemptRecorded?.();
+    } catch {
+      // Ignore transient error
+    }
+  };
 
   useEffect(() => {
     if (requestedItemId && items.some((item) => item.id === requestedItemId)) {
@@ -78,17 +191,132 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
   );
   const activeItem = items[activeIndex] ?? items[0] ?? null;
 
+  const renderSetSelector = () => (
+    <div
+      className={`${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} p-4 space-y-3.5`}
+    >
+      <TrainingLevelFilterBar
+        theme={theme}
+        title="单项填空题组（12 题/组 · 按 A1~C2 难度与进度筛选）"
+        selectedLevel={selectedLevel}
+        profileLevel={profileLevel}
+        savingProfile={savingProfile}
+        onSelectLevel={setSelectedLevel}
+        onSaveProfileLevel={(lvl) => void handleSaveProfileLevel(lvl)}
+        progressFilter={progressFilter}
+        onProgressFilterChange={setProgressFilter}
+        resumeLabel={
+          lastSet && lastSet.progress.status === 'in_progress'
+            ? `续练 ${lastSet.setId}`
+            : null
+        }
+        onResume={
+          lastSet
+            ? () => {
+                setSelectedLevel('all');
+                setProgressFilter('all');
+                setSelectedSetId(lastSet.setId);
+              }
+            : undefined
+        }
+      />
+
+      {filteredSets.length === 0 ? (
+        <div className={`py-5 text-center text-xs ${currentTheme.textMuted}`}>
+          当前难度/进度筛选下暂无单项填空题组，可切换至「全部」查看其它难度题组。
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {filteredSets.map((set) => {
+            const isSetSelected = set.setId === selectedSetId;
+            const prog = set.progress;
+            const statusLabel =
+              prog.status === 'completed'
+                ? `已完成 · ${Math.round(prog.bestAccuracy ?? prog.lastAccuracy ?? 0)}%`
+                : prog.status === 'in_progress'
+                ? `进行中 ${prog.answeredCount}/${prog.totalCount}`
+                : '未开始';
+            const statusClass =
+              prog.status === 'completed'
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                : prog.status === 'in_progress'
+                ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+
+            return (
+              <div
+                key={set.setId}
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedSetId(set.setId)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') setSelectedSetId(set.setId);
+                }}
+                className={`p-3 ${currentTheme.roundedSm} text-left transition-all cursor-pointer border flex flex-col justify-between gap-2 ${
+                  isSetSelected
+                    ? 'border-2 border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40'
+                    : `${currentTheme.cardBorder} hover:border-indigo-400 dark:hover:border-indigo-600 bg-black/[0.015] dark:bg-white/[0.02]`
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10px] font-bold shrink-0">
+                        {set.setId}
+                      </span>
+                      <span className={`text-xs font-bold ${currentTheme.textHeading} truncate`}>
+                        {set.title}
+                      </span>
+                    </div>
+                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${statusClass}`}>
+                      {statusLabel}
+                    </span>
+                  </div>
+                  <div className={`text-[11px] font-mono tabular-nums ${currentTheme.textMuted} truncate`}>
+                    {set.cefrLevel}
+                    {set.grade ? ` · ${set.grade}` : ''} · {set.itemCount} 题
+                    {set.targetCount !== set.itemCount ? ` (目标 ${set.targetCount} 题)` : ''}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className={`truncate ${currentTheme.textMuted}`}>
+                    {set.description || set.knowledgePoints.slice(0, 2).join(' · ') || '12 题标准综合组'}
+                  </span>
+                  {prog.status !== 'not_started' && (
+                    <button
+                      type="button"
+                      onClick={(e) => void handleResetSet(e, set.setId)}
+                      className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                      title="重刷本组（保留历史最高正确率）"
+                    >
+                      <RotateCcw className="w-2.5 h-2.5" />
+                      <span>重刷</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
   if (!activeItem) {
     return (
-      <div
-        className={`p-8 ${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} text-center`}
-      >
-        <p className={`text-sm font-semibold ${currentTheme.textHeading}`}>
-          当前筛选学段暂无单项填空题目
-        </p>
-        <p className={`text-xs mt-1 ${currentTheme.textMuted}`}>
-          请切换上方学段筛选查看其它题目。
-        </p>
+      <div className="space-y-4">
+        {sets.length > 0 && renderSetSelector()}
+        <div
+          className={`p-8 ${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} text-center`}
+        >
+          <p className={`text-sm font-semibold ${currentTheme.textHeading}`}>
+            当前筛选条件下暂无单项填空题目
+          </p>
+          <p className={`text-xs mt-1 ${currentTheme.textMuted}`}>
+            请切换上方难度或进度筛选查看其它题组。
+          </p>
+        </div>
       </div>
     );
   }
@@ -181,14 +409,19 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
     .join(' · ');
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div className="space-y-4">
+      {sets.length > 0 && renderSetSelector()}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* Left Queue Navigator (35%) */}
       <aside
         className={`lg:col-span-4 ${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} overflow-hidden`}
       >
         <div className={`px-4 py-3 border-b ${currentTheme.cardBorder} flex items-center justify-between gap-2`}>
           <div>
-            <h3 className={`text-xs font-bold ${currentTheme.textHeading}`}>题库目录</h3>
+            <h3 className={`text-xs font-bold ${currentTheme.textHeading}`}>
+              {activeSetDetail ? `${activeSetDetail.setId} · 组内题号` : '题库目录'}
+            </h3>
             <p className={`text-[11px] font-mono tabular-nums ${currentTheme.textMuted} mt-0.5`}>
               已作答 {answeredCount}/{items.length} · 正确 {correctCount}
             </p>
@@ -443,6 +676,7 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 };
