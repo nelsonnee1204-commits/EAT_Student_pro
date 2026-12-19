@@ -115,14 +115,13 @@ export const ClozeWorkspaceView: React.FC<ClozeWorkspaceViewProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      {/* Unified A1~C2 Level + Progress + Genre Filter Strip */}
+    <div className="space-y-3">
+      {/* Compact Two-Row Filter + Horizontal Passage Pill Strip */}
       <div
-        className={`${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} p-4 space-y-3.5`}
+        className={`${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} px-3 py-2.5 space-y-2`}
       >
         <TrainingLevelFilterBar
           theme={theme}
-          title="完形填空篇目（按 A1~C2 难度与进度筛选）"
           selectedLevel={selectedLevel}
           profileLevel={profileLevel}
           savingProfile={savingProfile}
@@ -145,12 +144,12 @@ export const ClozeWorkspaceView: React.FC<ClozeWorkspaceViewProps> = ({
               : undefined
           }
           rightSlot={
-            <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl">
+            <div className="flex items-center gap-0.5 bg-black/5 dark:bg-white/5 p-0.5 rounded-lg">
               {(
                 [
                   { id: 'all', label: '全部体裁' },
-                  { id: 'narrative', label: '记叙文' },
-                  { id: 'expository', label: '说明文' },
+                  { id: 'narrative', label: '记叙' },
+                  { id: 'expository', label: '说明' },
                 ] as const
               ).map((item) => {
                 const active = genreFilter === item.id;
@@ -159,10 +158,10 @@ export const ClozeWorkspaceView: React.FC<ClozeWorkspaceViewProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setGenreFilter(item.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+                    className={`px-2 py-1 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                       active
-                        ? `${currentTheme.accentBtn} shadow-xs`
-                        : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                        ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800/50'
                     }`}
                   >
                     {item.label}
@@ -174,27 +173,20 @@ export const ClozeWorkspaceView: React.FC<ClozeWorkspaceViewProps> = ({
         />
 
         {passages.length === 0 ? (
-          <div className={`py-6 text-center text-xs ${currentTheme.textMuted}`}>
-            当前难度/进度筛选下暂无完形篇章，可切换至「全部」查看其它难度篇目。
+          <div className={`py-1.5 text-xs ${currentTheme.textMuted}`}>
+            当前难度/进度筛选下暂无完形篇章，点击「全部」查看其它档位。
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 whitespace-nowrap">
             {passages.map((passage) => {
               const isSelected = activePassage?.id === passage.id;
-              const genreMeta = GENRE_LABELS[passage.genre];
               const prog = passage.progress;
-              const statusLabel =
+              const statusText =
                 prog?.status === 'completed'
-                  ? `已完成 · ${Math.round(prog.bestAccuracy ?? prog.lastAccuracy ?? 0)}%`
+                  ? `✓ ${Math.round(prog.bestAccuracy ?? prog.lastAccuracy ?? 0)}%`
                   : prog?.status === 'in_progress'
-                  ? `进行中 ${prog.answeredCount}/${prog.totalCount}`
+                  ? `${prog.answeredCount}/${prog.totalCount}`
                   : '未开始';
-              const statusClass =
-                prog?.status === 'completed'
-                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                  : prog?.status === 'in_progress'
-                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
 
               return (
                 <div
@@ -205,45 +197,37 @@ export const ClozeWorkspaceView: React.FC<ClozeWorkspaceViewProps> = ({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') onSelectPassageId(passage.id);
                   }}
-                  className={`p-3 ${currentTheme.roundedSm} text-left transition-all cursor-pointer border flex flex-col justify-between gap-2 ${
+                  className={`px-2.5 py-1.5 rounded-lg border text-xs inline-flex items-center gap-2 cursor-pointer transition-all shrink-0 ${
                     isSelected
-                      ? 'border-2 border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40'
-                      : `${currentTheme.cardBorder} hover:border-indigo-400 dark:hover:border-indigo-600 bg-black/[0.015] dark:bg-white/[0.02]`
+                      ? `${currentTheme.accentBtn} border-transparent shadow-xs font-bold`
+                      : `${currentTheme.cardBorder} bg-black/[0.015] dark:bg-white/[0.02] hover:border-indigo-400 ${currentTheme.textHeading}`
                   }`}
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10px] font-bold shrink-0">
-                          {passage.cefrLevel}
-                        </span>
-                        <span className={`text-xs font-bold ${currentTheme.textHeading} truncate`}>
-                          {passage.title || passage.topic}
-                        </span>
-                      </div>
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${statusClass}`}>
-                        {statusLabel}
-                      </span>
-                    </div>
-                    <div className={`text-[11px] font-mono tabular-nums ${currentTheme.textMuted} truncate`}>
-                      {passage.setCode || passage.id} · {passage.grade} · {genreMeta.label} · {passage.blanks.length} 空
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className={`truncate ${currentTheme.textMuted}`}>{passage.topic}</span>
-                    {prog && prog.status !== 'not_started' && (
-                      <button
-                        type="button"
-                        onClick={(e) => void handleResetPassage(e, passage.id)}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
-                        title="重刷本篇（保留历史最高正确率）"
-                      >
-                        <RotateCcw className="w-2.5 h-2.5" />
-                        <span>重刷</span>
-                      </button>
-                    )}
-                  </div>
+                  <span
+                    className={`px-1.5 py-0.5 rounded font-mono text-[11px] font-bold ${
+                      isSelected
+                        ? 'bg-white/20 text-white'
+                        : 'bg-indigo-600 text-white'
+                    }`}
+                  >
+                    {passage.setCode || passage.id}
+                  </span>
+                  <span>{passage.title || passage.topic}</span>
+                  <span className="font-mono text-[11px] opacity-80">· {statusText}</span>
+                  {prog && prog.status !== 'not_started' && (
+                    <button
+                      type="button"
+                      onClick={(e) => void handleResetPassage(e, passage.id)}
+                      className={`p-0.5 rounded cursor-pointer ${
+                        isSelected
+                          ? 'hover:bg-white/20 text-white'
+                          : 'hover:bg-indigo-50 text-slate-400 hover:text-indigo-600'
+                      }`}
+                      title="重刷本篇（保留历史最高正确率）"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -251,7 +235,7 @@ export const ClozeWorkspaceView: React.FC<ClozeWorkspaceViewProps> = ({
         )}
       </div>
 
-      {/* Three-Stage Guided Cloze Coach */}
+      {/* Three-Stage Guided Cloze Coach (1. 通读定脉络 | 2. 引导式解题 | 3. 线索链复盘) */}
       {activePassage && (
         <ClozeCoachSession
           key={`${activePassage.id}-${resetKey}`}

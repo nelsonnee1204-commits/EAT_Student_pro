@@ -193,11 +193,10 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
 
   const renderSetSelector = () => (
     <div
-      className={`${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} p-4 space-y-3.5`}
+      className={`${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} px-3 py-2.5 space-y-2`}
     >
       <TrainingLevelFilterBar
         theme={theme}
-        title="单项填空题组（12 题/组 · 按 A1~C2 难度与进度筛选）"
         selectedLevel={selectedLevel}
         profileLevel={profileLevel}
         savingProfile={savingProfile}
@@ -222,26 +221,20 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
       />
 
       {filteredSets.length === 0 ? (
-        <div className={`py-5 text-center text-xs ${currentTheme.textMuted}`}>
-          当前难度/进度筛选下暂无单项填空题组，可切换至「全部」查看其它难度题组。
+        <div className={`py-1.5 text-xs ${currentTheme.textMuted}`}>
+          当前难度/进度筛选下暂无单项填空题组，点击「全部」查看其它档位。
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 whitespace-nowrap">
           {filteredSets.map((set) => {
             const isSetSelected = set.setId === selectedSetId;
             const prog = set.progress;
-            const statusLabel =
+            const statusText =
               prog.status === 'completed'
-                ? `已完成 · ${Math.round(prog.bestAccuracy ?? prog.lastAccuracy ?? 0)}%`
+                ? `✓ ${Math.round(prog.bestAccuracy ?? prog.lastAccuracy ?? 0)}%`
                 : prog.status === 'in_progress'
-                ? `进行中 ${prog.answeredCount}/${prog.totalCount}`
+                ? `${prog.answeredCount}/${prog.totalCount}`
                 : '未开始';
-            const statusClass =
-              prog.status === 'completed'
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                : prog.status === 'in_progress'
-                ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
 
             return (
               <div
@@ -252,49 +245,37 @@ export const SingleChoiceWorkspaceView: React.FC<SingleChoiceWorkspaceViewProps>
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') setSelectedSetId(set.setId);
                 }}
-                className={`p-3 ${currentTheme.roundedSm} text-left transition-all cursor-pointer border flex flex-col justify-between gap-2 ${
+                className={`px-2.5 py-1.5 rounded-lg border text-xs inline-flex items-center gap-2 cursor-pointer transition-all shrink-0 ${
                   isSetSelected
-                    ? 'border-2 border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/40'
-                    : `${currentTheme.cardBorder} hover:border-indigo-400 dark:hover:border-indigo-600 bg-black/[0.015] dark:bg-white/[0.02]`
+                    ? `${currentTheme.accentBtn} border-transparent shadow-xs font-bold`
+                    : `${currentTheme.cardBorder} bg-black/[0.015] dark:bg-white/[0.02] hover:border-indigo-400 ${currentTheme.textHeading}`
                 }`}
               >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="px-1.5 py-0.5 rounded bg-indigo-600 text-white font-mono text-[10px] font-bold shrink-0">
-                        {set.setId}
-                      </span>
-                      <span className={`text-xs font-bold ${currentTheme.textHeading} truncate`}>
-                        {set.title}
-                      </span>
-                    </div>
-                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md whitespace-nowrap shrink-0 ${statusClass}`}>
-                      {statusLabel}
-                    </span>
-                  </div>
-                  <div className={`text-[11px] font-mono tabular-nums ${currentTheme.textMuted} truncate`}>
-                    {set.cefrLevel}
-                    {set.grade ? ` · ${set.grade}` : ''} · {set.itemCount} 题
-                    {set.targetCount !== set.itemCount ? ` (目标 ${set.targetCount} 题)` : ''}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className={`truncate ${currentTheme.textMuted}`}>
-                    {set.description || set.knowledgePoints.slice(0, 2).join(' · ') || '12 题标准综合组'}
-                  </span>
-                  {prog.status !== 'not_started' && (
-                    <button
-                      type="button"
-                      onClick={(e) => void handleResetSet(e, set.setId)}
-                      className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
-                      title="重刷本组（保留历史最高正确率）"
-                    >
-                      <RotateCcw className="w-2.5 h-2.5" />
-                      <span>重刷</span>
-                    </button>
-                  )}
-                </div>
+                <span
+                  className={`px-1.5 py-0.5 rounded font-mono text-[11px] font-bold ${
+                    isSetSelected
+                      ? 'bg-white/20 text-white'
+                      : 'bg-indigo-600 text-white'
+                  }`}
+                >
+                  {set.setId}
+                </span>
+                <span>{set.title}</span>
+                <span className="font-mono text-[11px] opacity-80">· {statusText}</span>
+                {prog.status !== 'not_started' && (
+                  <button
+                    type="button"
+                    onClick={(e) => void handleResetSet(e, set.setId)}
+                    className={`p-0.5 rounded cursor-pointer ${
+                      isSetSelected
+                        ? 'hover:bg-white/20 text-white'
+                        : 'hover:bg-indigo-50 text-slate-400 hover:text-indigo-600'
+                    }`}
+                    title="重刷本组（保留历史最高正确率）"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                  </button>
+                )}
               </div>
             );
           })}

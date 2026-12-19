@@ -123,61 +123,19 @@ export const ComprehensiveTrainingChannelView: React.FC<
     setWorkspacePanel('module');
   };
 
-  const totalBlanks = passages.reduce((sum, p) => sum + p.blanks.length, 0);
+  const activeProfileLevel =
+    activeTab === 'cloze'
+      ? trainingProfile?.clozeLevel ?? 'B1'
+      : trainingProfile?.singleChoiceLevel ?? 'B1';
 
   return (
-    <div className="max-w-7xl mx-auto w-full p-4 md:p-6 space-y-5">
-      {/* Top Unified Header & Module Switcher */}
+    <div className="w-full flex flex-col">
+      {/* Slim Sub-Menu Bar (~42px, mirrors 全面学习 sub-nav) */}
       <div
-        className={`p-4 md:p-5 ${currentTheme.cardBg} border ${currentTheme.cardBorder} ${currentTheme.rounded} ${currentTheme.cardShadow} space-y-4`}
+        className={`w-full border-b ${currentTheme.cardBorder} ${currentTheme.cardBg} px-3 md:px-6 py-1.5`}
       >
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2
-              className={`text-base md:text-lg font-bold tracking-tight ${currentTheme.textHeading} flex items-center gap-2`}
-            >
-              <Target className="w-5 h-5 text-indigo-500 shrink-0" />
-              <span>综合训练 · 单项填空与完形填空教练</span>
-            </h2>
-            <p className={`text-xs ${currentTheme.textMuted} mt-1 font-mono tabular-nums`}>
-              单项填空 {singleChoiceItems.length} 题 · 完形填空 {passages.length} 篇{' '}
-              {totalBlanks} 空 · K1–K4 / C1–C8 / D1–D6 诊断模型
-            </p>
-          </div>
-
-          {/* Grade Filter Segmented Control */}
-          <div className="flex items-center gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl">
-            {(
-              [
-                { id: 'all', label: '全部学段' },
-                { id: 'J9', label: '中考 J9' },
-                { id: 'H3', label: '高考 H3' },
-              ] as const
-            ).map((g) => {
-              const active = gradeFilter === g.id;
-              return (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => setGradeFilter(g.id)}
-                  className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${
-                    active
-                      ? `${currentTheme.accentBtn} shadow-xs`
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  {g.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Sub-module Segmented Switcher + Step 4 Diagnosis & SRS Queue Controls */}
-        <div
-          className={`pt-3 border-t ${currentTheme.cardBorder} flex flex-wrap items-center justify-between gap-3`}
-        >
-          <div className="flex flex-wrap items-center gap-1.5 bg-black/5 dark:bg-white/5 p-1 rounded-xl">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 overflow-x-auto whitespace-nowrap">
+          <div className="flex items-center gap-1 text-xs">
             {TRAINING_MODULE_TABS.map((tab) => {
               const active = workspacePanel === 'module' && activeTab === tab.id;
               const Icon = tab.id === 'single_choice' ? CheckSquare : FileText;
@@ -189,53 +147,60 @@ export const ComprehensiveTrainingChannelView: React.FC<
                     setWorkspacePanel('module');
                     onTabChange(tab.id);
                   }}
-                  className={`min-h-[40px] px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                     active
                       ? `${currentTheme.accentBtn} shadow-xs`
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
                   title={tab.subtitle}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{tab.label}</span>
                 </button>
               );
             })}
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setWorkspacePanel('diagnosis')}
-              className={`min-h-[38px] px-3.5 py-1.5 ${currentTheme.roundedSm} border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                 workspacePanel === 'diagnosis'
-                  ? `${currentTheme.accentBtn} border-transparent`
-                  : `${currentTheme.cardBorder} hover:border-indigo-400 ${currentTheme.textHeading}`
+                  ? `${currentTheme.accentBtn} shadow-xs`
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
               <Activity className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-mono tabular-nums">
-                薄弱诊断 (K/C/D){weakTopCount > 0 ? ` · ${weakTopCount}` : ''}
-              </span>
+              <span>薄弱诊断{weakTopCount > 0 ? ` (${weakTopCount})` : ''}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setWorkspacePanel('srs')}
-              className={`min-h-[38px] px-3.5 py-1.5 ${currentTheme.roundedSm} border text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-all ${
                 workspacePanel === 'srs'
-                  ? `${currentTheme.accentBtn} border-transparent`
-                  : `${currentTheme.cardBorder} hover:border-indigo-400 ${currentTheme.textHeading}`
+                  ? `${currentTheme.accentBtn} shadow-xs`
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/5'
               }`}
             >
               <CalendarClock className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-mono tabular-nums">
-                单空错题复习 · {srsSummaryCounts.due > 0 ? `到期 ${srsSummaryCounts.due}` : `队列 ${srsSummaryCounts.active}`}
+              <span>错题复习</span>
+              <span className="px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-white/10 font-mono text-[11px] tabular-nums">
+                {srsSummaryCounts.due > 0 ? srsSummaryCounts.due : srsSummaryCounts.active}
               </span>
             </button>
           </div>
+
+          <div className={`text-xs ${currentTheme.textMuted} hidden sm:flex items-center gap-1 shrink-0`}>
+            <span>当前档案目标：</span>
+            <span className={`font-mono font-bold ${currentTheme.textHeading}`}>
+              {activeProfileLevel}
+            </span>
+          </div>
         </div>
       </div>
+
+      {/* Main Content Area (maximized vertical space for answering) */}
+      <div className="max-w-7xl mx-auto w-full px-3 md:px-6 py-3 space-y-3">
 
       {/* Sub-module Body */}
       {workspacePanel === 'diagnosis' ? (
@@ -293,6 +258,7 @@ export const ComprehensiveTrainingChannelView: React.FC<
           onAttemptRecorded={refreshMetrics}
         />
       )}
+      </div>
     </div>
   );
 };
